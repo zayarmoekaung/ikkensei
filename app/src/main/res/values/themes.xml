@@ -1,0 +1,3 @@
+<resources>
+    <style name="Theme.Ikkensei" parent="Theme.AppCompat.DayNight.NoActionBar" />
+</resources>

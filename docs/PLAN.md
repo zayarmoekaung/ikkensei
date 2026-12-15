@@ -1,0 +1,159 @@
+# Ikkensei: plan from development to Google Play
+
+**What Ikkensei is:** a privacy-first Android keyboard. It starts with better Burmese typing, then lets you type Japanese, Chinese and (as a joke) English by spelling them out in Burmese letters, the way pinyin uses Latin letters for Chinese. The architecture leaves room for features added later.
+
+**Principles that drive every decision**
+
+1. **No `INTERNET` permission. Ever.** Everything runs on the device. People can check this claim on the Play listing, so it is the product's main promise. Any feature that "needs the cloud" gets a different design, or doesn't ship.
+2. **Unicode Burmese first.** Ikkensei outputs standard Unicode, and can help people who still have Zawgyi text.
+3. **One engine per input method.** The keyboard UI only knows about keys. `InputEngine` turns keys into text, so adding Japanese, Chinese or a new language means adding an engine and a layout, without touching the UI.
+4. **Incognito by default where it matters.** Password fields and apps that set `IME_FLAG_NO_PERSONALIZED_LEARNING` get no learning and no history (`IkkenseiImeService.incognito`).
+
+---
+
+## Phase 0: set up your machine (½ day)
+
+Your PC doesn't have Java or the Android SDK yet.
+
+- [ ] Install **Android Studio** (latest stable). It bundles a JDK and installs the SDK.
+- [ ] Open `C:\Users\zayar\Projects\ikkensei` in Android Studio and let it sync. Accept any suggested AGP/Kotlin/Gradle version bumps. It will also generate the Gradle wrapper JAR, which this scaffold doesn't include.
+- [ ] Create an emulator (Pixel, API 36), and turn on USB debugging on a real phone.
+- [ ] Run the app, tap **Enable Ikkensei** and then **Switch to Ikkensei**, and type in any text field.
+- [ ] Burmese check: switch to the Burmese layout, type `ေ` then `က`. It should show as `ကေ` and be stored as **က + ေ** (correct Unicode order).
+- [ ] Push the repo to a **private** GitHub repo.
+
+## Phase 1: the keyboard core (2–3 weeks)
+
+Goal: a keyboard you can use every day in English and Burmese.
+
+- [ ] Custom-drawn `KeyboardView` with a `Canvas` in place of the current one built from TextViews: better speed, key preview popups and long-press.
+- [ ] Long-press for alternate characters and numbers, plus a symbols page.
+- [ ] Shift/caps lock for English, and a second (shifted) Burmese page holding the less common letters (ဃ ဈ ဋ ဌ ဍ ဎ ဏ ဓ ဠ, ဣ ဤ ဥ ဦ ဧ ဩ ဪ, ၌ ၍ ၎ ၏, ္ stacking).
+- [ ] Backspace that repeats when held, and swipe on space to move the cursor.
+- [ ] Respect the field's `inputType`: number pad, phone pad, email, URL.
+- [ ] Settings screen for height, vibration, sound, and light/dark/system theme.
+- [ ] Unit tests for every engine. Engines are plain Kotlin, so test them with a fake `InputConnection`.
+
+## Phase 2: better Burmese typing (3–4 weeks)
+
+This is what sets Ikkensei apart for Burmese users.
+
+- [ ] **Visual-order typing** (started in `BurmeseEngine`): type `ေ` or `ြ` before the consonant and still get correct Unicode. Extend it to every case, including stacked consonants with `္` and kinzi (`င်္`).
+- [ ] **Smart fixes:** a normalizer that repairs common wrong orderings (`ု` + `ိ`, duplicated diacritics, `ဥ` vs `ဉ`, `၀` digit vs `ဝ` letter).
+- [ ] **Layout design:** test 2–3 layouts with real Burmese typists (a Myanmar3-like standard and a frequency-optimized one). Let users choose.
+- [ ] **Zawgyi help:** detect Zawgyi text in the field and offer one-tap conversion to Unicode. Google's `myanmar-tools` (Apache 2.0) does detection, and a converter such as Rabbit (MIT) does conversion.
+- [ ] **Word suggestions, on-device:** Burmese needs syllable breaking first (rule-based; Burmese writes no spaces), then a frequency word list. Learned words live only in app-private storage, never in a backup, and the user can wipe them.
+
+## Phase 3: alpha with friends (1–2 weeks, overlaps Phase 2)
+
+- [ ] Use Play's **Internal testing** track (up to 100 testers, available within minutes, no review) to give friends builds.
+- [ ] Add an in-app "Send feedback" that opens the user's email app with a prefilled message. No crash SDK, because crash SDKs need internet. Use **Android vitals** in Play Console instead: it reports crashes and ANRs without any code in the app.
+
+## Phase 4: typing other languages in Burmese letters (6–10 weeks, can ship after launch)
+
+All three are "Burmese spelling → phonetic key → candidates" engines. They share one candidate bar UI and one pipeline:
+
+```
+Burmese syllables  ──►  phonetic mapping  ──►  dictionary lookup  ──►  candidate bar
+   (what you type)      (ka → か / kǎ / "ka")   (on-device data)       (tap to commit)
+```
+
+| Engine | Mapping | Dictionary (on-device) | Size / difficulty |
+|---|---|---|---|
+| **Burmese → English** (the joke) | Burmese syllable → English sound (`ဟယ်လို` → "hello") | Small table of common words plus a phonetic fallback | Small, easiest. **Build first**: it proves the pipeline. |
+| **Burmese → Japanese** | Burmese syllable → kana (`က`→か, `ကီ`→き …). Burmese and Japanese syllables line up well. | Kana → kanji conversion. Mozc's dictionary (Google, BSD-3) is the realistic source. | Medium. A kana-only version is easy; kanji conversion is the hard part. |
+| **Burmese → Chinese** | Burmese syllable → pinyin with tone. Map Burmese tones (default/`့`/`း`) onto Mandarin's four tones as a convention you design. | Pinyin → hanzi from an open dictionary (e.g. CC-CEDICT, CC BY-SA; check license terms before bundling) | Medium–hard. Many homophones, so candidate ranking matters. |
+
+- [ ] Design and publish the mapping tables as a user-facing "how to type" guide. This is new; nobody has a standard for it.
+- [ ] Ship dictionaries as compressed assets, or as **Play Asset Delivery** packs so the base app stays small (that's still Play, so no `INTERNET` permission is needed).
+- [ ] Check the license of every dictionary before bundling, and credit them all in an in-app "Open-source licenses" screen.
+- [ ] If any engine uses native code (C/C++ for speed), build it for **16 KB page sizes**. Play requires this for apps targeting Android 15+.
+
+## Phase 5: getting ready for release (1 week)
+
+**Signing**
+- [ ] Generate an **upload key** (`Build → Generate Signed App Bundle` in Studio). Back up the `.jks` and its passwords in 2 places (a password manager, plus an offline copy). `.gitignore` already blocks keystores.
+- [ ] Turn on **Play App Signing** (the default for new apps). Google holds the app signing key, so losing the upload key is recoverable.
+
+**Build**
+- [ ] Release builds: R8 minify + shrink is already on. Test the **release** build on a real phone, because R8 can break things that work in debug.
+- [ ] Bump `versionCode` on every upload and use `versionName` for people (0.1.0, 0.2.0 …).
+- [ ] Build an **Android App Bundle** (`.aab`). Play no longer accepts APKs for new apps.
+- [ ] `targetSdk` must meet Play's current requirement (API 36 in this scaffold; check the Play Console's "target API level" notice before each release).
+
+**Privacy and legal**
+- [ ] Host the privacy policy (`docs/PRIVACY_POLICY.md`) at a public URL, e.g. GitHub Pages. Play requires a URL.
+- [ ] Settle the app name: search Play and trademarks for "Ikkensei".
+- [ ] Decide `applicationId` for good: `com.ikkensei.keyboard` can't change after the first upload.
+
+## Phase 6: Play Console setup and closed testing (≥ 2 weeks, mostly waiting)
+
+**Important for a new personal account:** Google requires a **closed test with at least 12 testers who stay opted in for 14 days in a row** before you can apply for production. Start recruiting testers in Phase 3 so this clock starts as early as possible.
+
+- [ ] Finish account verification (identity and, if Play asks, verifying a physical Android device in the Play Console app).
+- [ ] **Create app** in Play Console → app or game: App, free, and accept the declarations.
+- [ ] **App content** section (all required before any review):
+  - Privacy policy URL
+  - **Data safety** form: answer "No data collected, no data shared". That's true only while there's no internet permission and no SDKs.
+  - Ads: No
+  - Content rating questionnaire (a utility should get Everyone / PEGI 3)
+  - Target audience: 13+ (choosing an under-13 audience brings in the Families policy, which you don't want)
+  - Government / financial / health declarations: No
+- [ ] **Store listing**:
+  - App icon 512×512 PNG
+  - Feature graphic 1024×500
+  - At least 2 phone screenshots (show Burmese typing, the "no internet" promise, and later the Japanese/Chinese candidates)
+  - Short description (80 chars), e.g. *"Private Burmese keyboard. No internet permission. Type JP/CN in Burmese letters."*
+  - Full description in **English and Burmese** (add a Burmese listing translation)
+  - Category: Tools (or Productivity)
+- [ ] Upload the `.aab` to **Closed testing**, add the 12+ testers by email or Google Group, and send them the opt-in link.
+- [ ] Keep testers active: ship 2–3 updates during the 14 days and ask for feedback. Google asks about this on the production application form.
+
+## Phase 7: production launch (1–2 weeks of review)
+
+- [ ] After the 14 days, apply for production access (Dashboard → "Apply for production") and answer the questions about your testing.
+- [ ] Once approved, promote the tested build to **Production** with a **staged rollout** (e.g. 20% → 50% → 100%) while watching Android vitals.
+- [ ] Countries: Myanmar plus everywhere else (the Burmese diaspora is in Thailand, Singapore, Japan, Malaysia, the US and more).
+- [ ] The first review can take several days. Keyboard apps get a closer look, so the clear privacy story helps.
+
+## Phase 8: after launch
+
+- [ ] Reply to reviews, especially Burmese ones. Track crash-free rate and ANRs in Android vitals.
+- [ ] Release regularly: internal → closed → production, every 2–4 weeks.
+- [ ] Ship Phase 4 engines one at a time (English joke → Japanese → Chinese). Each is a good "what's new" story.
+- [ ] Ideas for later (each is just a new engine, layout or settings page):
+  - More scripts: Shan, Mon, Karen, Pali
+  - Clipboard history (local only, off in incognito)
+  - Text snippets
+  - Themes
+  - Voice input, only if it can run on-device
+- [ ] Optional: open-source the code (e.g. GPL or Apache) so people can check the privacy claim themselves.
+
+---
+
+## Rough timeline
+
+| Weeks | What |
+|---|---|
+| 0 | Phase 0: tools, first run |
+| 1–3 | Phase 1: keyboard core |
+| 3–7 | Phase 2: Burmese typing. Phase 3 alpha starts around week 4 |
+| 7–8 | Phase 5: release prep. Start recruiting the 12+ testers |
+| 8–10 | Phase 6: closed test (14-day clock) |
+| 10–12 | Phase 7: production review and staged rollout → **v1.0 live: English + Burmese** |
+| 12+ | Phase 4 engines as updates: English-joke, then Japanese, then Chinese |
+
+## Project layout
+
+```
+app/src/main/java/com/ikkensei/keyboard/
+  ime/IkkenseiImeService.kt   the InputMethodService: routes keys to the active engine
+  ime/KeyboardView.kt         draws keys (to be replaced by a custom-drawn view in Phase 1)
+  layout/KeyboardLayout.kt    key/row/layout model, plus the English and Burmese layouts
+  engine/InputEngine.kt       engine interface + EngineRegistry (add new engines here)
+  engine/DirectEngine.kt      commits keys as typed (English, symbols)
+  engine/BurmeseEngine.kt     visual-order → Unicode-order Burmese
+  settings/SetupActivity.kt   first-run: enable + select the keyboard
+app/src/main/res/xml/method.xml   IME declaration and subtypes (Burmese, English)
+docs/PRIVACY_POLICY.md            draft policy to host for Play
+```

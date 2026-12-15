@@ -1,0 +1,14 @@
+# Ikkensei
+
+A privacy-first Android keyboard: better Burmese typing, and (coming) Japanese, Chinese and English typed with Burmese letters.
+
+- **No internet permission.** Nothing you type can leave the phone.
+- Burmese in standard Unicode, with visual-order typing (type `ေ` before the consonant, get correct Unicode).
+- Pluggable input engines, so new languages and features slot in.
+
+## Run it
+1. Open this folder in Android Studio and let Gradle sync.
+2. Run the `app` configuration on a phone or emulator.
+3. In the app, tap **Enable Ikkensei**, then **Switch to Ikkensei**.
+
+The full roadmap, from development to the Play Store release, is in [docs/PLAN.md](docs/PLAN.md).

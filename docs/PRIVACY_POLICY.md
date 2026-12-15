@@ -1,0 +1,29 @@
+# Ikkensei Keyboard: privacy policy
+
+_Draft. Fill in the date and contact details, then host it at a public URL for Google Play._
+
+**Last updated:** YYYY-MM-DD
+
+Ikkensei Keyboard ("the app") is built to keep what you type private.
+
+## What we collect
+**Nothing.** The app does not collect, store on any server, share or sell any personal data or anything you type.
+
+## How we can promise this
+- The app does **not** request the Android `INTERNET` permission, so it cannot send data off your device. You can check this under "App permissions" on the Google Play listing.
+- The app contains no analytics, advertising or crash-reporting SDKs.
+
+## Data kept on your device
+If you turn on features such as word suggestions, the app may store words you use in its private storage **on your device only**. That data is never backed up by the app, never leaves your device, and you can erase it in the app's settings or by uninstalling the app. Nothing is stored while you type in password fields, or in apps that ask keyboards not to learn.
+
+## Google Play
+Google may collect data when you download the app from Google Play, under Google's own privacy policy. Crash and performance data that Android sends to Google ("Android vitals") is controlled by your device settings, not by this app.
+
+## Children
+The app is not directed at children under 13.
+
+## Changes
+If this policy changes, the updated version will be posted at this URL with a new date.
+
+## Contact
+<your contact email>
