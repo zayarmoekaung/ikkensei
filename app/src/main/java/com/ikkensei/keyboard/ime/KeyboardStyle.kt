@@ -35,12 +35,11 @@ class KeyboardColors(
     }
 }
 
-/** How the keyboard looks and reacts, as chosen in settings. */
+/** How the keyboard looks and feels, as chosen in settings. */
 class KeyboardStyle(
     val dark: Boolean,
     val rowHeightDp: Int,
     val vibrate: Boolean,
-    val sound: Boolean,
 ) {
     val colors = if (dark) KeyboardColors.DARK else KeyboardColors.LIGHT
 
@@ -55,7 +54,6 @@ class KeyboardStyle(
                 },
                 rowHeightDp = settings.keyHeightDp,
                 vibrate = settings.vibrate,
-                sound = settings.sound,
             )
         }
     }

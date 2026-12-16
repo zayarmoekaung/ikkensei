@@ -45,6 +45,13 @@ class LayoutsTest {
         symbolPages(language).forEach { assertEquals(language.rows.size, it.rows.size) }
     }
 
+    @Test fun everyKeyOnAPageCanHaveItsOwnSound() = Layouts.all.forEach { language ->
+        (symbolPages(language) + language).forEach { page ->
+            val ids = page.rows.flatten().map { it.soundId }
+            assertEquals(ids.distinct(), ids)
+        }
+    }
+
     @Test fun symbolsPagesLeadBackToLetters() = Layouts.all.forEach { language ->
         symbolPages(language).forEach { page ->
             assertEquals(1, page.rows.flatten().count { it.action == KeyAction.LETTERS && it.label == language.lettersLabel })

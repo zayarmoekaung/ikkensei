@@ -2,8 +2,9 @@ package com.ikkensei.keyboard.ime
 
 import android.content.SharedPreferences
 import android.inputmethodservice.InputMethodService
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
-import android.text.InputType
 import android.view.KeyEvent
 import android.view.View
 import android.view.ViewConfiguration
@@ -21,6 +22,7 @@ import com.ikkensei.keyboard.layout.Layouts
 import com.ikkensei.keyboard.layout.ShiftMode
 import com.ikkensei.keyboard.layout.ShiftState
 import com.ikkensei.keyboard.settings.KeyboardSettings
+import com.ikkensei.keyboard.sound.KeySounds
 
 class IkkenseiImeService : InputMethodService() {
 
@@ -36,15 +38,25 @@ class IkkenseiImeService : InputMethodService() {
     var incognito = false
         private set
 
+    private var inPasswordField = false
+    private var sounds: KeySounds? = null
+
     private val settings by lazy { KeyboardSettings(this) }
 
     /** Applies a changed setting at once, even while the keyboard is showing. Must stay referenced: prefs hold it weakly. */
     private val onSettingChanged = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
         if (key != KeyboardSettings.CURRENT_LANGUAGE && key != KeyboardSettings.PREVIOUS_LANGUAGE) {
-            engine.finish(currentInputConnection)
-            loadSettings()
-            setInputView(onCreateInputView())
+            // Several changes can arrive together, so reload once after all of them
+            handler.removeCallbacks(reload)
+            handler.post(reload)
         }
+    }
+
+    private val handler = Handler(Looper.getMainLooper())
+    private val reload = Runnable {
+        engine.finish(currentInputConnection)
+        loadSettings()
+        setInputView(onCreateInputView())
     }
 
     override fun onCreate() {
@@ -55,6 +67,8 @@ class IkkenseiImeService : InputMethodService() {
 
     override fun onDestroy() {
         settings.prefs.unregisterOnSharedPreferenceChangeListener(onSettingChanged)
+        handler.removeCallbacks(reload)
+        sounds?.close()
         super.onDestroy()
     }
 
@@ -65,13 +79,19 @@ class IkkenseiImeService : InputMethodService() {
             previousId = settings.prefs.getString(KeyboardSettings.PREVIOUS_LANGUAGE, null),
         )
         engine = createEngine()
+        sounds?.close()
+        sounds = if (settings.sound) {
+            KeySounds(this, settings.keySounds, settings.defaultKeySound, hideKeys = { inPasswordField })
+        } else {
+            null
+        }
     }
 
     private fun createEngine() = EngineRegistry.create(languages.current.engineId, settings.engineOptions)
 
     override fun onCreateInputView(): View {
         val style = KeyboardStyle.from(this, settings)
-        keyboardView = KeyboardView(this, style, ::onKey, onLanguageKeyHeld = ::showLanguagePicker)
+        keyboardView = KeyboardView(this, style, ::onKey, ::showLanguagePicker, sounds)
         window.window?.let { styleNavigationBar(it, style) }
         showPage(languages.current)
         return keyboardView
@@ -92,12 +112,14 @@ class IkkenseiImeService : InputMethodService() {
 
     override fun onStartInput(attribute: EditorInfo, restarting: Boolean) {
         super.onStartInput(attribute, restarting)
-        val variation = attribute.inputType and InputType.TYPE_MASK_VARIATION
-        incognito = (attribute.imeOptions and EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING) != 0 ||
-            variation == InputType.TYPE_TEXT_VARIATION_PASSWORD ||
-            variation == InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD ||
-            variation == InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD ||
-            variation == InputType.TYPE_NUMBER_VARIATION_PASSWORD
+        inPasswordField = isPasswordField(attribute.inputType)
+        incognito = inPasswordField ||
+            (attribute.imeOptions and EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING) != 0
+    }
+
+    override fun onFinishInputView(finishingInput: Boolean) {
+        sounds?.stopAll()
+        super.onFinishInputView(finishingInput)
     }
 
     override fun onFinishInput() {

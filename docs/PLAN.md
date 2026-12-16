@@ -39,6 +39,7 @@ Goal: a keyboard you can use every day in English and Burmese.
 - [ ] Respect the field's `inputType`: number pad, phone pad, email, URL.
 - [x] Settings screen for height, vibration, sound, and light/dark/system theme. New features add their setting in `KeyboardSettings` and a row in `SettingsFragment`.
 - [x] App icon and splash screen.
+- [x] Key sounds: tap a key on the Key sounds page to give it a built-in sound or an audio file (cut to 2 seconds). It plays while the key is held. Password fields always use one plain click, because different sounds would give the password away.
 - [ ] Unit tests for every engine. Engines are plain Kotlin, so test them with a fake `InputConnection`.
 
 ## Phase 2: better Burmese typing (3–4 weeks)
@@ -162,7 +163,10 @@ app/src/main/java/com/ikkensei/keyboard/
   engine/InputEngine.kt       engine interface + EngineRegistry (add new engines here)
   engine/DirectEngine.kt      commits keys as typed (English, symbols)
   engine/BurmeseEngine.kt     Burmese in spelling order → Unicode order
-  ime/KeyboardStyle.kt        light/dark colours, key height, vibration and sound
+  ime/KeyboardStyle.kt        light/dark colours, key height and vibration
+  sound/KeySounds.kt          plays a key's sound while it is held
+  sound/SoundLibrary.kt       built-in sounds and the ones the user added
+  settings/KeySoundsPage.kt   the tap-a-key sound mapping page
   settings/KeyboardSettings.kt  every setting, stored on the device
   settings/SettingsFragment.kt  settings pages, including first-run setup
   settings/SettingsActivity.kt  hosts the pages, the splash screen and the try-it field

@@ -1,14 +1,15 @@
 package com.ikkensei.keyboard.ime
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
-import android.media.AudioManager
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.HapticFeedbackConstants
+import android.view.MotionEvent
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.ImageView
@@ -23,13 +24,18 @@ import com.ikkensei.keyboard.layout.Key
 import com.ikkensei.keyboard.layout.KeyAction
 import com.ikkensei.keyboard.layout.KeyboardLayout
 import com.ikkensei.keyboard.layout.ShiftMode
+import com.ikkensei.keyboard.sound.KeySounds
 
 /** Minimal view-based keyboard. Phase 1 replaces it with a custom-drawn view (popups, long-press, swipe). */
 class KeyboardView(
     context: Context,
     private val style: KeyboardStyle,
     private val onKey: (Key) -> Unit,
-    private val onLanguageKeyHeld: () -> Unit,
+    /** Null where keys only react to taps, as on the sound mapping page. */
+    private val onLanguageKeyHeld: (() -> Unit)? = null,
+    private val sounds: KeySounds? = null,
+    /** Set to highlight only certain keys, instead of the usual enter key colour. */
+    private val isMarked: ((Key) -> Boolean)? = null,
 ) : LinearLayout(context) {
 
     private val colors = style.colors
@@ -53,6 +59,11 @@ class KeyboardView(
         ViewCompat.requestApplyInsets(this) // the view is replaced while showing when a setting changes
     }
 
+    override fun onDetachedFromWindow() {
+        sounds?.stopAll()
+        super.onDetachedFromWindow()
+    }
+
     fun show(layout: KeyboardLayout, shift: ShiftMode = ShiftMode.OFF) {
         // Shift changes only relabel the keys. Rebuilding them would lose a quick tap that follows.
         if (layout != shownLayout) build(layout)
@@ -70,6 +81,7 @@ class KeyboardView(
     }
 
     private fun clear() {
+        sounds?.stopAll()
         removeAllViews()
         caps.clear()
         shownLayout = null
@@ -77,7 +89,7 @@ class KeyboardView(
 
     private fun label(cap: View, key: Key, layout: KeyboardLayout, shift: ShiftMode) {
         if (cap is ImageView) {
-            if (key.action == KeyAction.SHIFT) labelShift(cap, shift)
+            if (key.action == KeyAction.SHIFT && isMarked == null) labelShift(cap, shift)
             return
         }
         cap as TextView
@@ -116,17 +128,22 @@ class KeyboardView(
             }
         }
         val typesText = key.action == KeyAction.TEXT || key.action == KeyAction.SPACE
+        val accented = isMarked?.invoke(key) ?: (key.action == KeyAction.ENTER)
         cap.background = when {
+            accented -> keyBackground(colors.accent)
             typesText -> keyBackground(colors.key)
-            key.action == KeyAction.ENTER -> keyBackground(colors.accent)
             else -> keyBackground(colors.specialKey)
         }
-        if (key.action == KeyAction.ENTER) (cap as ImageView).imageTintList = ColorStateList.valueOf(colors.onAccent)
+        if (accented) {
+            if (cap is ImageView) cap.imageTintList = ColorStateList.valueOf(colors.onAccent)
+            if (cap is TextView) cap.setTextColor(colors.onAccent)
+        }
         cap.setOnClickListener {
-            feedback(cap, key.action)
+            vibrate(cap)
             onKey(key)
         }
-        when (key.action) {
+        if (sounds != null) playWhilePressed(cap, key, sounds)
+        if (onLanguageKeyHeld != null) when (key.action) {
             KeyAction.BACKSPACE -> cap.setOnLongClickListener { repeatWhilePressed(cap) { onKey(key) }; true }
             KeyAction.LANGUAGE -> cap.setOnLongClickListener { onLanguageKeyHeld(); true }
             else -> Unit
@@ -152,17 +169,24 @@ class KeyboardView(
         setColor(color)
     }
 
-    private fun feedback(view: View, action: KeyAction?) {
+    private fun vibrate(view: View) {
         if (style.vibrate) view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-        if (style.sound) {
-            val effect = when (action) {
-                KeyAction.BACKSPACE -> AudioManager.FX_KEYPRESS_DELETE
-                KeyAction.ENTER -> AudioManager.FX_KEYPRESS_RETURN
-                KeyAction.SPACE -> AudioManager.FX_KEYPRESS_SPACEBAR
-                else -> AudioManager.FX_KEYPRESS_STANDARD
-            }
-            context.getSystemService(AudioManager::class.java).playSoundEffect(effect, KEY_VOLUME)
+    }
+
+    /** For the language list, whose rows aren't keys and have no sound of their own. */
+    private fun tapFeedback(view: View) {
+        vibrate(view)
+        sounds?.standardClick()
+    }
+
+    /** Only listens: the touch still goes on to the key's click and long-press handling. */
+    @SuppressLint("ClickableViewAccessibility")
+    private fun playWhilePressed(cap: View, key: Key, sounds: KeySounds) = cap.setOnTouchListener { _, event ->
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> sounds.press(key)
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> sounds.release(key)
         }
+        false
     }
 
     /** Replaces the keys with a scrolling language list of the same height, so the app above doesn't jump. */
@@ -188,7 +212,7 @@ class KeyboardView(
         header.addView(
             iconCap(R.drawable.ic_close, R.string.language_picker_close).apply {
                 background = keyBackground(colors.background)
-                setOnClickListener { feedback(this, null); onClose() }
+                setOnClickListener { tapFeedback(this); onClose() }
             },
             LayoutParams(dp(52), headerHeight),
         )
@@ -224,7 +248,7 @@ class KeyboardView(
             setTextColor(textColor)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
             background?.let { this.background = keyBackground(it) }
-            onClick?.let { action -> setOnClickListener { feedback(this, null); action() } }
+            onClick?.let { action -> setOnClickListener { tapFeedback(this); action() } }
         }
 
     /** Runs [action] now and then repeatedly until the finger lifts or slides off the key. */
@@ -237,6 +261,5 @@ class KeyboardView(
 
     private companion object {
         const val REPEAT_MILLIS = 50L
-        const val KEY_VOLUME = 0.5f
     }
 }

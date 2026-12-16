@@ -79,6 +79,8 @@ class SettingsFragment : SettingsPage() {
     private lateinit var enable: Preference
     private lateinit var select: Preference
     private lateinit var languages: Preference
+    private lateinit var sound: SwitchPreferenceCompat
+    private lateinit var keySounds: Preference
     private lateinit var physicalKeyboard: Preference
 
     override fun PreferenceGroup.rows() {
@@ -109,7 +111,10 @@ class SettingsFragment : SettingsPage() {
                 ),
             )
             switch(KeyboardSettings.VIBRATE, getString(R.string.vibrate), default = true)
-            switch(KeyboardSettings.SOUND, getString(R.string.sound), default = false)
+            sound = switch(KeyboardSettings.SOUND, getString(R.string.sound), default = false)
+            keySounds = row(R.string.key_sounds) {
+                (requireActivity() as SettingsActivity).openPage(KeySoundsPage(), R.string.key_sounds)
+            }
         }
         category(R.string.category_burmese) {
             switch(
@@ -131,7 +136,7 @@ class SettingsFragment : SettingsPage() {
         refresh()
     }
 
-    /** Updates the rows that depend on the phone's state rather than on our own settings. */
+    /** Updates the rows that depend on the phone's state or on other pages. */
     fun refresh() {
         val context = context ?: return
         val enabled = inputMethods().enabledInputMethodList.any { it.packageName == context.packageName }
@@ -142,6 +147,11 @@ class SettingsFragment : SettingsPage() {
         select.setSummary(if (selected) R.string.setup_done else R.string.setup_select_summary)
         select.isEnabled = enabled
         languages.summary = settings.languages.joinToString { it.name }
+        sound.isChecked = settings.sound // choosing a key sound turns it on
+        val mapped = settings.keySounds.size
+        keySounds.summary =
+            if (mapped == 0) getString(R.string.key_sounds_none)
+            else resources.getQuantityString(R.plurals.key_sounds_count, mapped, mapped)
         physicalKeyboard.isVisible = resources.configuration.keyboard != Configuration.KEYBOARD_NOKEYS
     }
 

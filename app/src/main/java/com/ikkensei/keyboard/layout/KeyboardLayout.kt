@@ -12,6 +12,9 @@ data class Key(
 ) {
     fun label(shifted: Boolean) = if (shifted && action == KeyAction.TEXT) shift else label
     fun output(shifted: Boolean) = if (shifted && action == KeyAction.TEXT) shift else output
+
+    /** Identifies the key for its sound. Keys that do the same thing in several layouts share one. */
+    val soundId: String get() = if (action == KeyAction.TEXT) "text:$output" else "action:$action"
 }
 
 /**

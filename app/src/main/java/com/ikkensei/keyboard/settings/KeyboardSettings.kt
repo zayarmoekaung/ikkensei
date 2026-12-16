@@ -2,6 +2,7 @@ package com.ikkensei.keyboard.settings
 
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.core.content.edit
 import com.ikkensei.keyboard.engine.EngineOptions
 import com.ikkensei.keyboard.layout.KeyboardLayout
 import com.ikkensei.keyboard.layout.Layouts
@@ -19,6 +20,27 @@ class KeyboardSettings(context: Context) {
     val keyHeightDp: Int get() = (prefs.getString(KEY_HEIGHT, null) ?: KEY_HEIGHT_NORMAL).toInt()
     val vibrate: Boolean get() = prefs.getBoolean(VIBRATE, true)
     val sound: Boolean get() = prefs.getBoolean(SOUND, false)
+
+    /** Sound ids (see SoundLibrary) by [com.ikkensei.keyboard.layout.Key.soundId], for keys with their own sound. */
+    val keySounds: Map<String, String>
+        get() = prefs.all.entries
+            .filter { it.key.startsWith(KEY_SOUND_PREFIX) }
+            .associate { it.key.removePrefix(KEY_SOUND_PREFIX) to it.value.toString() }
+
+    /** The sound of every other key, or null for Android's standard click. */
+    val defaultKeySound: String? get() = prefs.getString(DEFAULT_KEY_SOUND, null)
+
+    /** Gives a key a sound, or the default one again if [soundId] is null. A null [key] sets the default. */
+    fun setKeySound(key: String?, soundId: String?) = prefs.edit {
+        putString(if (key == null) DEFAULT_KEY_SOUND else KEY_SOUND_PREFIX + key, soundId)
+        if (soundId != null) putBoolean(SOUND, true) // choosing a sound means wanting to hear it
+    }
+
+    /** Resets every key that uses [soundId], or every key if it is null. */
+    fun clearKeySounds(soundId: String? = null) = prefs.edit {
+        keySounds.filterValues { soundId == null || it == soundId }.keys.forEach { remove(KEY_SOUND_PREFIX + it) }
+        if (soundId == null || defaultKeySound == soundId) remove(DEFAULT_KEY_SOUND)
+    }
 
     val engineOptions: EngineOptions
         get() = EngineOptions(stackOnDoubleSpace = prefs.getBoolean(STACK_ON_DOUBLE_SPACE, true))
@@ -42,6 +64,8 @@ class KeyboardSettings(context: Context) {
 
         const val VIBRATE = "vibrate"
         const val SOUND = "sound"
+        const val DEFAULT_KEY_SOUND = "default_key_sound"
+        private const val KEY_SOUND_PREFIX = "key_sound:"
         const val STACK_ON_DOUBLE_SPACE = "stack_on_double_space"
 
         // The keyboard's own memory, not user settings
