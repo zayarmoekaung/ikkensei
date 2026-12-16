@@ -43,8 +43,7 @@ Goal: a keyboard you can use every day in English and Burmese.
 - [x] Sound packs: Typewriter and Techno keyboard (playable notes and drums) built in, others imported as a `.zip`. Format: [SOUND_PACKS.md](SOUND_PACKS.md).
 - [x] Emoji, stickers and memes behind the ☺ key. Stickers come from the user's pictures or from packs (`.wastickers` or a `.zip` of images); memes have their own tab. They go through Android's `commitContent`, with sharing as the way around for apps that don't take images. `node tools/make_emoji.mjs` rebuilds the emoji list for a new Unicode version.
 - [x] Toolbar above the keys, which collapses to a thin handle. It also shows short messages. A new tool only needs an entry in `tools` in `IkkenseiImeService`.
-- [x] Launch pad: one big and three small round buttons beside the keys, each sending an emoji, sticker, meme or phrase. Hold an emoji or image, or type a phrase and tap +, then tap the button it should go on. Side, colours and sounds are in settings.
-- [ ] Launch pad: record real key presses, such as Enter, not just text.
+- [x] Launch pad: one big and three small round buttons beside the keys, each sending an emoji, sticker, meme, phrase or recorded key presses (Enter and Delete included). Hold an emoji or image, type a phrase and tap +, or record with ●, then tap the button it should go on. Their meme sounds come from `tools/make_meme_sounds.py`. Side, colours and sounds are in settings.
 - [ ] Emoji search.
 - [ ] Unit tests for every engine. Engines are plain Kotlin, so test them with a fake `InputConnection`.
 
@@ -176,6 +175,8 @@ app/src/main/java/com/ikkensei/keyboard/
   ime/KeyboardFrame.kt        puts the toolbar, the keys and the launch pad together
   ime/KeyboardToolbar.kt      the collapsible bar above the keys, and its messages
   ime/LaunchPadView.kt        draws the launch pad, in the keyboard and in settings
+  ime/MechButton.kt           one launch pad button, drawn as a push button that sinks in
+  launchpad/KeyRecording.kt   records key presses and plays them back through the engines
   launchpad/LaunchPad.kt      what each launch pad button sends, looks and sounds like
   ime/MediaPanel.kt           the emoji, sticker and meme tabs that replace the keys
   engine/EmojiClusters.kt     lets backspace delete a whole emoji

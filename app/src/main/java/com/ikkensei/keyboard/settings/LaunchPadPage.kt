@@ -15,6 +15,7 @@ import androidx.core.os.bundleOf
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.ChipGroup
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.materialswitch.MaterialSwitch
 import com.ikkensei.keyboard.R
 import com.ikkensei.keyboard.ime.KeyboardStyle
 import com.ikkensei.keyboard.ime.LaunchPadView
@@ -46,6 +47,11 @@ class LaunchPadPage : SoundPickingPage(R.layout.page_launch_pad) {
             check(if (pad.onLeft) R.id.side_left else R.id.side_right)
             setOnCheckedStateChangeListener { _, ids -> pad.onLeft = R.id.side_left in ids }
         }
+        view.findViewById<MaterialSwitch>(R.id.sound_on).apply {
+            isSaveEnabled = false
+            isChecked = pad.soundOn
+            setOnCheckedChangeListener { _, on -> pad.soundOn = on }
+        }
         view.findViewById<View>(R.id.write).setOnClickListener { writePhrase() }
         view.findViewById<View>(R.id.clear).setOnClickListener { pad.setItem(slot, null) }
         view.findViewById<View>(R.id.sound).setOnClickListener { choose(Target(slot.toString(), null)) }
@@ -75,9 +81,9 @@ class LaunchPadPage : SoundPickingPage(R.layout.page_launch_pad) {
                     refresh()
                 }
             },
-            showAdd = false,
+            showTools = false,
         )
-        preview.ringed = setOf(slot)
+        preview.lit = setOf(slot)
         view.findViewById<FrameLayout>(R.id.preview).apply {
             background = GradientDrawable().apply {
                 cornerRadius = dp(20).toFloat()
@@ -92,7 +98,9 @@ class LaunchPadPage : SoundPickingPage(R.layout.page_launch_pad) {
         view.findViewById<TextView>(R.id.slot_item).text =
             if (item == null) getString(R.string.launch_pad_empty) else LaunchPadView.describe(context, item)
         view.findViewById<MaterialButton>(R.id.clear).isEnabled = item != null
-        view.findViewById<MaterialButton>(R.id.sound).text =
+        val sound = view.findViewById<MaterialButton>(R.id.sound)
+        sound.isEnabled = pad.soundOn
+        sound.text =
             getString(R.string.launch_pad_sound, pad.sound(slot)?.let(library::find)?.name ?: getString(R.string.launch_pad_sound_none))
         showColors(view.findViewById(R.id.colors))
     }
@@ -135,7 +143,7 @@ class LaunchPadPage : SoundPickingPage(R.layout.page_launch_pad) {
             filters = arrayOf(InputFilter.LengthFilter(PhraseCapture.MAX_LENGTH))
             maxLines = 5
             setHint(R.string.launch_pad_write_hint)
-            pad.item(slot)?.takeIf { it.mediaKind == null }?.let { append(it.value) }
+            pad.item(slot)?.takeIf { it.mediaKind == null && it.recording == null }?.let { append(it.value) }
         }
         val frame = FrameLayout(context).apply {
             setPadding(dp(20), dp(8), dp(20), 0)

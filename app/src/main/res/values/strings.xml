@@ -59,6 +59,11 @@
     <string name="launch_pad_type_first">Type or select a phrase first</string>
     <string name="launch_pad_too_long">That\'s too long to save</string>
     <string name="launch_pad_password">Passwords can\'t be saved</string>
+    <string name="launch_pad_record">Record keys</string>
+    <string name="launch_pad_stop">Stop recording</string>
+    <string name="launch_pad_recording">Recording. Press any keys.</string>
+    <string name="launch_pad_recording_keys">Recording: %s</string>
+    <string name="launch_pad_nothing_recorded">Nothing was recorded</string>
 
     <!-- Settings -->
     <string name="back">Back</string>
@@ -135,10 +140,14 @@
     <string name="sound_drum">Drum</string>
     <string name="sound_bell">Bell</string>
     <string name="sound_organ">Organ</string>
+    <string name="sound_fah">FAH</string>
+    <string name="sound_fart">Fart</string>
+    <string name="sound_fart_squeaky">Squeaky fart</string>
+    <string name="sound_fart_wet">Wet fart</string>
     <string name="emoji_key_name">the emoji key</string>
     <string name="launch_pad_buttons">Buttons, colours and sounds</string>
     <string name="launch_pad_summary">%1$d of %2$d buttons in use</string>
-    <string name="launch_pad_help">Open the launch pad from the bar above the keys. To fill a button, hold an emoji, sticker or meme, or type a phrase and tap +. Tap a button here to change it.</string>
+    <string name="launch_pad_help">Open the launch pad from the bar above the keys. To fill a button, hold an emoji, sticker or meme, or type a phrase and tap +. Tap ● to record keys, including Enter and Delete. Tap a button here to change it.</string>
     <string name="launch_pad_side">Side of the keyboard</string>
     <string name="launch_pad_left">Left</string>
     <string name="launch_pad_right">Right</string>
@@ -146,6 +155,7 @@
     <string name="launch_pad_write_hint">What this button types</string>
     <string name="launch_pad_clear">Clear</string>
     <string name="launch_pad_color">Button colour</string>
+    <string name="launch_pad_sound_on">Button sounds</string>
     <string name="launch_pad_sound">Sound: %s</string>
     <string name="launch_pad_sound_none">Same as keys</string>
     <string-array name="launch_pad_colors">

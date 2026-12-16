@@ -120,11 +120,20 @@
             android:layout_height="wrap_content"
             android:orientation="vertical" />
 
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/sound_on"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:minHeight="48dp"
+            android:text="@string/launch_pad_sound_on"
+            android:textAppearance="?attr/textAppearanceTitleSmall" />
+
         <com.google.android.material.button.MaterialButton
             android:id="@+id/sound"
             style="@style/Widget.Material3.Button.TonalButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp" />
+            android:layout_marginTop="4dp" />
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

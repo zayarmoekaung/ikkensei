@@ -8,9 +8,9 @@ import com.ikkensei.keyboard.media.MediaKind
 import com.ikkensei.keyboard.media.MediaLibrary
 import java.io.File
 
-enum class LaunchKind { EMOJI, PHRASE, STICKER, MEME }
+enum class LaunchKind { EMOJI, PHRASE, KEYS, STICKER, MEME }
 
-/** What a launch pad button sends. [value] is the text itself, or an image's path inside the media folder. */
+/** What a launch pad button sends. [value] is the text itself, a [KeyRecording], or an image's path inside the media folder. */
 data class LaunchItem(val kind: LaunchKind, val value: String) {
     val mediaKind: MediaKind?
         get() = when (kind) {
@@ -19,12 +19,16 @@ data class LaunchItem(val kind: LaunchKind, val value: String) {
             else -> null
         }
 
+    /** The keys it presses, if it is a recording that can be read. */
+    val recording: KeyRecording? by lazy { if (kind == LaunchKind.KEYS) KeyRecording.decode(value) else null }
+
     fun encode() = "$kind:$value"
 
     companion object {
         fun decode(text: String): LaunchItem? {
             val kind = LaunchKind.entries.find { it.name == text.substringBefore(':') } ?: return null
-            return LaunchItem(kind, text.substringAfter(':')).takeIf { it.value.isNotEmpty() }
+            return LaunchItem(kind, text.substringAfter(':'))
+                .takeIf { it.value.isNotEmpty() && (kind != LaunchKind.KEYS || it.recording != null) }
         }
 
         /** Text that is a single emoji is shown as one. */
@@ -48,7 +52,7 @@ object PhraseCapture {
  * The launch pad's buttons and how it looks. Kept apart from KeyboardSettings, because a change here
  * only redraws the pad. Slot 0 is the big button.
  *
- * Nothing is recorded by itself: a phrase is only saved when the user adds it.
+ * Nothing is recorded by itself: phrases and keys are only saved when the user adds them.
  */
 class LaunchPad(context: Context) {
     val prefs: SharedPreferences = context.getSharedPreferences("launch_pad", Context.MODE_PRIVATE)
@@ -81,20 +85,27 @@ class LaunchPad(context: Context) {
     fun setColor(slot: Int, color: Int?) =
         prefs.edit { if (color == null) remove("$COLOR$slot") else putInt("$COLOR$slot", color) }
 
+    /** Whether the buttons make their own sounds. They don't depend on the sound setting of the keys. */
+    var soundOn: Boolean
+        get() = prefs.getBoolean(SOUND_ON, true)
+        set(value) = prefs.edit { putBoolean(SOUND_ON, value) }
+
     /** Id of a sound in SoundLibrary, or null to sound like the keys. */
-    fun sound(slot: Int): String? = prefs.getString(soundKey(slot), null)
+    fun sound(slot: Int): String? = (prefs.getString(soundKey(slot), null) ?: DEFAULT_SOUNDS[slot]).ifEmpty { null }
 
-    fun setSound(slot: Int, id: String?) = prefs.edit { putString(soundKey(slot), id) }
+    fun setSound(slot: Int, id: String?) = prefs.edit { putString(soundKey(slot), id.orEmpty()) }
 
-    /** Takes a sound that is being removed off every button. */
-    fun clearSound(id: String) = (0 until SLOTS).filter { sound(it) == id }.forEach { setSound(it, null) }
+    /** Gives every button with this sound, which is being removed, its first one back. */
+    fun clearSound(id: String) = prefs.edit { (0 until SLOTS).filter { sound(it) == id }.forEach { remove(soundKey(it)) } }
 
     /** Sound ids by [soundKey]. */
     val sounds: Map<String, String>
-        get() = (0 until SLOTS).mapNotNull { slot -> sound(slot)?.let { soundKey(slot) to it } }.toMap()
+        get() = if (!soundOn) emptyMap() else (0 until SLOTS).mapNotNull { slot -> sound(slot)?.let { soundKey(slot) to it } }.toMap()
 
     companion object {
         const val SLOTS = 4
+        private val DEFAULT_SOUNDS = listOf("fah", "fart", "fart_squeaky", "fart_wet")
+        private const val SOUND_ON = "sound_on"
         private const val OPEN = "open"
         private const val ON_LEFT = "on_left"
         private const val ITEM = "item"

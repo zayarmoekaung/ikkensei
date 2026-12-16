@@ -10,8 +10,11 @@ import java.io.File
 import java.io.IOException
 import java.util.UUID
 
-/** A sound a key can have: built in ([raw]) or added by the user ([file]). */
-class KeySound(val id: String, val name: String, @param:RawRes val raw: Int = 0, val file: File? = null)
+/**
+ * A sound a key can have: built in ([raw]) or added by the user ([file]).
+ * @param once always plays to its end, instead of repeating while the key is held and stopping with it
+ */
+class KeySound(val id: String, val name: String, @param:RawRes val raw: Int = 0, val file: File? = null, val once: Boolean = false)
 
 /** Built-in sounds plus the ones the user added, which are copied into the app's private storage. */
 class SoundLibrary(private val context: Context) {
@@ -25,6 +28,10 @@ class SoundLibrary(private val context: Context) {
         KeySound("drum", context.getString(R.string.sound_drum), R.raw.sound_drum),
         KeySound("bell", context.getString(R.string.sound_bell), R.raw.sound_bell),
         KeySound("organ", context.getString(R.string.sound_organ), R.raw.sound_organ),
+        KeySound("fah", context.getString(R.string.sound_fah), R.raw.sound_fah, once = true),
+        KeySound("fart", context.getString(R.string.sound_fart), R.raw.sound_fart, once = true),
+        KeySound("fart_squeaky", context.getString(R.string.sound_fart_squeaky), R.raw.sound_fart_squeaky, once = true),
+        KeySound("fart_wet", context.getString(R.string.sound_fart_wet), R.raw.sound_fart_wet, once = true),
     )
 
     val added: List<KeySound>

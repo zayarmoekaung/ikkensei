@@ -1,29 +1,15 @@
 package com.ikkensei.keyboard.engine
 
-import android.view.inputmethod.InputConnection
-import java.lang.reflect.Proxy
+import com.ikkensei.keyboard.FakeField
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class BurmeseEngineTest {
-    private val text = StringBuilder()
+    private val fake = FakeField()
+    private val text = fake.text
+    private val field = fake.connection
     private var now = 0L
     private var engine = BurmeseEngine(nowMillis = { now })
-
-    /** Just enough of a text field for the engine, with the cursor always at the end. */
-    private val field = Proxy.newProxyInstance(
-        javaClass.classLoader, arrayOf(InputConnection::class.java),
-    ) { _, method, args ->
-        when (method.name) {
-            "commitText" -> { text.append(args[0]); true }
-            "getTextBeforeCursor" -> text.takeLast(args[0] as Int)
-            "getSelectedText" -> null
-            "deleteSurroundingText", "deleteSurroundingTextInCodePoints" ->
-                { text.setLength(text.length - args[0] as Int); true }
-            "beginBatchEdit", "endBatchEdit" -> true
-            else -> error("Unexpected call: ${method.name}")
-        }
-    } as InputConnection
 
     /** Types space-separated keys. */
     private fun type(keys: String): String {

@@ -49,6 +49,7 @@ class KeySounds(
         .build()
 
     private val samples: Map<String, Int>
+    private val onceSamples = mutableSetOf<Int>()
     private val packSamples: Map<String, Int>
 
     init {
@@ -60,14 +61,16 @@ class KeySounds(
         val library = SoundLibrary(context)
         samples = (assigned.values + listOfNotNull(defaultSound)).distinct().mapNotNull { id ->
             library.find(id)?.let { sound ->
-                id to if (sound.file != null) pool.load(sound.file.path, 1) else pool.load(context, sound.raw, 1)
+                val sample = if (sound.file != null) pool.load(sound.file.path, 1) else pool.load(context, sound.raw, 1)
+                if (sound.once) onceSamples += sample
+                id to sample
             }
         }.toMap()
         packSamples = pack?.let { SoundPacks(context).load(it, pool) }.orEmpty()
     }
 
     private fun voiceFor(key: Key, spot: String): Voice? {
-        samples[assigned[key.soundId]]?.let { return Voice(it, ending = Ending.SOFT) }
+        samples[assigned[key.soundId]]?.let { return Voice(it, once = it in onceSamples, ending = Ending.SOFT) }
         pack?.pack?.assignmentFor(key, spot)?.let { assignment ->
             return Voice(
                 sample = packSamples.getValue(assignment.sound),
@@ -76,7 +79,7 @@ class KeySounds(
                 ending = Ending.CRISP,
             )
         }
-        return samples[defaultSound]?.let { Voice(it, ending = Ending.SOFT) }
+        return samples[defaultSound]?.let { Voice(it, once = it in onceSamples, ending = Ending.SOFT) }
     }
 
     /** @param spot see [SoundPack.assignmentFor] */
@@ -87,10 +90,10 @@ class KeySounds(
         start(key.soundId, voice)
     }
 
-    /** For buttons that aren't keys. Returns false if [id] has no sound of its own. */
+    /** For buttons that aren't keys: plays the whole sound, even after a quick tap. Returns false if [id] has none of its own. */
     fun press(id: String): Boolean {
         val sample = samples[assigned[id]]?.takeIf { it in loaded } ?: return false
-        start(id, Voice(sample, ending = Ending.SOFT))
+        start(id, Voice(sample, once = true, ending = Ending.SOFT))
         return true
     }
 

@@ -11,7 +11,9 @@ import android.view.KeyEvent
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.Window
+import android.view.inputmethod.BaseInputConnection
 import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputConnection
 import android.view.inputmethod.InputMethodManager
 import androidx.core.content.edit
 import androidx.core.view.WindowCompat
@@ -25,6 +27,10 @@ import com.ikkensei.keyboard.layout.LanguageSwitcher
 import com.ikkensei.keyboard.layout.Layouts
 import com.ikkensei.keyboard.layout.ShiftMode
 import com.ikkensei.keyboard.layout.ShiftState
+import com.ikkensei.keyboard.launchpad.KeyPlayer
+import com.ikkensei.keyboard.launchpad.KeyRecorder
+import com.ikkensei.keyboard.launchpad.KeyRecording
+import com.ikkensei.keyboard.launchpad.KeyStep
 import com.ikkensei.keyboard.launchpad.LaunchItem
 import com.ikkensei.keyboard.launchpad.LaunchKind
 import com.ikkensei.keyboard.launchpad.LaunchPad
@@ -71,6 +77,13 @@ class IkkenseiImeService : InputMethodService() {
     /** Waiting for the user to choose its button on the launch pad. */
     private var itemToPlace: LaunchItem? = null
 
+    /** Set only between the user tapping record and stop. */
+    private var recorder: KeyRecorder? = null
+
+    private val keysToPlay = ArrayDeque<KeyStep>()
+    private var player: KeyPlayer? = null
+    private val playNextKeys = Runnable { playKeys() }
+
     private val onLaunchPadChanged = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
         loadLaunchPadSounds()
         if (::frame.isInitialized) showLaunchPad()
@@ -110,6 +123,7 @@ class IkkenseiImeService : InputMethodService() {
         settings.prefs.unregisterOnSharedPreferenceChangeListener(onSettingChanged)
         launchPad.prefs.unregisterOnSharedPreferenceChangeListener(onLaunchPadChanged)
         handler.removeCallbacks(reload)
+        stopPlayingKeys()
         sounds?.close()
         launchPadSounds?.close()
         super.onDestroy()
@@ -144,6 +158,7 @@ class IkkenseiImeService : InputMethodService() {
         )
         frame = KeyboardFrame(this, style, toolbar, keyboardView)
         itemToPlace = null
+        recorder = null
         showLaunchPad()
         window.window?.let { styleNavigationBar(it, style) }
         showPage(languages.current)
@@ -171,8 +186,15 @@ class IkkenseiImeService : InputMethodService() {
         // Never reopen on a picker left open in another field
         if (!restarting) {
             showPage(languages.current)
-            stopPlacing()
-            frame.toolbar.clearMessage()
+            val item = itemToPlace
+            when {
+                recorder != null -> showRecording()
+                item?.kind == LaunchKind.KEYS -> placeOnLaunchPad(item) // recorded just before the keyboard closed
+                else -> {
+                    stopPlacing()
+                    frame.toolbar.clearMessage()
+                }
+            }
         }
         launchPadView?.refresh() // an image on it may have been removed from the collection
     }
@@ -182,11 +204,18 @@ class IkkenseiImeService : InputMethodService() {
         inPasswordField = isPasswordField(attribute.inputType)
         incognito = inPasswordField ||
             (attribute.imeOptions and EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING) != 0
+        if (inPasswordField) cancelRecording()
+    }
+
+    /** Recording never goes on out of sight. What was recorded so far can still be put on a button. */
+    override fun onWindowHidden() {
+        super.onWindowHidden()
+        stopPlayingKeys()
+        if (recorder != null) finishRecording()
     }
 
     override fun onFinishInputView(finishingInput: Boolean) {
         sounds?.stopAll()
-        launchPadSounds?.stopAll()
         super.onFinishInputView(finishingInput)
     }
 
@@ -199,20 +228,20 @@ class IkkenseiImeService : InputMethodService() {
         val ic = currentInputConnection ?: return
         when (key.action) {
             KeyAction.TEXT -> {
-                engine.onText(key.output(shift.mode != ShiftMode.OFF), ic)
+                val text = key.output(shift.mode != ShiftMode.OFF)
+                record(KeyStep.Text(text))
+                engine.onText(text, ic)
                 if (shift.consume()) keyboardView.show(languages.current)
             }
-            KeyAction.SPACE -> engine.onText(" ", ic)
-            KeyAction.BACKSPACE -> engine.onBackspace(ic)
+            KeyAction.SPACE -> {
+                record(KeyStep.Text(" "))
+                engine.onText(" ", ic)
+            }
+            KeyAction.BACKSPACE -> backspace()
             KeyAction.ENTER -> {
+                record(KeyStep.Enter)
                 engine.finish(ic)
-                val action = currentInputEditorInfo.imeOptions and EditorInfo.IME_MASK_ACTION
-                val noEnterAction = (currentInputEditorInfo.imeOptions and EditorInfo.IME_FLAG_NO_ENTER_ACTION) != 0
-                if (!noEnterAction && action != EditorInfo.IME_ACTION_NONE && action != EditorInfo.IME_ACTION_UNSPECIFIED) {
-                    ic.performEditorAction(action)
-                } else {
-                    sendDownUpKeyEvents(KeyEvent.KEYCODE_ENTER)
-                }
+                pressEnter(ic)
             }
             KeyAction.SHIFT -> {
                 shift.press(SystemClock.uptimeMillis())
@@ -223,6 +252,23 @@ class IkkenseiImeService : InputMethodService() {
             KeyAction.LETTERS -> showPage(languages.current)
             KeyAction.LANGUAGE -> changeLanguage { toggle() }
             KeyAction.EMOJI -> showMedia()
+        }
+    }
+
+    private fun backspace() {
+        val ic = currentInputConnection ?: return
+        record(KeyStep.Backspace)
+        engine.onBackspace(ic)
+    }
+
+    /** Does what the field wants enter to do, such as send or search, or else starts a new line. */
+    private fun pressEnter(ic: InputConnection) {
+        val action = currentInputEditorInfo.imeOptions and EditorInfo.IME_MASK_ACTION
+        val noEnterAction = (currentInputEditorInfo.imeOptions and EditorInfo.IME_FLAG_NO_ENTER_ACTION) != 0
+        if (!noEnterAction && action != EditorInfo.IME_ACTION_NONE && action != EditorInfo.IME_ACTION_UNSPECIFIED) {
+            ic.performEditorAction(action)
+        } else {
+            sendDownUpKeyEvents(KeyEvent.KEYCODE_ENTER)
         }
     }
 
@@ -264,9 +310,7 @@ class IkkenseiImeService : InputMethodService() {
 
         override fun onShare(image: File) = imageSender.share(image, currentInputEditorInfo.packageName)
 
-        override fun onBackspace() {
-            currentInputConnection?.let(engine::onBackspace)
-        }
+        override fun onBackspace() = backspace()
 
         override fun onLetters() = showPage(languages.current)
 
@@ -281,6 +325,7 @@ class IkkenseiImeService : InputMethodService() {
 
     private fun typeEmoji(emoji: String) {
         val ic = currentInputConnection ?: return
+        record(KeyStep.Literal(emoji))
         ic.commitText(emoji, 1)
         if (!incognito) recentEmoji.add(emoji)
     }
@@ -300,6 +345,7 @@ class IkkenseiImeService : InputMethodService() {
 
     private fun toggleLaunchPad() {
         stopPlacing()
+        cancelRecording()
         launchPad.isOpen = !launchPad.isOpen
     }
 
@@ -309,7 +355,8 @@ class IkkenseiImeService : InputMethodService() {
         } else {
             null
         }
-        if (itemToPlace != null) view?.ringed = ALL_SLOTS
+        if (itemToPlace != null) view?.lit = ALL_SLOTS
+        view?.recording = recorder != null
         launchPadView = view
         frame.showBeside(view, launchPad.onLeft)
         frame.toolbar.refresh()
@@ -324,6 +371,7 @@ class IkkenseiImeService : InputMethodService() {
             when {
                 placing != null -> saveToLaunchPad(slot, placing)
                 item != null -> launch(item)
+                recorder != null -> finishRecording(slot)
                 else -> typedPhrase()?.let { saveToLaunchPad(slot, it) }
             }
         }
@@ -345,16 +393,17 @@ class IkkenseiImeService : InputMethodService() {
 
         override fun onAdd() {
             keyboardView.tapFeedback(keyboardView)
-            typedPhrase()?.let(::placeOnLaunchPad)
+            if (recorder != null) finishRecording() else typedPhrase()?.let(::placeOnLaunchPad)
+        }
+
+        override fun onRecord() {
+            keyboardView.tapFeedback(keyboardView)
+            if (recorder != null) finishRecording() else startRecording()
         }
 
         override fun onPress(slot: Int, view: View) {
             val hasSound = launchPadSounds?.press(LaunchPad.soundKey(slot)) == true
             if (hasSound) keyboardView.vibrate(view) else keyboardView.tapFeedback(view)
-        }
-
-        override fun onRelease(slot: Int) {
-            launchPadSounds?.release(LaunchPad.soundKey(slot))
         }
     }
 
@@ -363,7 +412,11 @@ class IkkenseiImeService : InputMethodService() {
         val kind = item.mediaKind
         when {
             item.kind == LaunchKind.EMOJI -> typeEmoji(item.value)
-            kind == null -> currentInputConnection?.commitText(item.value, 1)
+            item.kind == LaunchKind.KEYS -> item.recording?.let(::play)
+            kind == null -> {
+                record(KeyStep.Literal(item.value))
+                currentInputConnection?.commitText(item.value, 1)
+            }
             !sendImage(launchPad.fileOf(item), kind) -> {
                 val message = if (kind == MediaKind.STICKER) R.string.stickers_not_accepted else R.string.memes_not_accepted
                 val share = KeyboardToolbar.Action(R.string.share_instead) {
@@ -372,6 +425,85 @@ class IkkenseiImeService : InputMethodService() {
                 frame.toolbar.message(getString(message), listOf(share))
             }
         }
+    }
+
+    private fun startRecording() {
+        if (inPasswordField) return frame.toolbar.message(getString(R.string.launch_pad_password))
+        stopPlacing()
+        engine.finish(currentInputConnection)
+        // A text field of its own, not connected to any app, to show what the keys amount to
+        val preview = BaseInputConnection(View(this), true)
+        recorder = KeyRecorder(preview, settings.engineOptions, SystemClock::uptimeMillis)
+        launchPadView?.recording = true
+        showRecording()
+    }
+
+    private fun showRecording() {
+        val keys = recorder?.label.orEmpty()
+        frame.toolbar.message(
+            if (keys.isEmpty()) getString(R.string.launch_pad_recording)
+            else getString(R.string.launch_pad_recording_keys, if (keys.length > 24) "…" + keys.takeLast(24) else keys),
+            listOf(KeyboardToolbar.Action(R.string.done) { finishRecording() }),
+            onClose = ::cancelRecording,
+        )
+    }
+
+    /** Notes a key press if the user is recording, and does nothing otherwise. */
+    private fun record(step: KeyStep) {
+        val recorder = recorder ?: return
+        recorder.add(step, languages.current.engineId)
+        if (recorder.isFull) finishRecording() else showRecording()
+    }
+
+    /** Puts the recording on the button at [slot], or lets the user choose one. */
+    private fun finishRecording(slot: Int? = null) {
+        val recording = recorder?.finish()
+        cancelRecording()
+        if (recording == null) return frame.toolbar.message(getString(R.string.launch_pad_nothing_recorded))
+        val item = LaunchItem(LaunchKind.KEYS, recording.encode())
+        if (slot == null) placeOnLaunchPad(item) else saveToLaunchPad(slot, item)
+    }
+
+    private fun cancelRecording() {
+        if (recorder == null) return
+        recorder = null
+        launchPadView?.recording = false
+        frame.toolbar.clearMessage()
+    }
+
+    private fun play(recording: KeyRecording) {
+        recorder?.let {
+            it.add(recording)
+            if (it.isFull) finishRecording() else showRecording()
+        }
+        val alreadyPlaying = keysToPlay.isNotEmpty()
+        if (keysToPlay.size > KeyRecorder.MAX_KEYS) return
+        keysToPlay += recording.steps
+        if (!alreadyPlaying) playKeys()
+    }
+
+    private fun playKeys() {
+        val player = player ?: KeyPlayer(settings.engineOptions).also { player = it }
+        while (true) {
+            val ic = currentInputConnection
+            val step = keysToPlay.removeFirstOrNull()
+            if (ic == null || step == null) {
+                player.finish(ic)
+                return stopPlayingKeys()
+            }
+            player.play(step, ic) { pressEnter(ic) }
+            // Enter may send a message or open another field: let the app do that before typing on
+            if (step == KeyStep.Enter && keysToPlay.isNotEmpty()) {
+                handler.postDelayed(playNextKeys, AFTER_ENTER_MILLIS)
+                return
+            }
+        }
+    }
+
+    private fun stopPlayingKeys() {
+        handler.removeCallbacks(playNextKeys)
+        keysToPlay.clear()
+        player = null
     }
 
     /** What the user has just typed or selected. Tells them if there is nothing that can be saved. */
@@ -396,7 +528,7 @@ class IkkenseiImeService : InputMethodService() {
     /** Opens the launch pad and lets the user tap the button that [item] should go on. */
     private fun placeOnLaunchPad(item: LaunchItem) {
         itemToPlace = item
-        if (launchPad.isOpen) launchPadView?.ringed = ALL_SLOTS else launchPad.isOpen = true
+        if (launchPad.isOpen) launchPadView?.lit = ALL_SLOTS else launchPad.isOpen = true
         frame.toolbar.message(
             getString(R.string.launch_pad_choose, LaunchPadView.describe(this, item)),
             onClose = ::stopPlacing,
@@ -406,7 +538,7 @@ class IkkenseiImeService : InputMethodService() {
     private fun stopPlacing() {
         if (itemToPlace == null) return
         itemToPlace = null
-        launchPadView?.ringed = emptySet()
+        launchPadView?.lit = emptySet()
         frame.toolbar.clearMessage()
     }
 
@@ -428,6 +560,7 @@ class IkkenseiImeService : InputMethodService() {
     }
 
     private companion object {
+        const val AFTER_ENTER_MILLIS = 150L
         val ALL_SLOTS = (0 until LaunchPad.SLOTS).toSet()
     }
 }
