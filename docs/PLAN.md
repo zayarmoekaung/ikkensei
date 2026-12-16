@@ -19,7 +19,7 @@ Your PC doesn't have Java or the Android SDK yet.
 - [ ] Open `C:\Users\zayar\Projects\ikkensei` in Android Studio and let it sync. Accept any suggested AGP/Kotlin/Gradle version bumps. It will also generate the Gradle wrapper JAR, which this scaffold doesn't include.
 - [ ] Create an emulator (Pixel, API 36), and turn on USB debugging on a real phone.
 - [ ] Run the app, tap **Enable Ikkensei** and then **Switch to Ikkensei**, and type in any text field.
-- [ ] Burmese check: switch to the Burmese layout, type `ေ` then `က`. It should show as `ကေ` and be stored as **က + ေ** (correct Unicode order).
+- [ ] Burmese check: switch to the Burmese layout, type `မ ြ န ်` and `ေ က`. They should show as `မြန်` and `ကေ`.
 - [ ] Push the repo to a **private** GitHub repo.
 
 ## Phase 1: the keyboard core (2–3 weeks)
@@ -27,9 +27,14 @@ Your PC doesn't have Java or the Android SDK yet.
 Goal: a keyboard you can use every day in English and Burmese.
 
 - [ ] Custom-drawn `KeyboardView` with a `Canvas` in place of the current one built from TextViews: better speed, key preview popups and long-press.
-- [ ] Long-press for alternate characters and numbers, plus a symbols page.
-- [ ] Shift/caps lock for English, and a second (shifted) Burmese page holding the less common letters (ဃ ဈ ဋ ဌ ဍ ဎ ဏ ဓ ဠ, ဣ ဤ ဥ ဦ ဧ ဩ ဪ, ၌ ၍ ၎ ၏, ္ stacking).
-- [ ] Backspace that repeats when held, and swipe on space to move the cursor.
+- [x] Symbols pages (`?123` and `=\<`), shared by every language, plus `,` `.` `!` `?` beside the space bar.
+- [ ] Long-press for alternate characters and numbers.
+- [x] Caps lock (double-tap shift).
+- [x] Shift for English, and a second (shifted) Burmese page holding the less common letters (ဃ ဈ ဋ ဌ ဍ ဎ ဏ ဓ ဠ, ဣ ဤ ဥ ဦ ဧ ဩ ဪ, ၌ ၍ ၎ ၏, ္ stacking).
+- [x] Backspace that repeats when held.
+- [ ] Swipe on space to move the cursor.
+- [x] Language key: tap 🌐 for the last-used language, hold it for the full list. New languages only need an entry in `Layouts.all`.
+- [ ] Settings to choose which languages appear in the picker, and their order.
 - [ ] Respect the field's `inputType`: number pad, phone pad, email, URL.
 - [ ] Settings screen for height, vibration, sound, and light/dark/system theme.
 - [ ] Unit tests for every engine. Engines are plain Kotlin, so test them with a fake `InputConnection`.
@@ -38,7 +43,8 @@ Goal: a keyboard you can use every day in English and Burmese.
 
 This is what sets Ikkensei apart for Burmese users.
 
-- [ ] **Visual-order typing** (started in `BurmeseEngine`): type `ေ` or `ြ` before the consonant and still get correct Unicode. Extend it to every case, including stacked consonants with `္` and kinzi (`င်္`).
+- [x] **Spelling-order typing** (`BurmeseEngine`): keys are typed the way သင်ပုန်းကြီး spells them: `ေ` always first, then the consonant, then its other signs (`ေ က ျ ာ င ် း`). The engine stores them in Unicode order.
+- [x] Easier ပါဌ်ဆင့်: type it unstacked and double-tap space (`သင်ဘော` → `သင်္ဘော`, `သဒ်ဓါ` → `သဒ္ဓါ`). Only pairs allowed by Pali spelling are stacked; the `္` key handles the rest.
 - [ ] **Smart fixes:** a normalizer that repairs common wrong orderings (`ု` + `ိ`, duplicated diacritics, `ဥ` vs `ဉ`, `၀` digit vs `ဝ` letter).
 - [ ] **Layout design:** test 2–3 layouts with real Burmese typists (a Myanmar3-like standard and a frequency-optimized one). Let users choose.
 - [ ] **Zawgyi help:** detect Zawgyi text in the field and offer one-tap conversion to Unicode. Google's `myanmar-tools` (Apache 2.0) does detection, and a converter such as Rabbit (MIT) does conversion.
@@ -150,10 +156,11 @@ app/src/main/java/com/ikkensei/keyboard/
   ime/IkkenseiImeService.kt   the InputMethodService: routes keys to the active engine
   ime/KeyboardView.kt         draws keys (to be replaced by a custom-drawn view in Phase 1)
   layout/KeyboardLayout.kt    key/row/layout model, plus the English and Burmese layouts
+  layout/LanguageSwitcher.kt  current and previous language, behind the 🌐 key
   engine/InputEngine.kt       engine interface + EngineRegistry (add new engines here)
   engine/DirectEngine.kt      commits keys as typed (English, symbols)
-  engine/BurmeseEngine.kt     visual-order → Unicode-order Burmese
+  engine/BurmeseEngine.kt     Burmese in spelling order → Unicode order
   settings/SetupActivity.kt   first-run: enable + select the keyboard
-app/src/main/res/xml/method.xml   IME declaration and subtypes (Burmese, English)
+app/src/main/res/xml/method.xml   IME declaration (languages are picked inside Ikkensei)
 docs/PRIVACY_POLICY.md            draft policy to host for Play
 ```

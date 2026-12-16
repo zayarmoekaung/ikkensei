@@ -1,57 +1,112 @@
 package com.ikkensei.keyboard.layout
 
-enum class KeyAction { TEXT, BACKSPACE, ENTER, SPACE, SHIFT, NEXT_LAYOUT, NEXT_IME }
+enum class KeyAction { TEXT, BACKSPACE, ENTER, SPACE, SHIFT, LANGUAGE, SYMBOLS, MORE_SYMBOLS, LETTERS }
 
 data class Key(
     val label: String,
     val output: String = label,
     val action: KeyAction = KeyAction.TEXT,
     val weight: Float = 1f,
-)
+    /** What a text key shows and types while shift is on. Defaults to uppercase. */
+    val shift: String = label.uppercase(),
+) {
+    fun label(shifted: Boolean) = if (shifted && action == KeyAction.TEXT) shift else label
+    fun output(shifted: Boolean) = if (shifted && action == KeyAction.TEXT) shift else output
+}
 
-/** A keyboard page. [engineId] says which InputEngine interprets its keys. */
+/**
+ * One language (or input method) the user can pick. [name] is written in that language and
+ * shown on the space bar and in the picker. [engineId] says which InputEngine interprets its keys.
+ */
 data class KeyboardLayout(
     val id: String,
+    val name: String,
     val engineId: String,
+    /** Label of the key that leads back here from the symbols pages. */
+    val lettersLabel: String,
     val rows: List<List<Key>>,
 )
 
 private fun chars(s: String) = s.split(" ").map { Key(it) }
 
+private fun chars(s: String, shifted: String): List<Key> {
+    val base = s.split(" ")
+    val shift = shifted.split(" ")
+    require(base.size == shift.size) { "Every key needs a shifted character: $s / $shifted" }
+    return base.zip(shift) { b, sh -> Key(b, shift = sh) }
+}
+
 object Layouts {
-    private val bottomRow = listOf(
-        Key("🌐", action = KeyAction.NEXT_IME, weight = 1.2f),
-        Key("ABC/မြန်", action = KeyAction.NEXT_LAYOUT, weight = 1.6f),
-        Key("space", " ", KeyAction.SPACE, weight = 4.5f),
-        Key("⏎", action = KeyAction.ENTER, weight = 1.7f),
+    private val shiftKey = Key("⇧", action = KeyAction.SHIFT, weight = 1.5f)
+    private val backspaceKey = Key("⌫", action = KeyAction.BACKSPACE, weight = 1.5f)
+
+    private val symbolsKey = Key("?123", action = KeyAction.SYMBOLS, weight = 1.5f)
+
+    /** [modeKey] switches between letters and symbols; [comma] and [stop] sit either side of space. */
+    private fun bottomRow(modeKey: Key, comma: Key, stop: Key) = listOf(
+        modeKey,
+        Key("🌐", action = KeyAction.LANGUAGE, weight = 1.2f),
+        comma,
+        Key("", " ", KeyAction.SPACE, weight = 3.8f), // labelled with the language name
+        stop,
+        Key("⏎", action = KeyAction.ENTER, weight = 1.5f),
     )
 
     val english = KeyboardLayout(
         id = "en_qwerty",
+        name = "English",
         engineId = "direct",
+        lettersLabel = "ABC",
         rows = listOf(
             chars("1 2 3 4 5 6 7 8 9 0"),
             chars("q w e r t y u i o p"),
             chars("a s d f g h j k l"),
-            listOf(Key("⇧", action = KeyAction.SHIFT, weight = 1.5f)) + chars("z x c v b n m") +
-                Key("⌫", action = KeyAction.BACKSPACE, weight = 1.5f),
-            bottomRow,
+            listOf(shiftKey) + chars("z x c v b n m") + backspaceKey,
+            bottomRow(symbolsKey, comma = Key(",", shift = "!"), stop = Key(".", shift = "?")),
         ),
     )
 
-    // First-draft Burmese (Unicode) layout. The final layout is a Phase 2 design task in docs/PLAN.md.
+    // Follows the common Myanmar Unicode keyboard arrangement, adapted to a phone-sized grid.
+    // Still a draft: the final layout is a Phase 2 design task in docs/PLAN.md.
     val burmese = KeyboardLayout(
         id = "my_basic",
+        name = "မြန်မာ",
         engineId = "burmese",
+        lettersLabel = "ကခဂ",
         rows = listOf(
-            chars("၁ ၂ ၃ ၄ ၅ ၆ ၇ ၈ ၉ ၀"),
-            chars("ဆ တ န မ အ ပ က င သ စ"),
-            chars("ေ ျ ိ ် ါ ့ ြ ု ူ း"),
-            listOf(Key("ဟ")) + chars("ဖ ထ ခ လ ဘ ည ာ ွ") +
-                Key("⌫", action = KeyAction.BACKSPACE, weight = 1.5f),
-            bottomRow.dropLast(1) + Key("။") + bottomRow.last(),
+            chars("၁ ၂ ၃ ၄ ၅ ၆ ၇ ၈ ၉ ၀", shifted = "ဍ ဎ ဋ ၏ ဩ ဪ ရ * ( )"),
+            chars("ဆ တ န မ အ ပ က င သ စ ဟ", shifted = "ဈ ဝ ဣ ၎င်း ဤ ၌ ဥ ၍ ဿ ဏ ဧ"),
+            chars("ေ ျ ိ ် ါ ့ ြ ု ူ း", shifted = "ဗ ှ ီ ္ ွ ံ ဲ ဒ ဓ ဂ"),
+            listOf(shiftKey) + chars("ဖ ထ ခ လ ဘ ည ာ", shifted = "ဇ ဌ ဃ ဠ ယ ဉ ဦ") + backspaceKey,
+            bottomRow(symbolsKey, comma = Key("၊", shift = "!"), stop = Key("။", shift = "?")),
         ),
     )
 
+    /**
+     * The two symbols pages, shared by every language. They keep the [language]'s name and engine,
+     * and have 0-9 so that languages with their own digits can still type these.
+     */
+    fun symbols(language: KeyboardLayout, more: Boolean = false): KeyboardLayout {
+        val pageKey = Key(if (more) "?123" else "=\\<", action = if (more) KeyAction.SYMBOLS else KeyAction.MORE_SYMBOLS, weight = 1.5f)
+        val rows = if (more) {
+            listOf(
+                chars("| ^ ` ° • … – — § ¶"),
+                chars("€ £ ¥ ¢ ฿ ₹ ₩ © ® ™"),
+                chars("× ÷ ± ≠ ≈ ≤ ≥ ∞ √ π"),
+                listOf(pageKey) + chars("“ ” ‘ ’ « » ¿") + backspaceKey,
+            )
+        } else {
+            listOf(
+                chars("1 2 3 4 5 6 7 8 9 0"),
+                chars("@ # $ % & - + ( ) /"),
+                chars("* \" ' : ; ! ? _ = ~"),
+                listOf(pageKey) + chars("[ ] { } < > \\") + backspaceKey,
+            )
+        }
+        val lettersKey = Key(language.lettersLabel, action = KeyAction.LETTERS, weight = 1.5f)
+        return language.copy(rows = rows + listOf(bottomRow(lettersKey, comma = Key(","), stop = Key("."))))
+    }
+
+    /** Every language, in picker order. Add new ones here; the first is the default. */
     val all = listOf(burmese, english)
 }

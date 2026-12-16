@@ -20,7 +20,7 @@ interface InputEngine {
 object EngineRegistry {
     private val engines: Map<String, () -> InputEngine> = mapOf(
         "direct" to ::DirectEngine,
-        "burmese" to ::BurmeseEngine,
+        "burmese" to { BurmeseEngine() },
         // Planned: "my_to_ja", "my_to_zh", "my_to_en" (see docs/PLAN.md, Phase 4)
     )
 

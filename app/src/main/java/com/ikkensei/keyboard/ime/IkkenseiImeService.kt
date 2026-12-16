@@ -1,21 +1,30 @@
 package com.ikkensei.keyboard.ime
 
+import android.content.Context
 import android.inputmethodservice.InputMethodService
+import android.os.SystemClock
 import android.text.InputType
 import android.view.KeyEvent
 import android.view.View
+import android.view.ViewConfiguration
 import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
 import com.ikkensei.keyboard.engine.EngineRegistry
 import com.ikkensei.keyboard.engine.InputEngine
 import com.ikkensei.keyboard.layout.Key
 import com.ikkensei.keyboard.layout.KeyAction
+import com.ikkensei.keyboard.layout.KeyboardLayout
+import com.ikkensei.keyboard.layout.LanguageSwitcher
 import com.ikkensei.keyboard.layout.Layouts
+import com.ikkensei.keyboard.layout.ShiftMode
+import com.ikkensei.keyboard.layout.ShiftState
 
 class IkkenseiImeService : InputMethodService() {
 
     private lateinit var keyboardView: KeyboardView
-    private var layoutIndex = 0
-    private var engine: InputEngine = EngineRegistry.create(Layouts.all[0].engineId)
+    private lateinit var languages: LanguageSwitcher
+    private lateinit var engine: InputEngine
+    private val shift = ShiftState(ViewConfiguration.getDoubleTapTimeout().toLong())
 
     /**
      * True for password fields or when the app asks for no personalized learning.
@@ -24,10 +33,28 @@ class IkkenseiImeService : InputMethodService() {
     var incognito = false
         private set
 
+    private val prefs by lazy { getSharedPreferences("keyboard", Context.MODE_PRIVATE) }
+
+    override fun onCreate() {
+        super.onCreate()
+        languages = LanguageSwitcher(
+            Layouts.all,
+            currentId = prefs.getString(PREF_LANGUAGE, null),
+            previousId = prefs.getString(PREF_PREVIOUS_LANGUAGE, null),
+        )
+        engine = EngineRegistry.create(languages.current.engineId)
+    }
+
     override fun onCreateInputView(): View {
-        keyboardView = KeyboardView(this, ::onKey)
-        keyboardView.show(Layouts.all[layoutIndex])
+        keyboardView = KeyboardView(this, ::onKey, onLanguageKeyHeld = ::showLanguagePicker)
+        showPage(languages.current)
         return keyboardView
+    }
+
+    override fun onStartInputView(editorInfo: EditorInfo?, restarting: Boolean) {
+        super.onStartInputView(editorInfo, restarting)
+        // Never reopen on a picker left open in another field
+        if (!restarting) showPage(languages.current)
     }
 
     override fun onStartInput(attribute: EditorInfo, restarting: Boolean) {
@@ -49,9 +76,8 @@ class IkkenseiImeService : InputMethodService() {
         val ic = currentInputConnection ?: return
         when (key.action) {
             KeyAction.TEXT -> {
-                val text = if (keyboardView.shifted) key.output.uppercase() else key.output
-                engine.onText(text, ic)
-                if (keyboardView.shifted) keyboardView.show(Layouts.all[layoutIndex], shift = false)
+                engine.onText(key.output(shift.mode != ShiftMode.OFF), ic)
+                if (shift.consume()) keyboardView.show(languages.current)
             }
             KeyAction.SPACE -> engine.onText(" ", ic)
             KeyAction.BACKSPACE -> engine.onBackspace(ic)
@@ -65,17 +91,46 @@ class IkkenseiImeService : InputMethodService() {
                     sendDownUpKeyEvents(KeyEvent.KEYCODE_ENTER)
                 }
             }
-            KeyAction.SHIFT -> keyboardView.show(Layouts.all[layoutIndex], shift = !keyboardView.shifted)
-            KeyAction.NEXT_LAYOUT -> {
-                engine.finish(ic)
-                layoutIndex = (layoutIndex + 1) % Layouts.all.size
-                engine = EngineRegistry.create(Layouts.all[layoutIndex].engineId)
-                keyboardView.show(Layouts.all[layoutIndex])
+            KeyAction.SHIFT -> {
+                shift.press(SystemClock.uptimeMillis())
+                keyboardView.show(languages.current, shift.mode)
             }
-            KeyAction.NEXT_IME -> {
-                engine.finish(ic)
-                switchToNextInputMethod(false)
-            }
+            KeyAction.SYMBOLS -> showPage(Layouts.symbols(languages.current))
+            KeyAction.MORE_SYMBOLS -> showPage(Layouts.symbols(languages.current, more = true))
+            KeyAction.LETTERS -> showPage(languages.current)
+            KeyAction.LANGUAGE -> changeLanguage { toggle() }
         }
+    }
+
+    /** Opens a page with shift off. */
+    private fun showPage(page: KeyboardLayout) {
+        shift.reset()
+        keyboardView.show(page)
+    }
+
+    private fun showLanguagePicker() {
+        keyboardView.showLanguages(
+            languages = languages.languages,
+            current = languages.current,
+            onPick = { picked: KeyboardLayout -> changeLanguage { select(picked) } },
+            onOtherKeyboards = { getSystemService(InputMethodManager::class.java).showInputMethodPicker() },
+            onClose = { showPage(languages.current) },
+        )
+    }
+
+    private fun changeLanguage(change: LanguageSwitcher.() -> Unit) {
+        engine.finish(currentInputConnection)
+        languages.change()
+        engine = EngineRegistry.create(languages.current.engineId)
+        prefs.edit()
+            .putString(PREF_LANGUAGE, languages.current.id)
+            .putString(PREF_PREVIOUS_LANGUAGE, languages.previous?.id)
+            .apply()
+        showPage(languages.current)
+    }
+
+    private companion object {
+        const val PREF_LANGUAGE = "language"
+        const val PREF_PREVIOUS_LANGUAGE = "previous_language"
     }
 }

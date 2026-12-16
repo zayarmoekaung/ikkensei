@@ -3,7 +3,8 @@
 A privacy-first Android keyboard: better Burmese typing, and (coming) Japanese, Chinese and English typed with Burmese letters.
 
 - **No internet permission.** Nothing you type can leave the phone.
-- Burmese in standard Unicode, with visual-order typing (type `ေ` before the consonant, get correct Unicode).
+- Burmese in standard Unicode, typed in သင်ပုန်းကြီး spelling order (`ေ` first, then the consonant, then its other signs: `ေ က ျ ာ င ် း` gives `ကျောင်း`).
+- ပါဌ်ဆင့် made easy: type `သင်ဘော`, double-tap space, get `သင်္ဘော`. Backspace undoes it.
 - Pluggable input engines, so new languages and features slot in.
 
 ## Run it
