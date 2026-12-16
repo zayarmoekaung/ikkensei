@@ -1,21 +1,18 @@
 package com.ikkensei.keyboard.settings
 
-import android.content.DialogInterface
+import android.content.res.ColorStateList
 import android.media.AudioManager
 import android.media.MediaPlayer
 import android.net.Uri
 import android.os.Bundle
-import android.view.LayoutInflater
 import android.view.View
 import android.widget.FrameLayout
-import android.widget.ImageButton
-import android.widget.LinearLayout
+import android.widget.ImageView
+import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.annotation.StringRes
 import androidx.core.content.edit
 import androidx.core.net.toUri
 import androidx.core.view.isVisible
-import androidx.core.widget.NestedScrollView
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
@@ -23,7 +20,6 @@ import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.materialswitch.MaterialSwitch
-import com.google.android.material.radiobutton.MaterialRadioButton
 import com.google.android.material.snackbar.Snackbar
 import com.ikkensei.keyboard.R
 import com.ikkensei.keyboard.ime.KeyboardStyle
@@ -35,6 +31,7 @@ import com.ikkensei.keyboard.layout.Layouts
 import com.ikkensei.keyboard.sound.InstalledPack
 import com.ikkensei.keyboard.sound.KeySound
 import com.ikkensei.keyboard.sound.KeySounds
+import com.ikkensei.keyboard.sound.PackDemo
 import com.ikkensei.keyboard.sound.SoundLibrary
 import com.ikkensei.keyboard.sound.SoundPackException
 import com.ikkensei.keyboard.sound.SoundPacks
@@ -54,8 +51,10 @@ class KeySoundsPage : Fragment(R.layout.page_key_sounds) {
     private val packs by lazy { SoundPacks(requireContext().applicationContext) }
     private var pageIndex = 0
     private var target: Target? = null
-    private var chooser: DialogInterface? = null
+    private var sheet: PickerSheet? = null
     private var preview: MediaPlayer? = null
+    private var playingWaveform: WaveformView? = null
+    private var demo: PackDemo? = null
 
     private val pickFile = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) addSound(uri)
@@ -125,14 +124,15 @@ class KeySoundsPage : Fragment(R.layout.page_key_sounds) {
     }
 
     override fun onDestroyView() {
-        chooser?.dismiss()
+        sheet?.dismiss()
         super.onDestroyView()
     }
 
     private fun refresh() {
         val view = view ?: return
         val mapped = settings.keySounds
-        val pack = settings.soundPack?.let(packs::find)?.pack
+        val installed = settings.soundPack?.let(packs::find)
+        val pack = installed?.pack
         val keyboard = KeyboardView(
             requireContext(),
             KeyboardStyle.from(requireContext(), settings),
@@ -151,8 +151,8 @@ class KeySoundsPage : Fragment(R.layout.page_key_sounds) {
             text = getString(R.string.key_sounds_default, default)
             isVisible = pack == null // a pack already covers the other keys
         }
-        view.findViewById<MaterialButton>(R.id.sound_pack).text =
-            getString(R.string.sound_pack_current, pack?.name ?: getString(R.string.sound_pack_none))
+        view.findViewById<PackArtView>(R.id.pack_art).show(installed)
+        view.findViewById<TextView>(R.id.pack_name).text = pack?.name ?: getString(R.string.sound_pack_none)
         view.findViewById<View>(R.id.reset).isEnabled = mapped.isNotEmpty() || settings.defaultKeySound != null || pack != null
     }
 
@@ -165,36 +165,92 @@ class KeySoundsPage : Fragment(R.layout.page_key_sounds) {
         else -> key.label
     }
 
-    private class Choice(val name: String, val selected: Boolean, val onRemove: (() -> Unit)? = null, val onPick: () -> Unit)
+    /** The picture on a key, for keys that have one instead of a label. */
+    private fun keyIcon(soundId: String?) = when (soundId) {
+        "action:${KeyAction.SHIFT}" -> R.drawable.ic_key_shift
+        "action:${KeyAction.BACKSPACE}" -> R.drawable.ic_key_backspace
+        "action:${KeyAction.ENTER}" -> R.drawable.ic_key_enter
+        "action:${KeyAction.LANGUAGE}" -> R.drawable.ic_key_globe
+        else -> null
+    }
 
     private fun choose(newTarget: Target) {
         target = newTarget
         val current = if (newTarget.id == null) settings.defaultKeySound else settings.keySounds[newTarget.id]
-        val none = getString(if (newTarget.id == null) R.string.sound_standard else R.string.sound_same_as_others)
-        showChoices(
-            title = newTarget.label?.let { getString(R.string.sound_for_key, it) } ?: getString(R.string.sound_for_other_keys),
-            choices = listOf(Choice(none, current == null) { assign(newTarget, null) }) +
-                library.builtIn.map { Choice(it.name, it.id == current) { assign(newTarget, it) } } +
-                library.added.map {
-                    Choice(it.name, it.id == current, onRemove = { confirmRemove(it, newTarget) }) { assign(newTarget, it) }
-                },
-            addLabel = R.string.sound_add,
-            onAdd = { pickFile.launch(arrayOf("audio/*", "application/ogg")) },
-        )
+        val context = requireContext()
+        val title = newTarget.label?.let { getString(R.string.sound_for_key, it) } ?: getString(R.string.sound_for_other_keys)
+        val sheet = PickerSheet(context, title, getString(R.string.sound_hint), columns = 3)
+        newTarget.label?.let { sheet.showKey(it, keyIcon(newTarget.id)) }
+
+        val none = getString(if (newTarget.id == null) R.string.sound_standard_short else R.string.sound_same_as_others)
+        sheet.add(PickerTile(context, WaveformView(context), WAVEFORM_DP, none), picked = current == null) {
+            stopPreview()
+            assign(newTarget, null)
+        }
+        for (sound in library.builtIn + library.added) {
+            val waveform = WaveformView(context)
+            lifecycleScope.launch {
+                waveform.show(withContext(Dispatchers.IO) { library.read(sound).peaks(WaveformView.BARS) })
+            }
+            val tile = PickerTile(context, waveform, WAVEFORM_DP, sound.name)
+            if (sound.file != null) {
+                waveform.setPadding(0, 0, waveform.dp(22), 0) // room for the remove button
+                tile.onRemove(getString(R.string.sound_remove, sound.name)) { confirmRemove(sound, newTarget) }
+            }
+            sheet.add(tile, picked = sound.id == current) {
+                assign(newTarget, sound)
+                play(sound, waveform)
+            }
+        }
+        sheet.addAction(PickerTile(context, plus(), WAVEFORM_DP, getString(R.string.sound_add))) {
+            sheet.dismiss()
+            pickFile.launch(arrayOf("audio/*", "application/ogg"))
+        }
+        open(sheet)
     }
 
     private fun choosePack() {
         val current = settings.soundPack
-        showChoices(
-            title = getString(R.string.sound_pack),
-            choices = listOf(Choice(getString(R.string.sound_pack_none), current == null) { usePack(null) }) +
-                packs.builtIn.map { Choice(it.pack.name, it.id == current) { usePack(it) } } +
-                packs.imported.map {
-                    Choice(it.pack.name, it.id == current, onRemove = { confirmRemovePack(it) }) { usePack(it) }
-                },
-            addLabel = R.string.sound_pack_import,
-            onAdd = { pickPack.launch(arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream")) },
-        )
+        val context = requireContext()
+        val sheet = PickerSheet(context, getString(R.string.sound_pack), getString(R.string.sound_pack_hint), columns = 2)
+        sheet.add(
+            PickerTile(context, PackArtView(context), PACK_ART_DP, getString(R.string.sound_pack_none), getString(R.string.sound_pack_none_detail)),
+            picked = current == null,
+        ) {
+            stopPreview()
+            usePack(null)
+        }
+        for (installed in packs.builtIn + packs.imported) {
+            val pack = installed.pack
+            val detail = pack.description ?: resources.getQuantityString(R.plurals.sound_pack_count, pack.sounds.size, pack.sounds.size)
+            val tile = PickerTile(context, PackArtView(context).apply { show(installed) }, PACK_ART_DP, pack.name, detail)
+            if (installed.folder != null) tile.onRemove(getString(R.string.sound_remove, pack.name)) { confirmRemovePack(installed) }
+            sheet.add(tile, picked = installed.id == current) {
+                usePack(installed)
+                playDemo(installed)
+            }
+        }
+        sheet.addAction(
+            PickerTile(context, plus(), PACK_ART_DP, getString(R.string.sound_pack_import), getString(R.string.sound_pack_import_detail)),
+        ) {
+            sheet.dismiss()
+            pickPack.launch(arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream"))
+        }
+        open(sheet)
+    }
+
+    private fun plus() = ImageView(requireContext()).apply {
+        setImageResource(R.drawable.ic_add)
+        scaleType = ImageView.ScaleType.CENTER
+        imageTintList = ColorStateList.valueOf(color(R.color.primary))
+    }
+
+    private fun open(newSheet: PickerSheet) {
+        sheet?.dismiss()
+        sheet = newSheet
+        // A sheet that was replaced also reports being dismissed, and must not stop the new one's sound
+        newSheet.setOnDismissListener { if (sheet === newSheet) stopPreview() }
+        newSheet.show()
     }
 
     private fun usePack(installed: InstalledPack?) {
@@ -202,45 +258,14 @@ class KeySoundsPage : Fragment(R.layout.page_key_sounds) {
         refresh()
     }
 
-    /** A list of sounds or packs. Picking applies at once, so the dialog can stay open to try several. */
-    private fun showChoices(title: String, choices: List<Choice>, @StringRes addLabel: Int, onAdd: () -> Unit) {
-        chooser?.dismiss()
-        val list = LinearLayout(requireContext()).apply { orientation = LinearLayout.VERTICAL }
-        choices.forEach { choice ->
-            val row = LayoutInflater.from(requireContext()).inflate(R.layout.row_sound, list, false)
-            row.findViewById<MaterialRadioButton>(R.id.choice).apply {
-                text = choice.name
-                isChecked = choice.selected
-                setOnClickListener {
-                    // The remove buttons rule out a RadioGroup, so uncheck the others here
-                    for (i in 0 until list.childCount) {
-                        list.getChildAt(i).findViewById<MaterialRadioButton>(R.id.choice).isChecked = false
-                    }
-                    isChecked = true
-                    choice.onPick()
-                }
-            }
-            if (choice.onRemove != null) row.findViewById<ImageButton>(R.id.remove).apply {
-                isVisible = true
-                contentDescription = getString(R.string.sound_remove, choice.name)
-                setOnClickListener { choice.onRemove.invoke() }
-            }
-            list.addView(row)
-        }
-        chooser = MaterialAlertDialogBuilder(requireContext())
-            .setTitle(title)
-            .setView(NestedScrollView(requireContext()).apply { addView(list) })
-            .setPositiveButton(R.string.done, null)
-            .setNeutralButton(addLabel) { _, _ -> onAdd() }
-            .setOnDismissListener { stopPreview() }
-            .show()
+    private fun playDemo(installed: InstalledPack) {
+        stopPreview()
+        demo = PackDemo(requireContext().applicationContext, installed, pages.first().second)
     }
 
-    /** Saves the choice and plays it once, so it can be heard before closing the dialog. */
     private fun assign(target: Target, sound: KeySound?) {
         settings.setKeySound(target.id, sound?.id)
         refresh()
-        if (sound != null) play(sound) else stopPreview()
     }
 
     private fun addSound(uri: Uri) {
@@ -261,6 +286,7 @@ class KeySoundsPage : Fragment(R.layout.page_key_sounds) {
             } else {
                 assign(target, sound)
                 choose(target)
+                play(sound, null)
             }
         }
     }
@@ -273,6 +299,7 @@ class KeySoundsPage : Fragment(R.layout.page_key_sounds) {
             val view = view ?: return@launch
             result.onSuccess {
                 usePack(it)
+                playDemo(it)
                 Snackbar.make(view, getString(R.string.sound_pack_imported, it.pack.name), Snackbar.LENGTH_LONG).show()
             }.onFailure { error ->
                 when (error) {
@@ -330,20 +357,28 @@ class KeySoundsPage : Fragment(R.layout.page_key_sounds) {
             .show()
     }
 
-    private fun play(sound: KeySound) {
+    private fun play(sound: KeySound, waveform: WaveformView?) {
         stopPreview()
         val context = requireContext()
         val source = sound.file?.let(Uri::fromFile) ?: "android.resource://${context.packageName}/${sound.raw}".toUri()
         preview = MediaPlayer.create(context, source, null, KeySounds.ATTRIBUTES, AudioManager.AUDIO_SESSION_ID_GENERATE)
             ?.apply { start() }
+        waveform?.play(library.read(sound).audibleMillis.toLong())
+        playingWaveform = waveform
     }
 
     private fun stopPreview() {
         preview?.release()
         preview = null
+        playingWaveform?.stop()
+        playingWaveform = null
+        demo?.close()
+        demo = null
     }
 
     private companion object {
+        const val WAVEFORM_DP = 56
+        const val PACK_ART_DP = 92
         const val STATE_PAGE = "page"
         const val STATE_CHOOSING = "choosing"
         const val STATE_KEY = "key"

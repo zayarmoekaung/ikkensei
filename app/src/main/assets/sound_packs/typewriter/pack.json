@@ -1,5 +1,6 @@
 {
   "name": "Typewriter",
+  "description": "Key strikes, and a chime on Enter",
   "sounds": {
     "key": {
       "file": "key.wav",

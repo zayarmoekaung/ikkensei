@@ -46,6 +46,10 @@ class SoundLibrary(private val context: Context) {
         return KeySound(id, name, file = fileFor(id))
     }
 
+    fun read(sound: KeySound): PcmClip = PcmClip.fromWav(
+        sound.file?.readBytes() ?: context.resources.openRawResource(sound.raw).use { it.readBytes() },
+    )
+
     fun remove(sound: KeySound) {
         sound.file?.delete()
         names.edit { remove(sound.id) }

@@ -8,6 +8,9 @@
         <item name="colorSurface">@color/surface</item>
         <item name="colorOnSurface">@color/on_surface</item>
         <item name="colorOnSurfaceVariant">@color/on_surface_variant</item>
+        <item name="colorSecondaryContainer">@color/selected</item>
+        <item name="colorOnSecondaryContainer">@color/on_surface</item>
+        <item name="colorSurfaceContainerLow">@color/surface</item>
         <item name="colorSurfaceContainerHigh">@color/surface_raised</item>
         <item name="colorSurfaceContainerHighest">@color/surface_raised</item>
         <item name="switchPreferenceCompatStyle">@style/Preference.Ikkensei.Switch</item>

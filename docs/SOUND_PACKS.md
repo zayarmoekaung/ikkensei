@@ -9,6 +9,7 @@ The two built-in packs use the same format. To start from one, zip a folder from
 ```json
 {
   "name": "My pack",
+  "description": "Soft taps and two notes",
   "sounds": {
     "tap":  { "file": "tap.wav" },
     "ding": { "file": "ding.mp3" },
@@ -22,6 +23,8 @@ The two built-in packs use the same format. To start from one, zip a folder from
   }
 }
 ```
+
+`name` is required. `description` is optional, up to 80 characters, and is shown under the name.
 
 ## `sounds`
 

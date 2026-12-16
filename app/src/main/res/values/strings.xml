@@ -54,9 +54,15 @@
     <string name="language_key_name">the language key</string>
     <string name="space_key">Space</string>
     <string name="sound_pack">Sound pack</string>
-    <string name="sound_pack_current">Sound pack: %s</string>
+    <string name="sound_pack_hint">Tap one to hear it</string>
+    <string name="sound_pack_none_detail">The standard click, or the sound you choose</string>
+    <string name="sound_pack_import_detail">A .zip from your phone</string>
+    <plurals name="sound_pack_count">
+        <item quantity="one">%d sound</item>
+        <item quantity="other">%d sounds</item>
+    </plurals>
     <string name="sound_pack_none">None</string>
-    <string name="sound_pack_import">Import…</string>
+    <string name="sound_pack_import">Import</string>
     <string name="sound_pack_importing">Importing sound pack…</string>
     <string name="sound_pack_imported">Now using %s</string>
     <string name="sound_pack_failed">Can\'t import this sound pack</string>
@@ -65,8 +71,10 @@
     <string name="sound_for_key">Sound for %s</string>
     <string name="sound_for_other_keys">Sound for all other keys</string>
     <string name="sound_standard">Standard click</string>
-    <string name="sound_same_as_others">Same as other keys</string>
-    <string name="sound_add">Add from phone…</string>
+    <string name="sound_standard_short">Standard</string>
+    <string name="sound_same_as_others">Same as rest</string>
+    <string name="sound_add">Add yours</string>
+    <string name="sound_hint">Tap one to hear it and use it</string>
     <string name="sound_adding">Adding sound…</string>
     <string name="sound_add_failed">That file can\'t be used as a sound</string>
     <string name="sound_remove">Remove %s</string>

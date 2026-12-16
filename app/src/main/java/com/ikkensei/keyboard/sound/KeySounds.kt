@@ -26,6 +26,7 @@ class KeySounds(
     private val defaultSound: String?,
     private val pack: InstalledPack?,
     private val hideKeys: () -> Boolean,
+    private val onLoaded: (() -> Unit)? = null,
 ) {
     private class Voice(val sample: Int, val rate: Float = 1f, val once: Boolean = false, val ending: Ending)
     private class Playing(val stream: Int, val startedAt: Long, val ending: Ending)
@@ -51,7 +52,11 @@ class KeySounds(
     private val packSamples: Map<String, Int>
 
     init {
-        pool.setOnLoadCompleteListener { _, sample, status -> if (status == 0) loaded += sample }
+        var finished = 0
+        pool.setOnLoadCompleteListener { _, sample, status ->
+            if (status == 0) loaded += sample
+            if (++finished == samples.size + packSamples.size) onLoaded?.invoke()
+        }
         val library = SoundLibrary(context)
         samples = (assigned.values + listOfNotNull(defaultSound)).distinct().mapNotNull { id ->
             library.find(id)?.let { sound ->

@@ -2,6 +2,8 @@ package com.ikkensei.keyboard.sound
 
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import kotlin.math.abs
+import kotlin.math.sqrt
 
 /** Uncompressed mono audio, and the clean-up that turns any recording into a key sound. */
 class PcmClip(val samples: ShortArray, val sampleRate: Int) {
@@ -40,9 +42,26 @@ class PcmClip(val samples: ShortArray, val sampleRate: Int) {
 
     private fun frames(millis: Int) = (sampleRate * millis.toLong() / 1000).toInt()
 
+    /** The loudest moment in each of [count] equal parts, from 0 to 1. Silence at the end is left out. */
+    fun peaks(count: Int): FloatArray {
+        val end = audibleEnd()
+        val peaks = FloatArray(count) { part ->
+            val from = (end.toLong() * part / count).toInt()
+            val to = (end.toLong() * (part + 1) / count).toInt()
+            (from until to).maxOfOrNull { abs(samples[it].toInt()) }?.toFloat() ?: 0f
+        }
+        val loudest = peaks.max()
+        return if (loudest == 0f) peaks else FloatArray(count) { sqrt(peaks[it] / loudest) } // closer to how loud it seems
+    }
+
+    /** Length without the silence at the end. */
+    val audibleMillis: Int get() = (audibleEnd() * 1000L / sampleRate).toInt()
+
+    private fun audibleEnd() = samples.indexOfLast { it > AUDIBLE || it < -AUDIBLE } + 1
+
     fun toWav(): ByteArray {
         val dataSize = samples.size * 2
-        return ByteBuffer.allocate(44 + dataSize).order(ByteOrder.LITTLE_ENDIAN).apply {
+        return ByteBuffer.allocate(WAV_HEADER + dataSize).order(ByteOrder.LITTLE_ENDIAN).apply {
             put("RIFF".toByteArray()); putInt(36 + dataSize); put("WAVE".toByteArray())
             put("fmt ".toByteArray()); putInt(16)
             putShort(1) // PCM
@@ -58,7 +77,16 @@ class PcmClip(val samples: ShortArray, val sampleRate: Int) {
         const val MAX_MILLIS = 2000
         const val MIN_MILLIS = 300
         private const val FADE_MILLIS = 5
+        private const val WAV_HEADER = 44
         private const val AUDIBLE = 330 // about 1% of full volume
+
+        /** Reads back a file written by [toWav]. The built-in sounds have the same simple layout. */
+        fun fromWav(wav: ByteArray): PcmClip {
+            val buffer = ByteBuffer.wrap(wav).order(ByteOrder.LITTLE_ENDIAN)
+            val rate = buffer.getInt(24)
+            buffer.position(WAV_HEADER)
+            return PcmClip(ShortArray(buffer.remaining() / 2) { buffer.getShort() }, rate)
+        }
 
         /** Mixes interleaved [channels] down to one, and halves sample rates that SoundPool may not accept. */
         fun fromInterleaved(samples: ShortArray, channels: Int, sampleRate: Int): PcmClip {

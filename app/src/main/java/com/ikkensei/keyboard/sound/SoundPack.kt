@@ -10,7 +10,12 @@ import org.json.JSONObject
 class SoundPackException(message: String, cause: Throwable? = null) : IOException(message, cause)
 
 /** A set of sounds for the whole keyboard, described by a pack.json. The format is in docs/SOUND_PACKS.md. */
-class SoundPack(val name: String, val sounds: Map<String, Sound>, private val keys: Map<String, Assignment>) {
+class SoundPack(
+    val name: String,
+    val description: String?,
+    val sounds: Map<String, Sound>,
+    private val keys: Map<String, Assignment>,
+) {
 
     /** @param once plays to the end however short the tap, instead of repeating while the key is held */
     class Sound(val file: String, val once: Boolean)
@@ -32,6 +37,7 @@ class SoundPack(val name: String, val sounds: Map<String, Sound>, private val ke
         const val MANIFEST = "pack.json"
         const val MAX_SOUNDS = 64
         private const val MAX_NAME_LENGTH = 40
+        private const val MAX_DESCRIPTION_LENGTH = 80
         private const val MAX_LABEL_LENGTH = 4
         private const val MAX_SEMITONES = 12 // SoundPool can play at half to double speed
         private const val DEFAULT = "default"
@@ -74,7 +80,8 @@ class SoundPack(val name: String, val sounds: Map<String, Sound>, private val ke
                 )
             }
             if (keys.isEmpty()) throw SoundPackException("the pack gives no key a sound")
-            return SoundPack(name, sounds, keys)
+            val description = json.optString("description").trim().take(MAX_DESCRIPTION_LENGTH).ifEmpty { null }
+            return SoundPack(name, description, sounds, keys)
         }
     }
 }

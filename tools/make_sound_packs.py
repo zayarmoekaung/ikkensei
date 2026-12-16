@@ -104,6 +104,7 @@ save("typewriter", "shift", shift(), 0.75)
 once = lambda file: {"file": file + ".wav", "play": "once"}
 manifest("typewriter", {
     "name": "Typewriter",
+    "description": "Key strikes, and a chime on Enter",
     "sounds": {n: once(n) for n in ("key", "key_low", "chime", "space", "backspace", "shift")},
     "keys": {
         "default": "key",
@@ -207,6 +208,7 @@ keys.update({"space": drum("kick", "kick"), "enter": drum("clap", "clap"),
              "backspace": drum("snare", "snr"), "shift": drum("hat", "hat"), "default": "hat"})
 manifest("techno", {
     "name": "Techno keyboard",
+    "description": "Play tunes: synth notes and drums",
     "sounds": {"lead_low": {"file": "lead_low.wav", "play": "hold"}, "lead_high": {"file": "lead_high.wav", "play": "hold"},
                **{n: once(n) for n in ("kick", "snare", "hat", "open_hat", "clap")}},
     "keys": keys,

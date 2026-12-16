@@ -1,5 +1,6 @@
 {
   "name": "Techno keyboard",
+  "description": "Play tunes: synth notes and drums",
   "sounds": {
     "lead_low": {
       "file": "lead_low.wav",

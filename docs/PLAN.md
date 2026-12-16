@@ -170,6 +170,7 @@ app/src/main/java/com/ikkensei/keyboard/
   sound/SoundPack.kt          reads a pack's pack.json and finds the sound for a key
   sound/SoundPacks.kt         built-in and imported packs
   settings/KeySoundsPage.kt   the tap-a-key sound mapping page
+  settings/PickerSheet.kt     slide-up panel with tiles for picking sounds and packs
   settings/KeyboardSettings.kt  every setting, stored on the device
   settings/SettingsFragment.kt  settings pages, including first-run setup
   settings/SettingsActivity.kt  hosts the pages, the splash screen and the try-it field
