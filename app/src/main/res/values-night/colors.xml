@@ -1,0 +1,8 @@
+<resources>
+    <color name="primary">#AEB9FF</color>
+    <color name="on_primary">#1B2566</color>
+    <color name="surface">#17181B</color>
+    <color name="on_surface">#ECEDF2</color>
+    <color name="on_surface_variant">#A9ABB3</color>
+    <color name="surface_raised">#24262B</color>
+</resources>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- One subtype on purpose: languages are chosen inside Ikkensei (LanguageSwitcher), not in Android's keyboard menu. -->
 <input-method xmlns:android="http://schemas.android.com/apk/res/android"
-    android:settingsActivity="com.ikkensei.keyboard.settings.SetupActivity"
+    android:settingsActivity="com.ikkensei.keyboard.settings.SettingsActivity"
     android:supportsSwitchingToNextInputMethod="true">
     <subtype
         android:imeSubtypeMode="keyboard"

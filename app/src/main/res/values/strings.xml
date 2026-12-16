@@ -2,13 +2,46 @@
     <string name="app_name">Ikkensei</string>
     <string name="ime_name">Ikkensei Keyboard</string>
     <string name="subtype_all">All languages</string>
+
+    <!-- Keyboard -->
     <string name="language_key">Switch language. Hold to see all languages.</string>
+    <string name="shift_key">Shift. Double-tap for caps lock.</string>
+    <string name="backspace_key">Delete</string>
+    <string name="enter_key">Enter</string>
     <string name="language_picker_title">Languages</string>
     <string name="language_picker_close">Back to keyboard</string>
     <string name="other_keyboards">Other keyboards…</string>
-    <string name="setup_intro">Ikkensei is a privacy-first keyboard. It has no internet permission: nothing you type can leave your phone.</string>
-    <string name="setup_enable">1. Enable Ikkensei in system settings</string>
+
+    <!-- Settings -->
+    <string name="back">Back</string>
+    <string name="try_hint">Try typing here</string>
+    <string name="category_setup">Finish setting up</string>
+    <string name="setup_enable">1. Turn on Ikkensei</string>
+    <string name="setup_enable_summary">Opens Android\'s keyboard list</string>
     <string name="setup_select">2. Switch to Ikkensei</string>
-    <string name="setup_try">3. Try typing here</string>
-    <string name="setup_physical_keyboard">Not showing? If a physical keyboard is connected, turn on the on-screen keyboard in the physical keyboard settings.</string>
+    <string name="setup_select_summary">Choose it as your keyboard</string>
+    <string name="setup_done">Done</string>
+    <string name="category_languages">Languages</string>
+    <string name="languages">Your languages</string>
+    <string name="languages_keep_one">Keep at least one language on</string>
+    <string name="category_look">Look and feel</string>
+    <string name="theme">Theme</string>
+    <string name="theme_system">Same as phone</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="key_height">Key height</string>
+    <string name="key_height_short">Short</string>
+    <string name="key_height_normal">Normal</string>
+    <string name="key_height_tall">Tall</string>
+    <string name="vibrate">Vibrate on key press</string>
+    <string name="sound">Sound on key press</string>
+    <string name="category_burmese">Burmese typing</string>
+    <string name="stacking">Double space for ပါဌ်ဆင့်</string>
+    <string name="stacking_summary">Type သင်ဘော, then tap space twice to get သင်္ဘော</string>
+    <string name="category_about">About</string>
+    <string name="physical_keyboard">Keyboard not showing?</string>
+    <string name="physical_keyboard_summary">A physical keyboard is connected. Turn on the on-screen keyboard in its settings.</string>
+    <string name="privacy">Private by design</string>
+    <string name="privacy_summary">Ikkensei has no internet permission, so nothing you type can leave your phone.</string>
+    <string name="version">Version</string>
 </resources>

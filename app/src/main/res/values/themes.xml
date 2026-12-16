@@ -1,3 +1,26 @@
 <resources>
-    <style name="Theme.Ikkensei" parent="Theme.AppCompat.DayNight.NoActionBar" />
+    <style name="Theme.Ikkensei" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/primary</item>
+        <item name="colorOnPrimary">@color/on_primary</item>
+        <item name="colorPrimaryContainer">@color/surface_raised</item>
+        <item name="colorOnPrimaryContainer">@color/on_surface</item>
+        <item name="android:colorBackground">@color/surface</item>
+        <item name="colorSurface">@color/surface</item>
+        <item name="colorOnSurface">@color/on_surface</item>
+        <item name="colorOnSurfaceVariant">@color/on_surface_variant</item>
+        <item name="colorSurfaceContainerHigh">@color/surface_raised</item>
+        <item name="colorSurfaceContainerHighest">@color/surface_raised</item>
+        <item name="switchPreferenceCompatStyle">@style/Preference.Ikkensei.Switch</item>
+    </style>
+
+    <style name="Preference.Ikkensei.Switch" parent="@style/Preference.SwitchPreferenceCompat.Material">
+        <item name="widgetLayout">@layout/preference_switch</item>
+    </style>
+
+    <!-- Shown while the app starts; SettingsActivity then switches to Theme.Ikkensei -->
+    <style name="Theme.Ikkensei.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/brand</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/Theme.Ikkensei</item>
+    </style>
 </resources>

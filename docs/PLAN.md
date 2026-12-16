@@ -18,7 +18,7 @@ Your PC doesn't have Java or the Android SDK yet.
 - [ ] Install **Android Studio** (latest stable). It bundles a JDK and installs the SDK.
 - [ ] Open `C:\Users\zayar\Projects\ikkensei` in Android Studio and let it sync. Accept any suggested AGP/Kotlin/Gradle version bumps. It will also generate the Gradle wrapper JAR, which this scaffold doesn't include.
 - [ ] Create an emulator (Pixel, API 36), and turn on USB debugging on a real phone.
-- [ ] Run the app, tap **Enable Ikkensei** and then **Switch to Ikkensei**, and type in any text field.
+- [ ] Run the app, follow the two steps under **Finish setting up**, and type in any text field.
 - [ ] Burmese check: switch to the Burmese layout, type `မ ြ န ်` and `ေ က`. They should show as `မြန်` and `ကေ`.
 - [ ] Push the repo to a **private** GitHub repo.
 
@@ -34,9 +34,11 @@ Goal: a keyboard you can use every day in English and Burmese.
 - [x] Backspace that repeats when held.
 - [ ] Swipe on space to move the cursor.
 - [x] Language key: tap 🌐 for the last-used language, hold it for the full list. New languages only need an entry in `Layouts.all`.
-- [ ] Settings to choose which languages appear in the picker, and their order.
+- [x] Settings to choose which languages appear in the picker.
+- [ ] Let people reorder the languages.
 - [ ] Respect the field's `inputType`: number pad, phone pad, email, URL.
-- [ ] Settings screen for height, vibration, sound, and light/dark/system theme.
+- [x] Settings screen for height, vibration, sound, and light/dark/system theme. New features add their setting in `KeyboardSettings` and a row in `SettingsFragment`.
+- [x] App icon and splash screen.
 - [ ] Unit tests for every engine. Engines are plain Kotlin, so test them with a fake `InputConnection`.
 
 ## Phase 2: better Burmese typing (3–4 weeks)
@@ -160,7 +162,10 @@ app/src/main/java/com/ikkensei/keyboard/
   engine/InputEngine.kt       engine interface + EngineRegistry (add new engines here)
   engine/DirectEngine.kt      commits keys as typed (English, symbols)
   engine/BurmeseEngine.kt     Burmese in spelling order → Unicode order
-  settings/SetupActivity.kt   first-run: enable + select the keyboard
+  ime/KeyboardStyle.kt        light/dark colours, key height, vibration and sound
+  settings/KeyboardSettings.kt  every setting, stored on the device
+  settings/SettingsFragment.kt  settings pages, including first-run setup
+  settings/SettingsActivity.kt  hosts the pages, the splash screen and the try-it field
 app/src/main/res/xml/method.xml   IME declaration (languages are picked inside Ikkensei)
 docs/PRIVACY_POLICY.md            draft policy to host for Play
 ```

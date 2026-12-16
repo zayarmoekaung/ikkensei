@@ -8,7 +8,7 @@ import org.junit.Test
 class BurmeseEngineTest {
     private val text = StringBuilder()
     private var now = 0L
-    private val engine = BurmeseEngine(nowMillis = { now })
+    private var engine = BurmeseEngine(nowMillis = { now })
 
     /** Just enough of a text field for the engine, with the cursor always at the end. */
     private val field = Proxy.newProxyInstance(
@@ -128,5 +128,10 @@ class BurmeseEngineTest {
     @Test fun stackKeyAfterAsat() {
         assertEquals("သဒ္ဓါ", type("သ ဒ ် ္ ဓ ါ"))
         assertEquals("သင်္ဘော", type("သ င ် ္ ေ ဘ ာ"))
+    }
+
+    @Test fun stackingCanBeTurnedOff() {
+        engine = BurmeseEngine(stackOnDoubleSpace = false, nowMillis = { now })
+        assertEquals("သင်ဘော  ", doubleSpace("သင်ဘော"))
     }
 }

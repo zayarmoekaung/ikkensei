@@ -1,0 +1,10 @@
+<resources>
+    <color name="brand">#5B6EE1</color>
+    <!-- Text and controls in the app. Lighter at night (values-night) so they stay readable. -->
+    <color name="primary">#4355C7</color>
+    <color name="on_primary">#FFFFFF</color>
+    <color name="surface">#F7F8FC</color>
+    <color name="on_surface">#1E1F22</color>
+    <color name="on_surface_variant">#5E626D</color>
+    <color name="surface_raised">#E9ECF5</color>
+</resources>

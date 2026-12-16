@@ -17,13 +17,16 @@ interface InputEngine {
     fun finish(ic: InputConnection?)
 }
 
+/** Typing settings that engines care about. */
+data class EngineOptions(val stackOnDoubleSpace: Boolean = true)
+
 object EngineRegistry {
-    private val engines: Map<String, () -> InputEngine> = mapOf(
-        "direct" to ::DirectEngine,
-        "burmese" to { BurmeseEngine() },
+    private val engines: Map<String, (EngineOptions) -> InputEngine> = mapOf(
+        "direct" to { _ -> DirectEngine() },
+        "burmese" to { options -> BurmeseEngine(options.stackOnDoubleSpace) },
         // Planned: "my_to_ja", "my_to_zh", "my_to_en" (see docs/PLAN.md, Phase 4)
     )
 
-    fun create(id: String): InputEngine =
-        engines[id]?.invoke() ?: error("Unknown engine: $id")
+    fun create(id: String, options: EngineOptions): InputEngine =
+        engines[id]?.invoke(options) ?: error("Unknown engine: $id")
 }

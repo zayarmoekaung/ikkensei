@@ -10,6 +10,6 @@ A privacy-first Android keyboard: better Burmese typing, and (coming) Japanese, 
 ## Run it
 1. Open this folder in Android Studio and let Gradle sync.
 2. Run the `app` configuration on a phone or emulator.
-3. In the app, tap **Enable Ikkensei**, then **Switch to Ikkensei**.
+3. In the app, follow the two steps under **Finish setting up**.
 
 The full roadmap, from development to the Play Store release, is in [docs/PLAN.md](docs/PLAN.md).

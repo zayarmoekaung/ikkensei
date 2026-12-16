@@ -20,6 +20,7 @@ import android.view.inputmethod.InputConnection
  * the field can't confuse it.
  */
 class BurmeseEngine(
+    private val stackOnDoubleSpace: Boolean = true,
     private val nowMillis: () -> Long = { System.nanoTime() / 1_000_000 },
 ) : InputEngine {
     override val id = "burmese"
@@ -33,7 +34,7 @@ class BurmeseEngine(
         val previousSpaceAt = lastSpaceAt
         lastSpaceAt = null
         undo = null
-        if (text == " ") {
+        if (text == " " && stackOnDoubleSpace) {
             val now = nowMillis()
             if (previousSpaceAt != null && now - previousSpaceAt <= DOUBLE_SPACE_MILLIS && stackLastWord(ic)) return
             lastSpaceAt = now

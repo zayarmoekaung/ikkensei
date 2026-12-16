@@ -1,14 +1,16 @@
 package com.ikkensei.keyboard.ime
 
-import android.content.Context
+import android.content.SharedPreferences
 import android.inputmethodservice.InputMethodService
 import android.os.SystemClock
 import android.text.InputType
 import android.view.KeyEvent
 import android.view.View
 import android.view.ViewConfiguration
+import android.view.Window
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
+import androidx.core.view.WindowCompat
 import com.ikkensei.keyboard.engine.EngineRegistry
 import com.ikkensei.keyboard.engine.InputEngine
 import com.ikkensei.keyboard.layout.Key
@@ -18,6 +20,7 @@ import com.ikkensei.keyboard.layout.LanguageSwitcher
 import com.ikkensei.keyboard.layout.Layouts
 import com.ikkensei.keyboard.layout.ShiftMode
 import com.ikkensei.keyboard.layout.ShiftState
+import com.ikkensei.keyboard.settings.KeyboardSettings
 
 class IkkenseiImeService : InputMethodService() {
 
@@ -33,22 +36,52 @@ class IkkenseiImeService : InputMethodService() {
     var incognito = false
         private set
 
-    private val prefs by lazy { getSharedPreferences("keyboard", Context.MODE_PRIVATE) }
+    private val settings by lazy { KeyboardSettings(this) }
+
+    /** Applies a changed setting at once, even while the keyboard is showing. Must stay referenced: prefs hold it weakly. */
+    private val onSettingChanged = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (key != KeyboardSettings.CURRENT_LANGUAGE && key != KeyboardSettings.PREVIOUS_LANGUAGE) {
+            engine.finish(currentInputConnection)
+            loadSettings()
+            setInputView(onCreateInputView())
+        }
+    }
 
     override fun onCreate() {
         super.onCreate()
-        languages = LanguageSwitcher(
-            Layouts.all,
-            currentId = prefs.getString(PREF_LANGUAGE, null),
-            previousId = prefs.getString(PREF_PREVIOUS_LANGUAGE, null),
-        )
-        engine = EngineRegistry.create(languages.current.engineId)
+        loadSettings()
+        settings.prefs.registerOnSharedPreferenceChangeListener(onSettingChanged)
     }
 
+    override fun onDestroy() {
+        settings.prefs.unregisterOnSharedPreferenceChangeListener(onSettingChanged)
+        super.onDestroy()
+    }
+
+    private fun loadSettings() {
+        languages = LanguageSwitcher(
+            settings.languages,
+            currentId = settings.prefs.getString(KeyboardSettings.CURRENT_LANGUAGE, null),
+            previousId = settings.prefs.getString(KeyboardSettings.PREVIOUS_LANGUAGE, null),
+        )
+        engine = createEngine()
+    }
+
+    private fun createEngine() = EngineRegistry.create(languages.current.engineId, settings.engineOptions)
+
     override fun onCreateInputView(): View {
-        keyboardView = KeyboardView(this, ::onKey, onLanguageKeyHeld = ::showLanguagePicker)
+        val style = KeyboardStyle.from(this, settings)
+        keyboardView = KeyboardView(this, style, ::onKey, onLanguageKeyHeld = ::showLanguagePicker)
+        window.window?.let { styleNavigationBar(it, style) }
         showPage(languages.current)
         return keyboardView
+    }
+
+    private fun styleNavigationBar(window: Window, style: KeyboardStyle) {
+        WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightNavigationBars = !style.dark
+        // Android 15+ draws the keyboard behind the bar and ignores this colour
+        @Suppress("DEPRECATION")
+        window.navigationBarColor = style.colors.background
     }
 
     override fun onStartInputView(editorInfo: EditorInfo?, restarting: Boolean) {
@@ -121,16 +154,11 @@ class IkkenseiImeService : InputMethodService() {
     private fun changeLanguage(change: LanguageSwitcher.() -> Unit) {
         engine.finish(currentInputConnection)
         languages.change()
-        engine = EngineRegistry.create(languages.current.engineId)
-        prefs.edit()
-            .putString(PREF_LANGUAGE, languages.current.id)
-            .putString(PREF_PREVIOUS_LANGUAGE, languages.previous?.id)
+        engine = createEngine()
+        settings.prefs.edit()
+            .putString(KeyboardSettings.CURRENT_LANGUAGE, languages.current.id)
+            .putString(KeyboardSettings.PREVIOUS_LANGUAGE, languages.previous?.id)
             .apply()
         showPage(languages.current)
-    }
-
-    private companion object {
-        const val PREF_LANGUAGE = "language"
-        const val PREF_PREVIOUS_LANGUAGE = "previous_language"
     }
 }
