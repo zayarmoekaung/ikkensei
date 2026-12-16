@@ -22,6 +22,12 @@ class PcmClip(val samples: ShortArray, val sampleRate: Int) {
         return PcmClip(cut.copyOf(maxOf(cut.size, frames(MIN_MILLIS))), sampleRate)
     }
 
+    /** For sounds made to repeat without a seam: only the length is limited. */
+    fun toLoop(): PcmClip? {
+        if (samples.none { it > AUDIBLE || it < -AUDIBLE }) return null
+        return PcmClip(samples.copyOf(minOf(samples.size, frames(MAX_MILLIS))), sampleRate)
+    }
+
     /** A few milliseconds of fade, so cutting mid-wave doesn't crackle. */
     private fun fadeEdges(clip: ShortArray) {
         val length = minOf(frames(FADE_MILLIS), clip.size / 2)

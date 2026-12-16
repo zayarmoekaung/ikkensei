@@ -25,6 +25,7 @@ import com.ikkensei.keyboard.layout.KeyAction
 import com.ikkensei.keyboard.layout.KeyboardLayout
 import com.ikkensei.keyboard.layout.ShiftMode
 import com.ikkensei.keyboard.sound.KeySounds
+import com.ikkensei.keyboard.sound.SoundPack
 
 /** Minimal view-based keyboard. Phase 1 replaces it with a custom-drawn view (popups, long-press, swipe). */
 class KeyboardView(
@@ -36,6 +37,8 @@ class KeyboardView(
     private val sounds: KeySounds? = null,
     /** Set to highlight only certain keys, instead of the usual enter key colour. */
     private val isMarked: ((Key) -> Boolean)? = null,
+    /** Its labels, such as note names, are shown in the corner of the keys. */
+    private val soundPack: SoundPack? = null,
 ) : LinearLayout(context) {
 
     private val colors = style.colors
@@ -73,9 +76,14 @@ class KeyboardView(
     private fun build(layout: KeyboardLayout) {
         clear()
         shownLayout = layout
-        layout.rows.forEach { row ->
+        layout.rows.forEachIndexed { rowIndex, row ->
             val rowView = LinearLayout(context).apply { orientation = HORIZONTAL }
-            row.forEach { key -> rowView.addView(keyView(key), LayoutParams(0, dp(style.rowHeightDp), key.weight)) }
+            var column = 0
+            row.forEach { key ->
+                if (key.action == KeyAction.TEXT) column++
+                val spot = if (key.action == KeyAction.TEXT) "row${rowIndex + 1}.$column" else ""
+                rowView.addView(keyView(key, spot), LayoutParams(0, dp(style.rowHeightDp), key.weight))
+            }
             addView(rowView, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         }
     }
@@ -113,8 +121,11 @@ class KeyboardView(
         cap.background = keyBackground(background)
     }
 
-    /** A key cap inside a padded frame, so keys have gaps between them. [label] fills in the text. */
-    private fun keyView(key: Key) = FrameLayout(context).apply {
+    /**
+     * A key cap inside a padded frame, so keys have gaps between them. [label] fills in the text.
+     * [spot] is the key's place for sound packs, see [SoundPack.assignmentFor].
+     */
+    private fun keyView(key: Key, spot: String) = FrameLayout(context).apply {
         setPadding(dp(2), dp(3), dp(2), dp(3))
         val cap = when (key.action) {
             KeyAction.SHIFT -> iconCap(R.drawable.ic_key_shift, R.string.shift_key)
@@ -142,7 +153,7 @@ class KeyboardView(
             vibrate(cap)
             onKey(key)
         }
-        if (sounds != null) playWhilePressed(cap, key, sounds)
+        if (sounds != null) playWhilePressed(cap, key, spot, sounds)
         if (onLanguageKeyHeld != null) when (key.action) {
             KeyAction.BACKSPACE -> cap.setOnLongClickListener { repeatWhilePressed(cap) { onKey(key) }; true }
             KeyAction.LANGUAGE -> cap.setOnLongClickListener { onLanguageKeyHeld(); true }
@@ -152,6 +163,18 @@ class KeyboardView(
         cap.isHapticFeedbackEnabled = style.vibrate
         caps += key to cap
         addView(cap, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+        soundPack?.assignmentFor(key, spot)?.label?.let { addView(cornerLabel(it, if (accented) colors.onAccent else colors.mutedText)) }
+    }
+
+    private fun cornerLabel(text: String, color: Int) = TextView(context).apply {
+        this.text = text
+        setTextColor(color)
+        setTextSize(TypedValue.COMPLEX_UNIT_DIP, 9f) // not sp: it has to fit the corner
+        includeFontPadding = false
+        importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+        layoutParams = FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.END,
+        ).apply { setMargins(0, dp(2), dp(4), 0) }
     }
 
     private fun iconCap(icon: Int, description: Int) = ImageView(context).apply {
@@ -181,9 +204,9 @@ class KeyboardView(
 
     /** Only listens: the touch still goes on to the key's click and long-press handling. */
     @SuppressLint("ClickableViewAccessibility")
-    private fun playWhilePressed(cap: View, key: Key, sounds: KeySounds) = cap.setOnTouchListener { _, event ->
+    private fun playWhilePressed(cap: View, key: Key, spot: String, sounds: KeySounds) = cap.setOnTouchListener { _, event ->
         when (event.actionMasked) {
-            MotionEvent.ACTION_DOWN -> sounds.press(key)
+            MotionEvent.ACTION_DOWN -> sounds.press(key, spot)
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> sounds.release(key)
         }
         false

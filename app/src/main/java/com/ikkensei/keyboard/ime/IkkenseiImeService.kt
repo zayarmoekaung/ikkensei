@@ -22,7 +22,9 @@ import com.ikkensei.keyboard.layout.Layouts
 import com.ikkensei.keyboard.layout.ShiftMode
 import com.ikkensei.keyboard.layout.ShiftState
 import com.ikkensei.keyboard.settings.KeyboardSettings
+import com.ikkensei.keyboard.sound.InstalledPack
 import com.ikkensei.keyboard.sound.KeySounds
+import com.ikkensei.keyboard.sound.SoundPacks
 
 class IkkenseiImeService : InputMethodService() {
 
@@ -40,6 +42,7 @@ class IkkenseiImeService : InputMethodService() {
 
     private var inPasswordField = false
     private var sounds: KeySounds? = null
+    private var soundPack: InstalledPack? = null
 
     private val settings by lazy { KeyboardSettings(this) }
 
@@ -80,8 +83,9 @@ class IkkenseiImeService : InputMethodService() {
         )
         engine = createEngine()
         sounds?.close()
+        soundPack = if (settings.sound) settings.soundPack?.let(SoundPacks(this)::find) else null
         sounds = if (settings.sound) {
-            KeySounds(this, settings.keySounds, settings.defaultKeySound, hideKeys = { inPasswordField })
+            KeySounds(this, settings.keySounds, settings.defaultKeySound, soundPack, hideKeys = { inPasswordField })
         } else {
             null
         }
@@ -91,7 +95,7 @@ class IkkenseiImeService : InputMethodService() {
 
     override fun onCreateInputView(): View {
         val style = KeyboardStyle.from(this, settings)
-        keyboardView = KeyboardView(this, style, ::onKey, ::showLanguagePicker, sounds)
+        keyboardView = KeyboardView(this, style, ::onKey, ::showLanguagePicker, sounds, soundPack = soundPack?.pack)
         window.window?.let { styleNavigationBar(it, style) }
         showPage(languages.current)
         return keyboardView

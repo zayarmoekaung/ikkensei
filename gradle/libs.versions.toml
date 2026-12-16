@@ -8,6 +8,7 @@ coreSplashscreen = "1.0.1"
 preference = "1.2.1"
 material = "1.13.0"
 junit = "4.13.2"
+json = "20250517"
 
 [libraries]
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
@@ -16,6 +17,8 @@ androidx-core-splashscreen = { module = "androidx.core:core-splashscreen", versi
 androidx-preference-ktx = { module = "androidx.preference:preference-ktx", version.ref = "preference" }
 material = { module = "com.google.android.material:material", version.ref = "material" }
 junit = { module = "junit:junit", version.ref = "junit" }
+# Android has this built in, but only as empty stubs in unit tests
+json = { module = "org.json:json", version.ref = "json" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

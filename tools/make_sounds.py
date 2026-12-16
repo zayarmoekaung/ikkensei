@@ -1,4 +1,4 @@
-"""Generates the built-in key sounds in app/src/main/res/raw. Run from the project root.
+"""Generates the built-in single key sounds in app/src/main/res/raw (packs: make_sound_packs.py). Run from the project root.
 
 They are synthesised here, so there is nothing to license. Each is at least 0.3 s long
 (short ones end in silence) because a held key repeats its sound.

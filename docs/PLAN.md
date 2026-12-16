@@ -40,6 +40,7 @@ Goal: a keyboard you can use every day in English and Burmese.
 - [x] Settings screen for height, vibration, sound, and light/dark/system theme. New features add their setting in `KeyboardSettings` and a row in `SettingsFragment`.
 - [x] App icon and splash screen.
 - [x] Key sounds: tap a key on the Key sounds page to give it a built-in sound or an audio file (cut to 2 seconds). It plays while the key is held. Password fields always use one plain click, because different sounds would give the password away.
+- [x] Sound packs: Typewriter and Techno keyboard (playable notes and drums) built in, others imported as a `.zip`. Format: [SOUND_PACKS.md](SOUND_PACKS.md).
 - [ ] Unit tests for every engine. Engines are plain Kotlin, so test them with a fake `InputConnection`.
 
 ## Phase 2: better Burmese typing (3–4 weeks)
@@ -166,6 +167,8 @@ app/src/main/java/com/ikkensei/keyboard/
   ime/KeyboardStyle.kt        light/dark colours, key height and vibration
   sound/KeySounds.kt          plays a key's sound while it is held
   sound/SoundLibrary.kt       built-in sounds and the ones the user added
+  sound/SoundPack.kt          reads a pack's pack.json and finds the sound for a key
+  sound/SoundPacks.kt         built-in and imported packs
   settings/KeySoundsPage.kt   the tap-a-key sound mapping page
   settings/KeyboardSettings.kt  every setting, stored on the device
   settings/SettingsFragment.kt  settings pages, including first-run setup

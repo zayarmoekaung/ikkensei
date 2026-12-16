@@ -1,0 +1,63 @@
+{
+  "name": "Typewriter",
+  "sounds": {
+    "key": {
+      "file": "key.wav",
+      "play": "once"
+    },
+    "key_low": {
+      "file": "key_low.wav",
+      "play": "once"
+    },
+    "chime": {
+      "file": "chime.wav",
+      "play": "once"
+    },
+    "space": {
+      "file": "space.wav",
+      "play": "once"
+    },
+    "backspace": {
+      "file": "backspace.wav",
+      "play": "once"
+    },
+    "shift": {
+      "file": "shift.wav",
+      "play": "once"
+    }
+  },
+  "keys": {
+    "default": "key",
+    "row1.2": "key_low",
+    "row1.4": "key_low",
+    "row1.6": "key_low",
+    "row1.8": "key_low",
+    "row1.10": "key_low",
+    "row2.1": "key_low",
+    "row2.3": "key_low",
+    "row2.5": "key_low",
+    "row2.7": "key_low",
+    "row2.9": "key_low",
+    "row2.11": "key_low",
+    "row3.2": "key_low",
+    "row3.4": "key_low",
+    "row3.6": "key_low",
+    "row3.8": "key_low",
+    "row3.10": "key_low",
+    "row4.1": "key_low",
+    "row4.3": "key_low",
+    "row4.5": "key_low",
+    "row4.7": "key_low",
+    "row4.9": "key_low",
+    "row4.11": "key_low",
+    "row5.2": "key_low",
+    "row5.4": "key_low",
+    "row5.6": "key_low",
+    "row5.8": "key_low",
+    "row5.10": "key_low",
+    "enter": "chime",
+    "space": "space",
+    "backspace": "backspace",
+    "shift": "shift"
+  }
+}

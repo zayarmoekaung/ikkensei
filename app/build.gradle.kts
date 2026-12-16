@@ -44,4 +44,5 @@ dependencies {
     implementation(libs.androidx.preference.ktx)
     implementation(libs.material)
     testImplementation(libs.junit)
+    testImplementation(libs.json)
 }

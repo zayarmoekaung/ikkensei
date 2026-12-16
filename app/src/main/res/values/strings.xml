@@ -36,16 +36,16 @@
     <string name="vibrate">Vibrate on key press</string>
     <string name="sound">Sound on key press</string>
     <string name="key_sounds">Key sounds</string>
-    <string name="key_sounds_none">Give each key its own sound</string>
+    <string name="key_sounds_none">Sound packs, or a sound for each key</string>
     <plurals name="key_sounds_count">
         <item quantity="one">%d key has its own sound</item>
         <item quantity="other">%d keys have their own sound</item>
     </plurals>
-    <string name="key_sounds_help">Tap a key to choose its sound. It plays while the key is held, and coloured keys have their own. You can add any audio file; its first 2 seconds are used. In password fields every key makes the same click.</string>
+    <string name="key_sounds_help">Pick a sound pack for the whole keyboard, or tap a key to give it its own sound. Coloured keys have their own. In password fields every key makes the same click.</string>
     <string name="key_sounds_default">All other keys: %s</string>
     <string name="key_sounds_reset">Reset all keys</string>
     <string name="key_sounds_reset_question">Reset all keys to the standard click?</string>
-    <string name="key_sounds_reset_detail">Sounds you added stay available.</string>
+    <string name="key_sounds_reset_detail">Sounds and packs you added stay available.</string>
     <string name="reset">Reset</string>
     <string name="cancel">Cancel</string>
     <string name="remove">Remove</string>
@@ -53,6 +53,15 @@
     <string name="shift_key_name">Shift</string>
     <string name="language_key_name">the language key</string>
     <string name="space_key">Space</string>
+    <string name="sound_pack">Sound pack</string>
+    <string name="sound_pack_current">Sound pack: %s</string>
+    <string name="sound_pack_none">None</string>
+    <string name="sound_pack_import">Import…</string>
+    <string name="sound_pack_importing">Importing sound pack…</string>
+    <string name="sound_pack_imported">Now using %s</string>
+    <string name="sound_pack_failed">Can\'t import this sound pack</string>
+    <string name="sound_pack_failed_reason">The problem: %s.</string>
+    <string name="sound_pack_remove_detail">The zip file you imported it from stays on your phone.</string>
     <string name="sound_for_key">Sound for %s</string>
     <string name="sound_for_other_keys">Sound for all other keys</string>
     <string name="sound_standard">Standard click</string>

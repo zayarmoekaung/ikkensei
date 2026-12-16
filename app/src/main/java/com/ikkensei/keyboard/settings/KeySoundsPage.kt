@@ -11,6 +11,7 @@ import android.widget.FrameLayout
 import android.widget.ImageButton
 import android.widget.LinearLayout
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
 import androidx.core.content.edit
 import androidx.core.net.toUri
 import androidx.core.view.isVisible
@@ -31,9 +32,12 @@ import com.ikkensei.keyboard.layout.Key
 import com.ikkensei.keyboard.layout.KeyAction
 import com.ikkensei.keyboard.layout.KeyboardLayout
 import com.ikkensei.keyboard.layout.Layouts
+import com.ikkensei.keyboard.sound.InstalledPack
 import com.ikkensei.keyboard.sound.KeySound
 import com.ikkensei.keyboard.sound.KeySounds
 import com.ikkensei.keyboard.sound.SoundLibrary
+import com.ikkensei.keyboard.sound.SoundPackException
+import com.ikkensei.keyboard.sound.SoundPacks
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -47,6 +51,7 @@ class KeySoundsPage : Fragment(R.layout.page_key_sounds) {
 
     private val settings by lazy { KeyboardSettings(requireContext()) }
     private val library by lazy { SoundLibrary(requireContext().applicationContext) }
+    private val packs by lazy { SoundPacks(requireContext().applicationContext) }
     private var pageIndex = 0
     private var target: Target? = null
     private var chooser: DialogInterface? = null
@@ -54,6 +59,10 @@ class KeySoundsPage : Fragment(R.layout.page_key_sounds) {
 
     private val pickFile = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) addSound(uri)
+    }
+
+    private val pickPack = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) importPack(uri)
     }
 
     private val pages: List<Pair<String, KeyboardLayout>> by lazy {
@@ -104,6 +113,7 @@ class KeySoundsPage : Fragment(R.layout.page_key_sounds) {
             chips.addView(chip)
             if (index == pageIndex) chips.check(chip.id)
         }
+        view.findViewById<View>(R.id.sound_pack).setOnClickListener { choosePack() }
         view.findViewById<View>(R.id.default_sound).setOnClickListener { choose(Target(null, null)) }
         view.findViewById<View>(R.id.reset).setOnClickListener { confirmReset() }
         refresh()
@@ -122,11 +132,13 @@ class KeySoundsPage : Fragment(R.layout.page_key_sounds) {
     private fun refresh() {
         val view = view ?: return
         val mapped = settings.keySounds
+        val pack = settings.soundPack?.let(packs::find)?.pack
         val keyboard = KeyboardView(
             requireContext(),
             KeyboardStyle.from(requireContext(), settings),
             onKey = { choose(Target(it.soundId, keyName(it))) },
             isMarked = { it.soundId in mapped },
+            soundPack = pack,
         )
         keyboard.show(pages[pageIndex].second)
         view.findViewById<FrameLayout>(R.id.keyboard).apply {
@@ -135,8 +147,13 @@ class KeySoundsPage : Fragment(R.layout.page_key_sounds) {
         }
         view.findViewById<MaterialSwitch>(R.id.sound_switch).isChecked = settings.sound
         val default = settings.defaultKeySound?.let(library::find)?.name ?: getString(R.string.sound_standard)
-        view.findViewById<MaterialButton>(R.id.default_sound).text = getString(R.string.key_sounds_default, default)
-        view.findViewById<View>(R.id.reset).isEnabled = mapped.isNotEmpty() || settings.defaultKeySound != null
+        view.findViewById<MaterialButton>(R.id.default_sound).apply {
+            text = getString(R.string.key_sounds_default, default)
+            isVisible = pack == null // a pack already covers the other keys
+        }
+        view.findViewById<MaterialButton>(R.id.sound_pack).text =
+            getString(R.string.sound_pack_current, pack?.name ?: getString(R.string.sound_pack_none))
+        view.findViewById<View>(R.id.reset).isEnabled = mapped.isNotEmpty() || settings.defaultKeySound != null || pack != null
     }
 
     private fun keyName(key: Key) = when (key.action) {
@@ -148,42 +165,73 @@ class KeySoundsPage : Fragment(R.layout.page_key_sounds) {
         else -> key.label
     }
 
+    private class Choice(val name: String, val selected: Boolean, val onRemove: (() -> Unit)? = null, val onPick: () -> Unit)
+
     private fun choose(newTarget: Target) {
-        chooser?.dismiss()
         target = newTarget
         val current = if (newTarget.id == null) settings.defaultKeySound else settings.keySounds[newTarget.id]
-        val list = LinearLayout(requireContext()).apply { orientation = LinearLayout.VERTICAL }
+        val none = getString(if (newTarget.id == null) R.string.sound_standard else R.string.sound_same_as_others)
+        showChoices(
+            title = newTarget.label?.let { getString(R.string.sound_for_key, it) } ?: getString(R.string.sound_for_other_keys),
+            choices = listOf(Choice(none, current == null) { assign(newTarget, null) }) +
+                library.builtIn.map { Choice(it.name, it.id == current) { assign(newTarget, it) } } +
+                library.added.map {
+                    Choice(it.name, it.id == current, onRemove = { confirmRemove(it, newTarget) }) { assign(newTarget, it) }
+                },
+            addLabel = R.string.sound_add,
+            onAdd = { pickFile.launch(arrayOf("audio/*", "application/ogg")) },
+        )
+    }
 
-        fun addRow(name: String, sound: KeySound?) {
+    private fun choosePack() {
+        val current = settings.soundPack
+        showChoices(
+            title = getString(R.string.sound_pack),
+            choices = listOf(Choice(getString(R.string.sound_pack_none), current == null) { usePack(null) }) +
+                packs.builtIn.map { Choice(it.pack.name, it.id == current) { usePack(it) } } +
+                packs.imported.map {
+                    Choice(it.pack.name, it.id == current, onRemove = { confirmRemovePack(it) }) { usePack(it) }
+                },
+            addLabel = R.string.sound_pack_import,
+            onAdd = { pickPack.launch(arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream")) },
+        )
+    }
+
+    private fun usePack(installed: InstalledPack?) {
+        settings.soundPack = installed?.id
+        refresh()
+    }
+
+    /** A list of sounds or packs. Picking applies at once, so the dialog can stay open to try several. */
+    private fun showChoices(title: String, choices: List<Choice>, @StringRes addLabel: Int, onAdd: () -> Unit) {
+        chooser?.dismiss()
+        val list = LinearLayout(requireContext()).apply { orientation = LinearLayout.VERTICAL }
+        choices.forEach { choice ->
             val row = LayoutInflater.from(requireContext()).inflate(R.layout.row_sound, list, false)
             row.findViewById<MaterialRadioButton>(R.id.choice).apply {
-                text = name
-                isChecked = sound?.id == current
+                text = choice.name
+                isChecked = choice.selected
                 setOnClickListener {
                     // The remove buttons rule out a RadioGroup, so uncheck the others here
                     for (i in 0 until list.childCount) {
                         list.getChildAt(i).findViewById<MaterialRadioButton>(R.id.choice).isChecked = false
                     }
                     isChecked = true
-                    assign(newTarget, sound)
+                    choice.onPick()
                 }
             }
-            if (sound?.file != null) row.findViewById<ImageButton>(R.id.remove).apply {
+            if (choice.onRemove != null) row.findViewById<ImageButton>(R.id.remove).apply {
                 isVisible = true
-                contentDescription = getString(R.string.sound_remove, sound.name)
-                setOnClickListener { confirmRemove(sound, newTarget) }
+                contentDescription = getString(R.string.sound_remove, choice.name)
+                setOnClickListener { choice.onRemove.invoke() }
             }
             list.addView(row)
         }
-        addRow(getString(if (newTarget.id == null) R.string.sound_standard else R.string.sound_same_as_others), null)
-        library.builtIn.forEach { addRow(it.name, it) }
-        library.added.forEach { addRow(it.name, it) }
-
         chooser = MaterialAlertDialogBuilder(requireContext())
-            .setTitle(newTarget.label?.let { getString(R.string.sound_for_key, it) } ?: getString(R.string.sound_for_other_keys))
+            .setTitle(title)
             .setView(NestedScrollView(requireContext()).apply { addView(list) })
             .setPositiveButton(R.string.done, null)
-            .setNeutralButton(R.string.sound_add) { _, _ -> pickFile.launch(arrayOf("audio/*", "application/ogg")) }
+            .setNeutralButton(addLabel) { _, _ -> onAdd() }
             .setOnDismissListener { stopPreview() }
             .show()
     }
@@ -215,6 +263,44 @@ class KeySoundsPage : Fragment(R.layout.page_key_sounds) {
                 choose(target)
             }
         }
+    }
+
+    private fun importPack(uri: Uri) {
+        val progress = Snackbar.make(requireView(), R.string.sound_pack_importing, Snackbar.LENGTH_INDEFINITE).apply { show() }
+        lifecycleScope.launch {
+            val result = runCatching { withContext(Dispatchers.IO) { packs.import(uri) } }
+            progress.dismiss()
+            val view = view ?: return@launch
+            result.onSuccess {
+                usePack(it)
+                Snackbar.make(view, getString(R.string.sound_pack_imported, it.pack.name), Snackbar.LENGTH_LONG).show()
+            }.onFailure { error ->
+                when (error) {
+                    is SoundPackException -> MaterialAlertDialogBuilder(requireContext())
+                        .setTitle(R.string.sound_pack_failed)
+                        .setMessage(getString(R.string.sound_pack_failed_reason, error.message))
+                        .setPositiveButton(R.string.done, null)
+                        .show()
+                    is IOException, is SecurityException ->
+                        Snackbar.make(view, R.string.sound_pack_failed, Snackbar.LENGTH_LONG).show()
+                    else -> throw error
+                }
+            }
+        }
+    }
+
+    private fun confirmRemovePack(installed: InstalledPack) {
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(getString(R.string.sound_remove_question, installed.pack.name))
+            .setMessage(R.string.sound_pack_remove_detail)
+            .setNegativeButton(R.string.cancel, null)
+            .setPositiveButton(R.string.remove) { _, _ ->
+                if (settings.soundPack == installed.id) settings.soundPack = null
+                packs.remove(installed)
+                refresh()
+                choosePack()
+            }
+            .show()
     }
 
     private fun confirmRemove(sound: KeySound, target: Target) {

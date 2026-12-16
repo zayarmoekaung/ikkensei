@@ -9,21 +9,34 @@ import android.os.Looper
 import android.os.SystemClock
 import com.ikkensei.keyboard.layout.Key
 import com.ikkensei.keyboard.layout.KeyAction
+import kotlin.math.pow
 
 /**
  * Plays a key's sound from the moment it is pressed until it is released, repeating while it is held.
- * Keys without their own sound get [defaultSound], or Android's standard click.
+ * Sounds that a pack marks as "once" play to their end instead.
+ *
+ * A key's own sound comes first, then the [pack]'s, then [defaultSound], then Android's standard click.
  *
  * @param hideKeys true in password fields. Every key then makes the same standard click, because
  *   different sounds would let someone nearby hear what is being typed.
  */
 class KeySounds(
-    private val context: Context,
+    context: Context,
     private val assigned: Map<String, String>,
     private val defaultSound: String?,
+    private val pack: InstalledPack?,
     private val hideKeys: () -> Boolean,
 ) {
-    private class Playing(val stream: Int, val startedAt: Long)
+    private class Voice(val sample: Int, val rate: Float = 1f, val once: Boolean = false, val ending: Ending)
+    private class Playing(val stream: Int, val startedAt: Long, val ending: Ending)
+
+    /** @param minMillis how long the sound is heard at least, however short the tap */
+    private enum class Ending(val minMillis: Long, val fadeStepMillis: Long) {
+        SOFT(minMillis = 150, fadeStepMillis = 15),
+
+        /** For packs: a note has to be gone before the next one in a fast tune. */
+        CRISP(minMillis = 0, fadeStepMillis = 5),
+    }
 
     private val handler = Handler(Looper.getMainLooper())
     private val audio = context.getSystemService(AudioManager::class.java)
@@ -35,6 +48,7 @@ class KeySounds(
         .build()
 
     private val samples: Map<String, Int>
+    private val packSamples: Map<String, Int>
 
     init {
         pool.setOnLoadCompleteListener { _, sample, status -> if (status == 0) loaded += sample }
@@ -44,27 +58,43 @@ class KeySounds(
                 id to if (sound.file != null) pool.load(sound.file.path, 1) else pool.load(context, sound.raw, 1)
             }
         }.toMap()
+        packSamples = pack?.let { SoundPacks(context).load(it, pool) }.orEmpty()
     }
 
-    fun press(key: Key) {
+    private fun voiceFor(key: Key, spot: String): Voice? {
+        samples[assigned[key.soundId]]?.let { return Voice(it, ending = Ending.SOFT) }
+        pack?.pack?.assignmentFor(key, spot)?.let { assignment ->
+            return Voice(
+                sample = packSamples.getValue(assignment.sound),
+                rate = 2f.pow(assignment.semitones / 12f),
+                once = pack.pack.sounds.getValue(assignment.sound).once,
+                ending = Ending.CRISP,
+            )
+        }
+        return samples[defaultSound]?.let { Voice(it, ending = Ending.SOFT) }
+    }
+
+    /** @param spot see [SoundPack.assignmentFor] */
+    fun press(key: Key, spot: String) {
         if (hideKeys()) return standardClick()
-        val sample = samples[assigned[key.soundId] ?: defaultSound]
-        if (sample == null || sample !in loaded) return standardClick(key.action)
+        val voice = voiceFor(key, spot)
+        if (voice == null || voice.sample !in loaded) return standardClick(key.action)
         playing.remove(key.soundId)?.let { pool.stop(it.stream) }
-        val stream = pool.play(sample, 1f, 1f, 1, REPEAT, 1f)
-        if (stream != 0) playing[key.soundId] = Playing(stream, SystemClock.uptimeMillis())
+        val stream = pool.play(voice.sample, 1f, 1f, 1, if (voice.once) 0 else REPEAT, voice.rate)
+        if (stream != 0 && !voice.once) {
+            playing[key.soundId] = Playing(stream, SystemClock.uptimeMillis(), voice.ending)
+        }
     }
 
-    /** Stops the sound with a short fade. A quick tap is still heard for [MIN_HEARD_MILLIS]. */
+    /** Stops a held sound with a short fade, because cutting it dead would crackle. */
     fun release(key: Key) {
         val sound = playing.remove(key.soundId) ?: return
-        pool.setLoop(sound.stream, 0)
-        val wait = maxOf(0, MIN_HEARD_MILLIS - (SystemClock.uptimeMillis() - sound.startedAt))
+        val wait = maxOf(0, sound.ending.minMillis - (SystemClock.uptimeMillis() - sound.startedAt))
         for (step in 1..FADE_STEPS) {
             val volume = 1f - step.toFloat() / FADE_STEPS
-            handler.postDelayed({ pool.setVolume(sound.stream, volume, volume) }, wait + step * FADE_STEP_MILLIS)
+            handler.postDelayed({ pool.setVolume(sound.stream, volume, volume) }, wait + step * sound.ending.fadeStepMillis)
         }
-        handler.postDelayed({ pool.stop(sound.stream) }, wait + (FADE_STEPS + 1) * FADE_STEP_MILLIS)
+        handler.postDelayed({ pool.stop(sound.stream) }, wait + (FADE_STEPS + 1) * sound.ending.fadeStepMillis)
     }
 
     fun standardClick(action: KeyAction? = null) {
@@ -77,7 +107,7 @@ class KeySounds(
         audio.playSoundEffect(effect, STANDARD_VOLUME)
     }
 
-    /** Silences everything, e.g. when the keyboard closes under a held key. */
+    /** Silences every held sound, e.g. when the keyboard closes under a held key. */
     fun stopAll() {
         playing.values.forEach { pool.stop(it.stream) }
         playing.clear()
@@ -90,11 +120,9 @@ class KeySounds(
     }
 
     companion object {
-        private const val MAX_STREAMS = 8
+        private const val MAX_STREAMS = 12
         private const val REPEAT = -1
-        private const val MIN_HEARD_MILLIS = 150L
         private const val FADE_STEPS = 6
-        private const val FADE_STEP_MILLIS = 15L
         private const val STANDARD_VOLUME = 0.5f
 
         /** Treated as interface sounds, so silent mode mutes them */

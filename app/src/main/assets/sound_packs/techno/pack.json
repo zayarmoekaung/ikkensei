@@ -1,0 +1,242 @@
+{
+  "name": "Techno keyboard",
+  "sounds": {
+    "lead_low": {
+      "file": "lead_low.wav",
+      "play": "hold"
+    },
+    "lead_high": {
+      "file": "lead_high.wav",
+      "play": "hold"
+    },
+    "kick": {
+      "file": "kick.wav",
+      "play": "once"
+    },
+    "snare": {
+      "file": "snare.wav",
+      "play": "once"
+    },
+    "hat": {
+      "file": "hat.wav",
+      "play": "once"
+    },
+    "open_hat": {
+      "file": "open_hat.wav",
+      "play": "once"
+    },
+    "clap": {
+      "file": "clap.wav",
+      "play": "once"
+    }
+  },
+  "keys": {
+    "row4.1": {
+      "sound": "lead_low",
+      "semitones": -6,
+      "label": "C"
+    },
+    "row4.2": {
+      "sound": "lead_low",
+      "semitones": -4,
+      "label": "D"
+    },
+    "row3.2": {
+      "sound": "lead_low",
+      "semitones": -5,
+      "label": "C♯"
+    },
+    "row4.3": {
+      "sound": "lead_low",
+      "semitones": -2,
+      "label": "E"
+    },
+    "row3.3": {
+      "sound": "lead_low",
+      "semitones": -3,
+      "label": "D♯"
+    },
+    "row4.4": {
+      "sound": "lead_low",
+      "semitones": -1,
+      "label": "F"
+    },
+    "row4.5": {
+      "sound": "lead_low",
+      "semitones": 1,
+      "label": "G"
+    },
+    "row3.5": {
+      "sound": "lead_low",
+      "semitones": 0,
+      "label": "F♯"
+    },
+    "row4.6": {
+      "sound": "lead_low",
+      "semitones": 3,
+      "label": "A"
+    },
+    "row3.6": {
+      "sound": "lead_low",
+      "semitones": 2,
+      "label": "G♯"
+    },
+    "row4.7": {
+      "sound": "lead_low",
+      "semitones": 5,
+      "label": "B"
+    },
+    "row3.7": {
+      "sound": "lead_low",
+      "semitones": 4,
+      "label": "A♯"
+    },
+    "row2.1": {
+      "sound": "lead_high",
+      "semitones": -6,
+      "label": "C"
+    },
+    "row2.2": {
+      "sound": "lead_high",
+      "semitones": -4,
+      "label": "D"
+    },
+    "row1.2": {
+      "sound": "lead_high",
+      "semitones": -5,
+      "label": "C♯"
+    },
+    "row2.3": {
+      "sound": "lead_high",
+      "semitones": -2,
+      "label": "E"
+    },
+    "row1.3": {
+      "sound": "lead_high",
+      "semitones": -3,
+      "label": "D♯"
+    },
+    "row2.4": {
+      "sound": "lead_high",
+      "semitones": -1,
+      "label": "F"
+    },
+    "row2.5": {
+      "sound": "lead_high",
+      "semitones": 1,
+      "label": "G"
+    },
+    "row1.5": {
+      "sound": "lead_high",
+      "semitones": 0,
+      "label": "F♯"
+    },
+    "row2.6": {
+      "sound": "lead_high",
+      "semitones": 3,
+      "label": "A"
+    },
+    "row1.6": {
+      "sound": "lead_high",
+      "semitones": 2,
+      "label": "G♯"
+    },
+    "row2.7": {
+      "sound": "lead_high",
+      "semitones": 5,
+      "label": "B"
+    },
+    "row1.7": {
+      "sound": "lead_high",
+      "semitones": 4,
+      "label": "A♯"
+    },
+    "row2.8": {
+      "sound": "lead_high",
+      "semitones": 6,
+      "label": "C"
+    },
+    "row2.9": {
+      "sound": "lead_high",
+      "semitones": 8,
+      "label": "D"
+    },
+    "row1.9": {
+      "sound": "lead_high",
+      "semitones": 7,
+      "label": "C♯"
+    },
+    "row2.10": {
+      "sound": "lead_high",
+      "semitones": 10,
+      "label": "E"
+    },
+    "row1.10": {
+      "sound": "lead_high",
+      "semitones": 9,
+      "label": "D♯"
+    },
+    "row2.11": {
+      "sound": "lead_high",
+      "semitones": 11,
+      "label": "F"
+    },
+    "row3.1": {
+      "sound": "kick",
+      "label": "kick"
+    },
+    "row3.4": {
+      "sound": "snare",
+      "label": "snr"
+    },
+    "row3.8": {
+      "sound": "clap",
+      "label": "clap"
+    },
+    "row3.9": {
+      "sound": "hat",
+      "label": "hat"
+    },
+    "row3.10": {
+      "sound": "open_hat",
+      "label": "open"
+    },
+    "row1.1": {
+      "sound": "kick",
+      "label": "kick"
+    },
+    "row1.4": {
+      "sound": "snare",
+      "label": "snr"
+    },
+    "row1.8": {
+      "sound": "clap",
+      "label": "clap"
+    },
+    "row5.1": {
+      "sound": "hat",
+      "label": "hat"
+    },
+    "row5.2": {
+      "sound": "open_hat",
+      "label": "open"
+    },
+    "space": {
+      "sound": "kick",
+      "label": "kick"
+    },
+    "enter": {
+      "sound": "clap",
+      "label": "clap"
+    },
+    "backspace": {
+      "sound": "snare",
+      "label": "snr"
+    },
+    "shift": {
+      "sound": "hat",
+      "label": "hat"
+    },
+    "default": "hat"
+  }
+}

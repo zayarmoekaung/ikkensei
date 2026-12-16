@@ -30,6 +30,14 @@ class KeyboardSettings(context: Context) {
     /** The sound of every other key, or null for Android's standard click. */
     val defaultKeySound: String? get() = prefs.getString(DEFAULT_KEY_SOUND, null)
 
+    /** Id of the sound pack (see SoundPacks) for keys without their own sound, or null. */
+    var soundPack: String?
+        get() = prefs.getString(SOUND_PACK, null)
+        set(id) = prefs.edit {
+            putString(SOUND_PACK, id)
+            if (id != null) putBoolean(SOUND, true)
+        }
+
     /** Gives a key a sound, or the default one again if [soundId] is null. A null [key] sets the default. */
     fun setKeySound(key: String?, soundId: String?) = prefs.edit {
         putString(if (key == null) DEFAULT_KEY_SOUND else KEY_SOUND_PREFIX + key, soundId)
@@ -40,6 +48,7 @@ class KeyboardSettings(context: Context) {
     fun clearKeySounds(soundId: String? = null) = prefs.edit {
         keySounds.filterValues { soundId == null || it == soundId }.keys.forEach { remove(KEY_SOUND_PREFIX + it) }
         if (soundId == null || defaultKeySound == soundId) remove(DEFAULT_KEY_SOUND)
+        if (soundId == null) remove(SOUND_PACK)
     }
 
     val engineOptions: EngineOptions
@@ -65,6 +74,7 @@ class KeyboardSettings(context: Context) {
         const val VIBRATE = "vibrate"
         const val SOUND = "sound"
         const val DEFAULT_KEY_SOUND = "default_key_sound"
+        const val SOUND_PACK = "sound_pack"
         private const val KEY_SOUND_PREFIX = "key_sound:"
         const val STACK_ON_DOUBLE_SPACE = "stack_on_double_space"
 

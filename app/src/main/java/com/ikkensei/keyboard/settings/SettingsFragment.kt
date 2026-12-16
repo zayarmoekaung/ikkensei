@@ -16,6 +16,7 @@ import androidx.preference.SwitchPreferenceCompat
 import com.google.android.material.snackbar.Snackbar
 import com.ikkensei.keyboard.R
 import com.ikkensei.keyboard.layout.Layouts
+import com.ikkensei.keyboard.sound.SoundPacks
 
 /** Base for settings pages: stores into [KeyboardSettings.FILE] and has helpers to add rows in one line. */
 abstract class SettingsPage : PreferenceFragmentCompat() {
@@ -149,9 +150,10 @@ class SettingsFragment : SettingsPage() {
         languages.summary = settings.languages.joinToString { it.name }
         sound.isChecked = settings.sound // choosing a key sound turns it on
         val mapped = settings.keySounds.size
-        keySounds.summary =
-            if (mapped == 0) getString(R.string.key_sounds_none)
-            else resources.getQuantityString(R.plurals.key_sounds_count, mapped, mapped)
+        keySounds.summary = listOfNotNull(
+            settings.soundPack?.let(SoundPacks(context)::find)?.pack?.name,
+            if (mapped > 0) resources.getQuantityString(R.plurals.key_sounds_count, mapped, mapped) else null,
+        ).joinToString().ifEmpty { getString(R.string.key_sounds_none) }
         physicalKeyboard.isVisible = resources.configuration.keyboard != Configuration.KEYBOARD_NOKEYS
     }
 
