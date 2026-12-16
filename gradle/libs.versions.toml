@@ -7,6 +7,7 @@ appcompat = "1.7.1"
 coreSplashscreen = "1.0.1"
 preference = "1.2.1"
 material = "1.13.0"
+recyclerview = "1.2.1"
 junit = "4.13.2"
 json = "20250517"
 
@@ -15,6 +16,7 @@ androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx"
 androidx-appcompat = { module = "androidx.appcompat:appcompat", version.ref = "appcompat" }
 androidx-core-splashscreen = { module = "androidx.core:core-splashscreen", version.ref = "coreSplashscreen" }
 androidx-preference-ktx = { module = "androidx.preference:preference-ktx", version.ref = "preference" }
+androidx-recyclerview = { module = "androidx.recyclerview:recyclerview", version.ref = "recyclerview" }
 material = { module = "com.google.android.material:material", version.ref = "material" }
 junit = { module = "junit:junit", version.ref = "junit" }
 # Android has this built in, but only as empty stubs in unit tests

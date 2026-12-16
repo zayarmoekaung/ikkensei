@@ -49,7 +49,7 @@ Each key gets the name of a sound, or an object:
 
 A key can be named in three ways. If several match, the first in this list wins:
 
-1. **By what it is:** the character it types (`a`, `က`, `7`), or `enter`, `space`, `backspace`, `shift`, `language`, `symbols`, `more_symbols`, `letters`.
+1. **By what it is:** the character it types (`a`, `က`, `7`), or `enter`, `space`, `backspace`, `shift`, `language`, `emoji`, `symbols`, `more_symbols`, `letters`.
 2. **By where it is:** `row2.1` is the first key in the second row from the top. Only keys that type a character are counted. This way a pack works in every language.
 3. **`default`:** every other key.
 

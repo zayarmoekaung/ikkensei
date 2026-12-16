@@ -20,6 +20,7 @@ internal fun deleteBackward(ic: InputConnection) {
     if (!selected.isNullOrEmpty()) {
         ic.commitText("", 1)
     } else {
-        ic.deleteSurroundingTextInCodePoints(1, 0)
+        val emoji = EmojiClusters.lengthAtEnd(ic.getTextBeforeCursor(EmojiClusters.LOOK_BEHIND, 0) ?: "")
+        if (emoji > 0) ic.deleteSurroundingText(emoji, 0) else ic.deleteSurroundingTextInCodePoints(1, 0)
     }
 }

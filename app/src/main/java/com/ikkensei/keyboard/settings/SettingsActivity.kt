@@ -1,13 +1,17 @@
 package com.ikkensei.keyboard.settings
 
+import android.content.Intent
 import android.os.Bundle
+import android.widget.ImageView
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.commit
 import com.google.android.material.appbar.MaterialToolbar
 import com.ikkensei.keyboard.R
@@ -35,8 +39,35 @@ class SettingsActivity : AppCompatActivity() {
         supportFragmentManager.addOnBackStackChangedListener(::updateToolbar)
         if (savedInstanceState == null) {
             supportFragmentManager.commit { replace(R.id.content, SettingsFragment()) }
+            openRequestedPage(intent)
         }
         updateToolbar()
+        showImagesInTryField()
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        openRequestedPage(intent)
+    }
+
+    /** The + button in the keyboard's sticker and meme tabs leads here. */
+    private fun openRequestedPage(intent: Intent) {
+        val kind = intent.getStringExtra(EXTRA_COLLECTION) ?: return
+        supportFragmentManager.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
+        openPage(CollectionPage.create(kind), R.string.collection)
+    }
+
+    /** Takes stickers and memes like a chat app does, so they can be tried here too. */
+    private fun showImagesInTryField() {
+        val picture = findViewById<ImageView>(R.id.try_image)
+        ViewCompat.setOnReceiveContentListener(findViewById(R.id.try_field), arrayOf("image/*")) { _, content ->
+            val parts = content.partition { it.uri != null }
+            parts.first?.let {
+                picture.setImageURI(it.clip.getItemAt(0).uri)
+                picture.isVisible = true
+            }
+            parts.second
+        }
     }
 
     fun openPage(page: Fragment, title: Int) = supportFragmentManager.commit {
@@ -61,5 +92,10 @@ class SettingsActivity : AppCompatActivity() {
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus) (supportFragmentManager.findFragmentById(R.id.content) as? SettingsFragment)?.refresh()
+    }
+
+    companion object {
+        /** Opens the stickers and memes page. Holds the name of a MediaKind. */
+        const val EXTRA_COLLECTION = "collection"
     }
 }

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Folders whose images can be handed to other apps, one image at a time (see ImageSender) -->
+<paths>
+    <files-path name="media" path="media/" />
+    <cache-path name="shared" path="shared/" />
+</paths>

@@ -41,6 +41,8 @@ Goal: a keyboard you can use every day in English and Burmese.
 - [x] App icon and splash screen.
 - [x] Key sounds: tap a key on the Key sounds page to give it a built-in sound or an audio file (cut to 2 seconds). It plays while the key is held. Password fields always use one plain click, because different sounds would give the password away.
 - [x] Sound packs: Typewriter and Techno keyboard (playable notes and drums) built in, others imported as a `.zip`. Format: [SOUND_PACKS.md](SOUND_PACKS.md).
+- [x] Emoji, stickers and memes behind the ☺ key. Stickers come from the user's pictures or from packs (`.wastickers` or a `.zip` of images); memes have their own tab. They go through Android's `commitContent`, with sharing as the way around for apps that don't take images. `node tools/make_emoji.mjs` rebuilds the emoji list for a new Unicode version.
+- [ ] Emoji search.
 - [ ] Unit tests for every engine. Engines are plain Kotlin, so test them with a fake `InputConnection`.
 
 ## Phase 2: better Burmese typing (3–4 weeks)
@@ -169,6 +171,14 @@ app/src/main/java/com/ikkensei/keyboard/
   sound/SoundLibrary.kt       built-in sounds and the ones the user added
   sound/SoundPack.kt          reads a pack's pack.json and finds the sound for a key
   sound/SoundPacks.kt         built-in and imported packs
+  ime/MediaPanel.kt           the emoji, sticker and meme tabs that replace the keys
+  engine/EmojiClusters.kt     lets backspace delete a whole emoji
+  media/EmojiList.kt          every emoji, and the ones used recently
+  media/MediaLibrary.kt       the user's stickers, packs and memes
+  media/ImageImporter.kt      shrinks pictures and removes their hidden details
+  media/ImageSender.kt        hands an image to the app being typed in
+  media/MediaGrid.kt          the scrolling grid, shared by the keyboard and the settings page
+  settings/CollectionPage.kt  add and remove stickers and memes
   settings/KeySoundsPage.kt   the tap-a-key sound mapping page
   settings/PickerSheet.kt     slide-up panel with tiles for picking sounds and packs
   settings/KeyboardSettings.kt  every setting, stored on the device

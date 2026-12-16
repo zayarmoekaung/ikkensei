@@ -162,6 +162,7 @@ class KeySoundsPage : Fragment(R.layout.page_key_sounds) {
         KeyAction.BACKSPACE -> getString(R.string.backspace_key)
         KeyAction.ENTER -> getString(R.string.enter_key)
         KeyAction.LANGUAGE -> getString(R.string.language_key_name)
+        KeyAction.EMOJI -> getString(R.string.emoji_key_name)
         else -> key.label
     }
 
@@ -171,6 +172,7 @@ class KeySoundsPage : Fragment(R.layout.page_key_sounds) {
         "action:${KeyAction.BACKSPACE}" -> R.drawable.ic_key_backspace
         "action:${KeyAction.ENTER}" -> R.drawable.ic_key_enter
         "action:${KeyAction.LANGUAGE}" -> R.drawable.ic_key_globe
+        "action:${KeyAction.EMOJI}" -> R.drawable.ic_key_emoji
         else -> null
     }
 

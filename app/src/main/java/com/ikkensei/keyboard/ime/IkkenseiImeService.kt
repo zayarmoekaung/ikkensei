@@ -1,5 +1,6 @@
 package com.ikkensei.keyboard.ime
 
+import android.content.Intent
 import android.content.SharedPreferences
 import android.inputmethodservice.InputMethodService
 import android.os.Handler
@@ -21,10 +22,15 @@ import com.ikkensei.keyboard.layout.LanguageSwitcher
 import com.ikkensei.keyboard.layout.Layouts
 import com.ikkensei.keyboard.layout.ShiftMode
 import com.ikkensei.keyboard.layout.ShiftState
+import com.ikkensei.keyboard.media.ImageSender
+import com.ikkensei.keyboard.media.MediaKind
+import com.ikkensei.keyboard.media.RecentEmoji
 import com.ikkensei.keyboard.settings.KeyboardSettings
+import com.ikkensei.keyboard.settings.SettingsActivity
 import com.ikkensei.keyboard.sound.InstalledPack
 import com.ikkensei.keyboard.sound.KeySounds
 import com.ikkensei.keyboard.sound.SoundPacks
+import java.io.File
 
 class IkkenseiImeService : InputMethodService() {
 
@@ -45,6 +51,9 @@ class IkkenseiImeService : InputMethodService() {
     private var soundPack: InstalledPack? = null
 
     private val settings by lazy { KeyboardSettings(this) }
+    private val recentEmoji by lazy { RecentEmoji(this) }
+    private val imageSender by lazy { ImageSender(this) }
+    private var mediaTab = MediaTab.EMOJI
 
     /** Applies a changed setting at once, even while the keyboard is showing. Must stay referenced: prefs hold it weakly. */
     private val onSettingChanged = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
@@ -158,6 +167,7 @@ class IkkenseiImeService : InputMethodService() {
             KeyAction.MORE_SYMBOLS -> showPage(Layouts.symbols(languages.current, more = true))
             KeyAction.LETTERS -> showPage(languages.current)
             KeyAction.LANGUAGE -> changeLanguage { toggle() }
+            KeyAction.EMOJI -> showMedia()
         }
     }
 
@@ -175,6 +185,53 @@ class IkkenseiImeService : InputMethodService() {
             onOtherKeyboards = { getSystemService(InputMethodManager::class.java).showInputMethodPicker() },
             onClose = { showPage(languages.current) },
         )
+    }
+
+    /** Opens the emoji, sticker and meme panel on the tab used last. */
+    private fun showMedia() {
+        engine.finish(currentInputConnection)
+        shift.reset()
+        val panel = MediaPanel(this, KeyboardStyle.from(this, settings), languages.current.lettersLabel, mediaActions)
+        keyboardView.showPanel(panel, languages.current)
+        panel.open(mediaTab)
+    }
+
+    private val mediaActions = object : MediaPanel.Actions {
+        override val recentEmoji get() = this@IkkenseiImeService.recentEmoji.all
+
+        override fun onEmoji(emoji: String) {
+            val ic = currentInputConnection ?: return
+            ic.commitText(emoji, 1)
+            if (!incognito) this@IkkenseiImeService.recentEmoji.add(emoji)
+        }
+
+        override fun onImage(image: File, kind: MediaKind): Boolean {
+            val ic = currentInputConnection ?: return false
+            return imageSender.insert(image, kind, ic, currentInputEditorInfo)
+        }
+
+        override fun onShare(image: File) = imageSender.share(image, currentInputEditorInfo.packageName)
+
+        override fun onBackspace() {
+            currentInputConnection?.let(engine::onBackspace)
+        }
+
+        override fun onLetters() = showPage(languages.current)
+
+        override fun onManage(kind: MediaKind) {
+            requestHideSelf(0)
+            startActivity(
+                Intent(this@IkkenseiImeService, SettingsActivity::class.java)
+                    .putExtra(SettingsActivity.EXTRA_COLLECTION, kind.name)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+            )
+        }
+
+        override fun onTabChanged(tab: MediaTab) {
+            mediaTab = tab
+        }
+
+        override fun tapFeedback(view: View) = keyboardView.tapFeedback(view)
     }
 
     private fun changeLanguage(change: LanguageSwitcher.() -> Unit) {

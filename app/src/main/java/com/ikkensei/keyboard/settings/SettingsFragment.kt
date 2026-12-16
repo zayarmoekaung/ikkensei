@@ -16,6 +16,8 @@ import androidx.preference.SwitchPreferenceCompat
 import com.google.android.material.snackbar.Snackbar
 import com.ikkensei.keyboard.R
 import com.ikkensei.keyboard.layout.Layouts
+import com.ikkensei.keyboard.media.MediaLibrary
+import com.ikkensei.keyboard.media.RecentEmoji
 import com.ikkensei.keyboard.sound.SoundPacks
 
 /** Base for settings pages: stores into [KeyboardSettings.FILE] and has helpers to add rows in one line. */
@@ -82,6 +84,7 @@ class SettingsFragment : SettingsPage() {
     private lateinit var languages: Preference
     private lateinit var sound: SwitchPreferenceCompat
     private lateinit var keySounds: Preference
+    private lateinit var collection: Preference
     private lateinit var physicalKeyboard: Preference
 
     override fun PreferenceGroup.rows() {
@@ -115,6 +118,15 @@ class SettingsFragment : SettingsPage() {
             sound = switch(KeyboardSettings.SOUND, getString(R.string.sound), default = false)
             keySounds = row(R.string.key_sounds) {
                 (requireActivity() as SettingsActivity).openPage(KeySoundsPage(), R.string.key_sounds)
+            }
+        }
+        category(R.string.category_media) {
+            collection = row(R.string.collection) {
+                (requireActivity() as SettingsActivity).openPage(CollectionPage(), R.string.collection)
+            }
+            row(R.string.emoji_clear_recent, getString(R.string.emoji_clear_recent_summary)) {
+                RecentEmoji(context).clear()
+                Snackbar.make(requireView(), R.string.emoji_cleared, Snackbar.LENGTH_SHORT).show()
             }
         }
         category(R.string.category_burmese) {
@@ -154,6 +166,13 @@ class SettingsFragment : SettingsPage() {
             settings.soundPack?.let(SoundPacks(context)::find)?.pack?.name,
             if (mapped > 0) resources.getQuantityString(R.plurals.key_sounds_count, mapped, mapped) else null,
         ).joinToString().ifEmpty { getString(R.string.key_sounds_none) }
+        val library = MediaLibrary(context)
+        val stickers = library.stickerPacks.sumOf { it.images.size }
+        val memes = library.memes.size
+        collection.summary = listOfNotNull(
+            if (stickers > 0) resources.getQuantityString(R.plurals.sticker_count, stickers, stickers) else null,
+            if (memes > 0) resources.getQuantityString(R.plurals.meme_count, memes, memes) else null,
+        ).joinToString().ifEmpty { getString(R.string.collection_none) }
         physicalKeyboard.isVisible = resources.configuration.keyboard != Configuration.KEYBOARD_NOKEYS
     }
 

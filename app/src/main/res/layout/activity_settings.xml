@@ -19,6 +19,16 @@
         android:layout_height="0dp"
         android:layout_weight="1" />
 
+    <ImageView
+        android:id="@+id/try_image"
+        android:layout_width="wrap_content"
+        android:layout_height="112dp"
+        android:layout_marginStart="20dp"
+        android:layout_marginTop="8dp"
+        android:adjustViewBounds="true"
+        android:contentDescription="@string/try_image"
+        android:visibility="gone" />
+
     <!-- Stays above the keyboard, so every change on this page can be tried at once -->
     <EditText
         android:id="@+id/try_field"

@@ -16,6 +16,8 @@ Ikkensei Keyboard ("the app") is built to keep what you type private.
 ## Data kept on your device
 If you add your own key sounds or sound packs, the app keeps a copy of the sounds in the files you pick in its private storage. It can only read the files you pick, and you can remove the copies in the app's settings.
 
+If you add stickers or memes, the app keeps a copy of the images you pick in its private storage. Still images are saved again without hidden details such as where a photo was taken. An image leaves the app only when you tap it, and then only to the app you are typing in or the one you share it to. The app also remembers the last emoji you used, except in password fields and in apps that ask keyboards not to learn. You can remove the images and clear the emoji in the app's settings.
+
 If you turn on features such as word suggestions, the app may store words you use in its private storage **on your device only**. That data is never backed up by the app, never leaves your device, and you can erase it in the app's settings or by uninstalling the app. Nothing is stored while you type in password fields, or in apps that ask keyboards not to learn.
 
 ## Google Play

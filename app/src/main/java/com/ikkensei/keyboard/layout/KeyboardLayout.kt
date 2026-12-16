@@ -1,6 +1,6 @@
 package com.ikkensei.keyboard.layout
 
-enum class KeyAction { TEXT, BACKSPACE, ENTER, SPACE, SHIFT, LANGUAGE, SYMBOLS, MORE_SYMBOLS, LETTERS }
+enum class KeyAction { TEXT, BACKSPACE, ENTER, SPACE, SHIFT, LANGUAGE, SYMBOLS, MORE_SYMBOLS, LETTERS, EMOJI }
 
 data class Key(
     val label: String,
@@ -48,9 +48,10 @@ object Layouts {
     /** [modeKey] switches between letters and symbols; [comma] and [stop] sit either side of space. */
     private fun bottomRow(modeKey: Key, comma: Key, stop: Key) = listOf(
         modeKey,
-        Key("🌐", action = KeyAction.LANGUAGE, weight = 1.2f),
+        Key("🌐", action = KeyAction.LANGUAGE, weight = 1.1f),
+        Key("☺", action = KeyAction.EMOJI, weight = 1.1f),
         comma,
-        Key("", " ", KeyAction.SPACE, weight = 3.8f), // labelled with the language name
+        Key("", " ", KeyAction.SPACE, weight = 2.8f), // labelled with the language name
         stop,
         Key("⏎", action = KeyAction.ENTER, weight = 1.5f),
     )

@@ -12,6 +12,35 @@
     <string name="language_picker_close">Back to keyboard</string>
     <string name="other_keyboards">Other keyboards…</string>
 
+    <string name="emoji_key">Emoji, stickers and memes</string>
+    <string name="tab_emoji">Emoji</string>
+    <string name="tab_stickers">Stickers</string>
+    <string name="tab_memes">Memes</string>
+    <string name="emoji_recent">Recent</string>
+    <!-- In the order of the groups in assets/emoji.txt -->
+    <string-array name="emoji_groups">
+        <item>Smileys</item>
+        <item>People</item>
+        <item>Animals and nature</item>
+        <item>Food and drink</item>
+        <item>Travel and weather</item>
+        <item>Activities</item>
+        <item>Objects</item>
+        <item>Symbols</item>
+        <item>Flags</item>
+    </string-array>
+    <string name="sticker">Sticker</string>
+    <string name="meme">Meme</string>
+    <string name="stickers_own">My stickers</string>
+    <string name="memes_own">My memes</string>
+    <string name="stickers_add">Add stickers</string>
+    <string name="memes_add">Add memes</string>
+    <string name="stickers_empty">No stickers yet. Tap + to add pictures or import a sticker pack.</string>
+    <string name="memes_empty">No memes yet. Tap + to add some.</string>
+    <string name="stickers_not_accepted">This text field doesn\'t take stickers</string>
+    <string name="memes_not_accepted">This text field doesn\'t take images</string>
+    <string name="share_instead">Share instead</string>
+
     <!-- Settings -->
     <string name="back">Back</string>
     <string name="try_hint">Try typing here</string>
@@ -87,6 +116,44 @@
     <string name="sound_drum">Drum</string>
     <string name="sound_bell">Bell</string>
     <string name="sound_organ">Organ</string>
+    <string name="emoji_key_name">the emoji key</string>
+    <string name="category_media">Emoji, stickers and memes</string>
+    <string name="collection">Stickers and memes</string>
+    <string name="collection_none">Add pictures or import sticker packs</string>
+    <plurals name="sticker_count">
+        <item quantity="one">%d sticker</item>
+        <item quantity="other">%d stickers</item>
+    </plurals>
+    <plurals name="meme_count">
+        <item quantity="one">%d meme</item>
+        <item quantity="other">%d memes</item>
+    </plurals>
+    <string name="emoji_clear_recent">Clear recent emoji</string>
+    <string name="emoji_clear_recent_summary">Kept only on this phone. Not recorded in password or private fields.</string>
+    <string name="emoji_cleared">Recent emoji cleared</string>
+    <string name="stickers_help">Add your own pictures, or import a sticker pack: a .wastickers file or a .zip of images.</string>
+    <string name="memes_help">Memes are sent as normal images, and have their own tab in the keyboard.</string>
+    <string name="collection_add">Add pictures</string>
+    <string name="collection_import">Import pack</string>
+    <string name="collection_stickers_empty">No stickers yet</string>
+    <string name="collection_memes_empty">No memes yet</string>
+    <string name="collection_adding">Adding…</string>
+    <string name="collection_importing">Importing sticker pack…</string>
+    <plurals name="collection_added">
+        <item quantity="one">Added %d picture</item>
+        <item quantity="other">Added %d pictures</item>
+    </plurals>
+    <string name="collection_added_some">Added %1$d of %2$d. The others can\'t be used.</string>
+    <string name="collection_add_failed">That can\'t be used as a picture</string>
+    <plurals name="collection_imported">
+        <item quantity="one">Imported %2$s with %1$d sticker</item>
+        <item quantity="other">Imported %2$s with %1$d stickers</item>
+    </plurals>
+    <string name="collection_import_failed">Can\'t import this. Choose a .wastickers file or a .zip of images.</string>
+    <string name="sticker_remove_question">Remove this sticker?</string>
+    <string name="meme_remove_question">Remove this meme?</string>
+    <string name="collection_remove_detail">The original stays on your phone.</string>
+    <string name="try_image">The last image you sent</string>
     <string name="category_burmese">Burmese typing</string>
     <string name="stacking">Double space for ပါဌ်ဆင့်</string>
     <string name="stacking_summary">Type သင်ဘော, then tap space twice to get သင်္ဘော</string>

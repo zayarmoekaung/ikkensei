@@ -4,8 +4,6 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Typeface
-import android.graphics.drawable.GradientDrawable
-import android.graphics.drawable.RippleDrawable
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.HapticFeedbackConstants
@@ -132,6 +130,7 @@ class KeyboardView(
             KeyAction.BACKSPACE -> iconCap(R.drawable.ic_key_backspace, R.string.backspace_key)
             KeyAction.ENTER -> iconCap(R.drawable.ic_key_enter, R.string.enter_key)
             KeyAction.LANGUAGE -> iconCap(R.drawable.ic_key_globe, R.string.language_key)
+            KeyAction.EMOJI -> iconCap(R.drawable.ic_key_emoji, R.string.emoji_key)
             else -> TextView(context).apply {
                 gravity = Gravity.CENTER
                 maxLines = 1
@@ -184,20 +183,14 @@ class KeyboardView(
         contentDescription = context.getString(description)
     }
 
-    private fun keyBackground(color: Int) =
-        RippleDrawable(ColorStateList.valueOf(colors.pressed), rounded(color), rounded(color))
-
-    private fun rounded(color: Int) = GradientDrawable().apply {
-        cornerRadius = dp(8).toFloat()
-        setColor(color)
-    }
+    private fun keyBackground(color: Int) = keyBackground(color, colors.pressed)
 
     private fun vibrate(view: View) {
         if (style.vibrate) view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
     }
 
-    /** For the language list, whose rows aren't keys and have no sound of their own. */
-    private fun tapFeedback(view: View) {
+    /** For the language list and the emoji panel, whose buttons aren't keys and have no sound of their own. */
+    fun tapFeedback(view: View) {
         vibrate(view)
         sounds?.standardClick()
     }
@@ -210,6 +203,12 @@ class KeyboardView(
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> sounds.release(key)
         }
         false
+    }
+
+    /** Replaces the keys with [panel], at the same height as [current]'s keys. */
+    fun showPanel(panel: View, current: KeyboardLayout) {
+        clear()
+        addView(panel, LayoutParams(LayoutParams.MATCH_PARENT, dp(style.rowHeightDp) * current.rows.size))
     }
 
     /** Replaces the keys with a scrolling language list of the same height, so the app above doesn't jump. */
@@ -274,15 +273,5 @@ class KeyboardView(
             onClick?.let { action -> setOnClickListener { tapFeedback(this); action() } }
         }
 
-    /** Runs [action] now and then repeatedly until the finger lifts or slides off the key. */
-    private fun repeatWhilePressed(view: View, action: () -> Unit) {
-        action()
-        view.postDelayed({ if (view.isPressed && view.isAttachedToWindow) repeatWhilePressed(view, action) }, REPEAT_MILLIS)
-    }
-
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
-
-    private companion object {
-        const val REPEAT_MILLIS = 50L
-    }
 }
