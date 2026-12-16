@@ -84,16 +84,27 @@ class KeySounds(
         if (hideKeys()) return standardClick()
         val voice = voiceFor(key, spot)
         if (voice == null || voice.sample !in loaded) return standardClick(key.action)
-        playing.remove(key.soundId)?.let { pool.stop(it.stream) }
+        start(key.soundId, voice)
+    }
+
+    /** For buttons that aren't keys. Returns false if [id] has no sound of its own. */
+    fun press(id: String): Boolean {
+        val sample = samples[assigned[id]]?.takeIf { it in loaded } ?: return false
+        start(id, Voice(sample, ending = Ending.SOFT))
+        return true
+    }
+
+    private fun start(id: String, voice: Voice) {
+        playing.remove(id)?.let { pool.stop(it.stream) }
         val stream = pool.play(voice.sample, 1f, 1f, 1, if (voice.once) 0 else REPEAT, voice.rate)
         if (stream != 0 && !voice.once) {
-            playing[key.soundId] = Playing(stream, SystemClock.uptimeMillis(), voice.ending)
+            playing[id] = Playing(stream, SystemClock.uptimeMillis(), voice.ending)
         }
     }
 
     /** Stops a held sound with a short fade, because cutting it dead would crackle. */
-    fun release(key: Key) {
-        val sound = playing.remove(key.soundId) ?: return
+    fun release(id: String) {
+        val sound = playing.remove(id) ?: return
         val wait = maxOf(0, sound.ending.minMillis - (SystemClock.uptimeMillis() - sound.startedAt))
         for (step in 1..FADE_STEPS) {
             val volume = 1f - step.toFloat() / FADE_STEPS

@@ -1,0 +1,159 @@
+package com.ikkensei.keyboard.ime
+
+import android.annotation.SuppressLint
+import android.content.Context
+import android.content.res.ColorStateList
+import android.text.TextUtils
+import android.util.TypedValue
+import android.view.Gravity
+import android.view.View
+import android.widget.HorizontalScrollView
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
+import com.ikkensei.keyboard.R
+
+/** A button on the toolbar. @param isOn highlights it, for tools that stay open */
+class Tool(val icon: Int, val description: Int, val isOn: () -> Boolean = { false }, val onClick: () -> Unit)
+
+/**
+ * The thin bar above the keys. It scrolls if there are more [tools] than fit, can be collapsed to a
+ * handle, and shows short messages in place of the tools.
+ */
+@SuppressLint("ViewConstructor")
+class KeyboardToolbar(
+    context: Context,
+    style: KeyboardStyle,
+    private val tools: List<Tool>,
+    private var collapsed: Boolean,
+    private val onCollapsed: (Boolean) -> Unit,
+    private val tapFeedback: (View) -> Unit,
+) : LinearLayout(context) {
+
+    class Action(val label: Int, val onClick: () -> Unit)
+
+    private val colors = style.colors
+    private val hideMessage = Runnable { clearMessage() }
+    private var showingMessage = false
+
+    init {
+        gravity = Gravity.CENTER_VERTICAL
+        showTools()
+    }
+
+    override fun onDetachedFromWindow() {
+        removeCallbacks(hideMessage)
+        super.onDetachedFromWindow()
+    }
+
+    /** Draws the tools again, after one was switched on or off. Leaves a message alone. */
+    fun refresh() {
+        if (!showingMessage) showTools()
+    }
+
+    private fun showTools() {
+        removeAllViews()
+        if (collapsed) {
+            val handle = icon(R.drawable.ic_collapse, R.string.toolbar_show) { collapse(false) }
+            handle.rotation = 180f
+            addView(handle, LayoutParams(LayoutParams.MATCH_PARENT, dp(COLLAPSED)))
+            return
+        }
+        val row = LinearLayout(context)
+        tools.forEach { tool ->
+            val view = icon(tool.icon, tool.description, tool.onClick)
+            if (tool.isOn()) {
+                view.isSelected = true
+                view.background = keyBackground(colors.accent, colors.pressed)
+                view.imageTintList = ColorStateList.valueOf(colors.onAccent)
+            }
+            row.addView(view, LayoutParams(dp(46), dp(HEIGHT - 4)).apply { setMargins(dp(3), dp(2), dp(3), dp(2)) })
+        }
+        val scroll = HorizontalScrollView(context).apply {
+            isHorizontalScrollBarEnabled = false
+            addView(row)
+        }
+        addView(scroll, LayoutParams(0, dp(HEIGHT), 1f))
+        addView(icon(R.drawable.ic_collapse, R.string.toolbar_hide) { collapse(true) }, LayoutParams(dp(46), dp(HEIGHT)))
+    }
+
+    private fun collapse(value: Boolean) {
+        collapsed = value
+        onCollapsed(value)
+        showTools()
+    }
+
+    /**
+     * Shows [text] in place of the tools, even while collapsed.
+     * @param onClose called if the user closes it. With this it stays until closed or replaced,
+     *   without it the message leaves by itself.
+     */
+    fun message(text: String, actions: List<Action> = emptyList(), onClose: (() -> Unit)? = null) {
+        removeCallbacks(hideMessage)
+        removeAllViews()
+        showingMessage = true
+        addView(
+            TextView(context).apply {
+                accessibilityLiveRegion = ACCESSIBILITY_LIVE_REGION_POLITE
+                this.text = text
+                maxLines = 1
+                ellipsize = TextUtils.TruncateAt.END
+                setTextColor(colors.text)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+                setPadding(dp(10), 0, dp(6), 0)
+            },
+            LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f),
+        )
+        actions.forEach { action ->
+            addView(button(action), LayoutParams(LayoutParams.WRAP_CONTENT, dp(HEIGHT - 6)).apply { setMargins(dp(2), dp(3), dp(2), dp(3)) })
+        }
+        addView(
+            icon(R.drawable.ic_close, R.string.close) {
+                clearMessage()
+                onClose?.invoke()
+            },
+            LayoutParams(dp(42), dp(HEIGHT)),
+        )
+        if (onClose == null) postDelayed(hideMessage, if (actions.isEmpty()) SHORT_MILLIS else LONG_MILLIS)
+    }
+
+    fun clearMessage() {
+        removeCallbacks(hideMessage)
+        if (!showingMessage) return
+        showingMessage = false
+        showTools()
+    }
+
+    private fun button(action: Action) = TextView(context).apply {
+        setText(action.label)
+        gravity = Gravity.CENTER
+        maxLines = 1
+        setTextColor(colors.onAccent)
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+        setPadding(dp(12), 0, dp(12), 0)
+        background = keyBackground(colors.accent, colors.pressed)
+        setOnClickListener {
+            tapFeedback(this)
+            clearMessage()
+            action.onClick()
+        }
+    }
+
+    private fun icon(image: Int, description: Int, onClick: () -> Unit) = ImageView(context).apply {
+        setImageResource(image)
+        scaleType = ImageView.ScaleType.CENTER
+        imageTintList = ColorStateList.valueOf(colors.mutedText)
+        contentDescription = context.getString(description)
+        background = keyBackground(colors.background, colors.pressed)
+        setOnClickListener { tapFeedback(this); onClick() }
+    }
+
+    private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
+
+    private companion object {
+        const val HEIGHT = 36
+        const val COLLAPSED = 18
+        const val SHORT_MILLIS = 3000L
+        const val LONG_MILLIS = 6000L
+    }
+}

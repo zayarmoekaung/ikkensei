@@ -185,7 +185,7 @@ class KeyboardView(
 
     private fun keyBackground(color: Int) = keyBackground(color, colors.pressed)
 
-    private fun vibrate(view: View) {
+    fun vibrate(view: View) {
         if (style.vibrate) view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
     }
 
@@ -200,7 +200,7 @@ class KeyboardView(
     private fun playWhilePressed(cap: View, key: Key, spot: String, sounds: KeySounds) = cap.setOnTouchListener { _, event ->
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> sounds.press(key, spot)
-            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> sounds.release(key)
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> sounds.release(key.soundId)
         }
         false
     }

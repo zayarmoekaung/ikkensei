@@ -81,6 +81,8 @@ class KeyboardSettings(context: Context) {
         // The keyboard's own memory, not user settings
         const val CURRENT_LANGUAGE = "language"
         const val PREVIOUS_LANGUAGE = "previous_language"
+        const val TOOLBAR_COLLAPSED = "toolbar_collapsed"
+        val MEMORY = setOf(CURRENT_LANGUAGE, PREVIOUS_LANGUAGE, TOOLBAR_COLLAPSED)
 
         fun languageKey(language: KeyboardLayout) = "language_on_${language.id}"
     }

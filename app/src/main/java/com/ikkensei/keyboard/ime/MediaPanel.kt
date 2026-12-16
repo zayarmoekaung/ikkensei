@@ -41,6 +41,8 @@ class MediaPanel(
         /** Returns false if the field can't take it. */
         fun onImage(image: File, kind: MediaKind): Boolean
         fun onShare(image: File)
+        fun onAddToLaunchPad(emoji: String)
+        fun onAddToLaunchPad(image: File, kind: MediaKind)
         fun onBackspace()
         fun onLetters()
 
@@ -126,7 +128,7 @@ class MediaPanel(
     }
 
     private fun showEmoji(recent: List<String>, groups: List<List<Emoji>>) {
-        val grid = grid(EMOJI_DP, onHold = { view, item -> if (item is GridItem.Symbol) showVariants(view, item.emoji) }) { _, item ->
+        val grid = grid(EMOJI_DP, onHold = { view, item -> if (item is GridItem.Symbol) showChoices(view, item.emoji) }) { _, item ->
             if (item is GridItem.Symbol) actions.onEmoji(item.emoji.base)
         }
         val names = resources.getStringArray(R.array.emoji_groups)
@@ -147,9 +149,11 @@ class MediaPanel(
         showGrid(grid)
     }
 
-    /** Skin tones and genders, six to a row: that puts the neutral one first and its five tones beside it. */
-    private fun showVariants(from: View, emoji: Emoji) {
-        if (emoji.variants.size < 2) return
+    /**
+     * A button to put the emoji on the launch pad, above its skin tones and genders. Holding one of those adds it instead.
+     * Six to a row puts the neutral one first and its five tones beside it.
+     */
+    private fun showChoices(from: View, emoji: Emoji) {
         actions.tapFeedback(from)
         val rows = LinearLayout(context).apply {
             orientation = VERTICAL
@@ -157,7 +161,16 @@ class MediaPanel(
             setPadding(dp(6), dp(6), dp(6), dp(6))
             isClickable = true // a tap between two emoji shouldn't close it
         }
-        emoji.variants.chunked(6).forEach { row ->
+        val add = button(context.getString(R.string.launch_pad_add_item, emoji.base), colors.accent) {
+            closeOverlay()
+            actions.onAddToLaunchPad(emoji.base)
+        }
+        add.setTextColor(colors.onAccent)
+        add.setPadding(dp(14), 0, dp(14), 0)
+        rows.addView(add, LayoutParams(MATCH, dp(40)))
+        // Three to a row if the launch pad leaves too little room for six
+        val inRow = if (body.width >= dp(VARIANT_DP * 6 + 12)) 6 else 3
+        if (emoji.variants.size > 1) emoji.variants.chunked(inRow).forEach { row ->
             val line = LinearLayout(context)
             row.forEach { variant ->
                 val view = button(variant, colors.key) {
@@ -166,7 +179,13 @@ class MediaPanel(
                 }
                 view.setTextColor(colors.text)
                 view.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 27f)
-                line.addView(view, LayoutParams(dp(50), dp(46)))
+                view.isHapticFeedbackEnabled = style.vibrate
+                view.setOnLongClickListener {
+                    closeOverlay()
+                    actions.onAddToLaunchPad(variant)
+                    true
+                }
+                line.addView(view, LayoutParams(dp(VARIANT_DP), dp(46)))
             }
             rows.addView(line)
         }
@@ -229,7 +248,15 @@ class MediaPanel(
         showGrid(grid)
     }
 
-    private fun imageGrid(kind: MediaKind) = grid(IMAGE_DP) { _, item ->
+    private fun imageGrid(kind: MediaKind) = grid(
+        IMAGE_DP,
+        onHold = { view, item ->
+            if (item is GridItem.Picture) {
+                actions.tapFeedback(view)
+                actions.onAddToLaunchPad(item.file, kind)
+            }
+        },
+    ) { _, item ->
         if (item is GridItem.Picture && !actions.onImage(item.file, kind)) offerShare(item.file, kind)
     }
 
@@ -339,6 +366,7 @@ class MediaPanel(
     private companion object {
         const val EMOJI_DP = 44
         const val IMAGE_DP = 76
+        const val VARIANT_DP = 50
         const val MATCH = LayoutParams.MATCH_PARENT
         const val WRAP = LayoutParams.WRAP_CONTENT
     }

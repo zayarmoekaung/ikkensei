@@ -50,11 +50,17 @@ class SettingsActivity : AppCompatActivity() {
         openRequestedPage(intent)
     }
 
-    /** The + button in the keyboard's sticker and meme tabs leads here. */
+    /** Buttons in the keyboard lead to the pages where what they show can be changed. */
     private fun openRequestedPage(intent: Intent) {
-        val kind = intent.getStringExtra(EXTRA_COLLECTION) ?: return
+        val kind = intent.getStringExtra(EXTRA_COLLECTION)
+        val slot = intent.getIntExtra(EXTRA_LAUNCH_PAD_SLOT, -1)
+        if (kind == null && slot < 0) return
         supportFragmentManager.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
-        openPage(CollectionPage.create(kind), R.string.collection)
+        if (kind != null) {
+            openPage(CollectionPage.create(kind), R.string.collection)
+        } else {
+            openPage(LaunchPadPage.create(slot), R.string.launch_pad)
+        }
     }
 
     /** Takes stickers and memes like a chat app does, so they can be tried here too. */
@@ -97,5 +103,8 @@ class SettingsActivity : AppCompatActivity() {
     companion object {
         /** Opens the stickers and memes page. Holds the name of a MediaKind. */
         const val EXTRA_COLLECTION = "collection"
+
+        /** Opens the launch pad page with this button chosen. */
+        const val EXTRA_LAUNCH_PAD_SLOT = "launch_pad_slot"
     }
 }

@@ -18,7 +18,9 @@ If you add your own key sounds or sound packs, the app keeps a copy of the sound
 
 If you add stickers or memes, the app keeps a copy of the images you pick in its private storage. Still images are saved again without hidden details such as where a photo was taken. An image leaves the app only when you tap it, and then only to the app you are typing in or the one you share it to. The app also remembers the last emoji you used, except in password fields and in apps that ask keyboards not to learn. You can remove the images and clear the emoji in the app's settings.
 
-If you turn on features such as word suggestions, the app may store words you use in its private storage **on your device only**. That data is never backed up by the app, never leaves your device, and you can erase it in the app's settings or by uninstalling the app. Nothing is stored while you type in password fields, or in apps that ask keyboards not to learn.
+If you add something to the launch pad, the app keeps that phrase, emoji or image choice in its private storage until you replace or remove it. It only saves a phrase when you ask it to, and never from a password field.
+
+If you turn on features such as word suggestions, the app may store words you use in its private storage **on your device only**. That data is never backed up by the app, never leaves your device, and you can erase it in the app's settings or by uninstalling the app. The app stores nothing by itself while you type in password fields, or in apps that ask keyboards not to learn.
 
 ## Google Play
 Google may collect data when you download the app from Google Play, under Google's own privacy policy. Crash and performance data that Android sends to Google ("Android vitals") is controlled by your device settings, not by this app.

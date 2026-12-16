@@ -15,6 +15,7 @@ import androidx.preference.PreferenceGroup
 import androidx.preference.SwitchPreferenceCompat
 import com.google.android.material.snackbar.Snackbar
 import com.ikkensei.keyboard.R
+import com.ikkensei.keyboard.launchpad.LaunchPad
 import com.ikkensei.keyboard.layout.Layouts
 import com.ikkensei.keyboard.media.MediaLibrary
 import com.ikkensei.keyboard.media.RecentEmoji
@@ -85,6 +86,7 @@ class SettingsFragment : SettingsPage() {
     private lateinit var sound: SwitchPreferenceCompat
     private lateinit var keySounds: Preference
     private lateinit var collection: Preference
+    private lateinit var launchPad: Preference
     private lateinit var physicalKeyboard: Preference
 
     override fun PreferenceGroup.rows() {
@@ -118,6 +120,11 @@ class SettingsFragment : SettingsPage() {
             sound = switch(KeyboardSettings.SOUND, getString(R.string.sound), default = false)
             keySounds = row(R.string.key_sounds) {
                 (requireActivity() as SettingsActivity).openPage(KeySoundsPage(), R.string.key_sounds)
+            }
+        }
+        category(R.string.launch_pad) {
+            launchPad = row(R.string.launch_pad_buttons) {
+                (requireActivity() as SettingsActivity).openPage(LaunchPadPage(), R.string.launch_pad)
             }
         }
         category(R.string.category_media) {
@@ -166,6 +173,8 @@ class SettingsFragment : SettingsPage() {
             settings.soundPack?.let(SoundPacks(context)::find)?.pack?.name,
             if (mapped > 0) resources.getQuantityString(R.plurals.key_sounds_count, mapped, mapped) else null,
         ).joinToString().ifEmpty { getString(R.string.key_sounds_none) }
+        val pad = LaunchPad(context)
+        launchPad.summary = getString(R.string.launch_pad_summary, (0 until LaunchPad.SLOTS).count { pad.item(it) != null }, LaunchPad.SLOTS)
         val library = MediaLibrary(context)
         val stickers = library.stickerPacks.sumOf { it.images.size }
         val memes = library.memes.size

@@ -41,6 +41,25 @@
     <string name="memes_not_accepted">This text field doesn\'t take images</string>
     <string name="share_instead">Share instead</string>
 
+    <string name="close">Close</string>
+    <string name="toolbar_show">Show toolbar</string>
+    <string name="toolbar_hide">Hide toolbar</string>
+    <string name="open_settings">Ikkensei settings</string>
+    <string name="launch_pad">Launch pad</string>
+    <string name="launch_pad_add">Add what you typed</string>
+    <string name="launch_pad_add_item">Add %s to launch pad</string>
+    <string name="launch_pad_choose">Tap a button for %s</string>
+    <string name="launch_pad_added">Added %s</string>
+    <string name="launch_pad_sticker">a sticker</string>
+    <string name="launch_pad_meme">a meme</string>
+    <string name="launch_pad_edit">Edit</string>
+    <string name="launch_pad_empty">Empty</string>
+    <string name="launch_pad_big">Big button</string>
+    <string name="launch_pad_small">Small button %d</string>
+    <string name="launch_pad_type_first">Type or select a phrase first</string>
+    <string name="launch_pad_too_long">That\'s too long to save</string>
+    <string name="launch_pad_password">Passwords can\'t be saved</string>
+
     <!-- Settings -->
     <string name="back">Back</string>
     <string name="try_hint">Try typing here</string>
@@ -108,7 +127,7 @@
     <string name="sound_add_failed">That file can\'t be used as a sound</string>
     <string name="sound_remove">Remove %s</string>
     <string name="sound_remove_question">Remove “%s”?</string>
-    <string name="sound_remove_detail">Keys that use it go back to the sound of the other keys. The original file stays on your phone.</string>
+    <string name="sound_remove_detail">Keys and launch pad buttons that use it go back to the usual sound. The original file stays on your phone.</string>
     <string name="sound_unnamed">My sound</string>
     <string name="sound_click">Switch</string>
     <string name="sound_pop">Pop</string>
@@ -117,6 +136,31 @@
     <string name="sound_bell">Bell</string>
     <string name="sound_organ">Organ</string>
     <string name="emoji_key_name">the emoji key</string>
+    <string name="launch_pad_buttons">Buttons, colours and sounds</string>
+    <string name="launch_pad_summary">%1$d of %2$d buttons in use</string>
+    <string name="launch_pad_help">Open the launch pad from the bar above the keys. To fill a button, hold an emoji, sticker or meme, or type a phrase and tap +. Tap a button here to change it.</string>
+    <string name="launch_pad_side">Side of the keyboard</string>
+    <string name="launch_pad_left">Left</string>
+    <string name="launch_pad_right">Right</string>
+    <string name="launch_pad_write">Write a phrase</string>
+    <string name="launch_pad_write_hint">What this button types</string>
+    <string name="launch_pad_clear">Clear</string>
+    <string name="launch_pad_color">Button colour</string>
+    <string name="launch_pad_sound">Sound: %s</string>
+    <string name="launch_pad_sound_none">Same as keys</string>
+    <string-array name="launch_pad_colors">
+        <item>Automatic</item>
+        <item>Red</item>
+        <item>Orange</item>
+        <item>Yellow</item>
+        <item>Green</item>
+        <item>Teal</item>
+        <item>Blue</item>
+        <item>Purple</item>
+        <item>Pink</item>
+        <item>Black</item>
+    </string-array>
+    <string name="save">Save</string>
     <string name="category_media">Emoji, stickers and memes</string>
     <string name="collection">Stickers and memes</string>
     <string name="collection_none">Add pictures or import sticker packs</string>

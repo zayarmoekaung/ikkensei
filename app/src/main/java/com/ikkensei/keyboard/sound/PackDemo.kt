@@ -25,7 +25,7 @@ class PackDemo(context: Context, pack: InstalledPack, private val layout: Keyboa
 
     private fun tap(key: Key, spot: String, at: Long) {
         handler.postDelayed({ sounds.press(key, spot) }, at)
-        handler.postDelayed({ sounds.release(key) }, at + STEP_MILLIS - 20)
+        handler.postDelayed({ sounds.release(key.soundId) }, at + STEP_MILLIS - 20)
     }
 
     fun close() {
