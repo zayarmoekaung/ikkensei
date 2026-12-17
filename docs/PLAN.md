@@ -93,13 +93,14 @@ Burmese syllables  ──►  phonetic mapping  ──►  dictionary lookup  �
 ## Phase 5: getting ready for release (1 week)
 
 **Signing**
-- [ ] Generate an **upload key** (`Build → Generate Signed App Bundle` in Studio). Back up the `.jks` and its passwords in 2 places (a password manager, plus an offline copy). `.gitignore` already blocks keystores.
+- [x] Signing set up: put `keystore.properties` (storeFile, storePassword, keyAlias, keyPassword) next to `settings.gradle.kts` and release builds are signed with that key. Without it they are unsigned.
+- [ ] Generate an **upload key** (`keytool -genkeypair -keystore <outside the repo>\ikkensei-upload.jks -alias upload -keyalg RSA -keysize 2048 -validity 10000`). Back up the `.jks` and its passwords in 2 places (a password manager, plus an offline copy). `.gitignore` already blocks keystores.
 - [ ] Turn on **Play App Signing** (the default for new apps). Google holds the app signing key, so losing the upload key is recoverable.
 
 **Build**
 - [ ] Release builds: R8 minify + shrink is already on. Test the **release** build on a real phone, because R8 can break things that work in debug.
 - [ ] Bump `versionCode` on every upload and use `versionName` for people (0.1.0, 0.2.0 …).
-- [ ] Build an **Android App Bundle** (`.aab`). Play no longer accepts APKs for new apps.
+- [x] Build an **Android App Bundle** (`.aab`) with `gradle :app:bundleRelease`; it lands in `app/build/outputs/bundle/release/`. Play no longer accepts APKs for new apps.
 - [ ] `targetSdk` must meet Play's current requirement (API 36 in this scaffold; check the Play Console's "target API level" notice before each release).
 
 **Privacy and legal**
@@ -120,7 +121,7 @@ Burmese syllables  ──►  phonetic mapping  ──►  dictionary lookup  �
   - Content rating questionnaire (a utility should get Everyone / PEGI 3)
   - Target audience: 13+ (choosing an under-13 audience brings in the Families policy, which you don't want)
   - Government / financial / health declarations: No
-- [ ] **Store listing**:
+- [ ] **Store listing** (text, form answers, icon and feature graphic are ready in [store/LISTING.md](store/LISTING.md)):
   - App icon 512×512 PNG
   - Feature graphic 1024×500
   - At least 2 phone screenshots (show Burmese typing, the "no internet" promise, and later the Japanese/Chinese candidates)
