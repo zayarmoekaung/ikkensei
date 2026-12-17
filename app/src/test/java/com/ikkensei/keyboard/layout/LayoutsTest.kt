@@ -27,6 +27,7 @@ class LayoutsTest {
         assertEquals("1234567890,.", keys.map { it.label }.filter { it.single() < '\u1000' }.joinToString(""))
         assertEquals(textKeys(Layouts.burmese).map { it.shift }, keys.map { it.shift })
         assertEquals(listOf("、", "。"), textKeys(Layouts.burmeseJapanese).map { it.label }.takeLast(2))
+        assertEquals(listOf("，", "。"), textKeys(Layouts.burmeseChinese).map { it.label }.takeLast(2))
     }
 
     @Test fun shiftStillUppercasesEnglish() {

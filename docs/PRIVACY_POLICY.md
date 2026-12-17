@@ -23,7 +23,7 @@ If you add stickers or memes, the app keeps a copy of the images you pick in its
 
 If you add something to the launch pad, the app keeps that phrase, recording, emoji or image choice in its private storage until you replace or remove it. It only saves a phrase when you ask it to. It only records keys between your taps on record and stop, shows that it is recording, and stops by itself when the keyboard closes. It never does either in a password field.
 
-Typing English or Japanese in Burmese letters suggests words from lists inside the app. It stores nothing about what you type or pick.
+Typing English, Japanese or Chinese in Burmese letters suggests words from lists inside the app. It stores nothing about what you type or pick.
 
 If the app later gets features that learn from you, such as personal word suggestions, it may store words you use in its private storage **on your device only**. That data is never backed up by the app, never leaves your device, and you can erase it in the app's settings or by uninstalling the app. The app stores nothing by itself while you type in password fields, or in apps that ask keyboards not to learn.
 

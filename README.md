@@ -1,6 +1,6 @@
 # Ikkensei
 
-A privacy-first Android keyboard: better Burmese typing, and Japanese and English typed with Burmese letters (Chinese is coming).
+A privacy-first Android keyboard: better Burmese typing, and Japanese, Chinese and English typed with Burmese letters.
 
 - **No internet permission.** Nothing you type can leave the phone.
 - Burmese in standard Unicode, typed in သင်ပုန်းကြီး spelling order (`ေ` first, then the consonant, then its other signs: `ေ က ျ ာ င ် း` gives `ကျောင်း`).

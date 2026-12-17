@@ -43,7 +43,10 @@ object EngineRegistry {
             JapaneseWords.prepare()
             BurmeseJapaneseEngine()
         },
-        // Planned: "my_to_zh" (see docs/PLAN.md, Phase 4)
+        BurmeseChineseEngine.ID to { _ ->
+            ChineseWords.prepare()
+            BurmeseChineseEngine()
+        },
     )
 
     fun create(id: String, options: EngineOptions): InputEngine =

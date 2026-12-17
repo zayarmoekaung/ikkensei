@@ -77,10 +77,12 @@ Burmese syllables  ──►  phonetic mapping  ──►  dictionary lookup  �
 |---|---|---|---|
 | **Burmese → English** (the joke, **done**) | Burmese syllable → English sound (`ဟယ်လို` → "hello") | 44,000 words by sound, plus the word spelled out in Latin letters | Small, easiest. It proves the pipeline. |
 | **Burmese → Japanese** (**done**) | Burmese syllable → kana (`က`→か, `ကီ`→き …). Burmese and Japanese syllables line up well. | 160,000 words from Mozc's dictionary, and its costs for words that follow each other | Medium. Whole sentences become kanji. |
-| **Burmese → Chinese** | Burmese syllable → pinyin with tone. Map Burmese tones (default/`့`/`း`) onto Mandarin's four tones as a convention you design. | Pinyin → hanzi from an open dictionary (e.g. CC-CEDICT, CC BY-SA; check license terms before bundling) | Medium–hard. Many homophones, so candidate ranking matters. |
+| **Burmese → Chinese** (**done**) | Burmese syllable → pinyin without tones (`နီဟောင်` → ni hao → 你好). | 55,000 words from Android's Pinyin keyboard (Apache 2.0), with how common they are | Medium. Many homophones, so there are up to 30 suggestions. Simplified characters only. |
 
 - [x] **Burmese → English**, the language "ဗမာလို English". `BurmeseSounds` reads the spelling aloud, `EnglishSounds` finds the words that sound closest (every difference has a price, common words get a head start), and `BurmeseEnglishEngine` shows them on the toolbar. Space, enter and punctuation take the first one. Password fields get the plain English keys instead. `tools/make_english_words.py` makes the word list; tune the prices with `EnglishSoundsTest`. Homophones (two/to/too) can only be ordered by how common they are.
 - [x] **Burmese → Japanese**, the language "ဗမာလို 日本語". `BurmeseKana` is a fixed chart: each syllable gives one kana, as it is written and not as it sounds (`ဟနရှိမဆု` → はなします, `ဆု` す, `စု` つ, `န်` ん, `က်` `တ်` `ပ်` っ, `း` ー, long vowels letter by letter: `တိုအု` とう). `JapaneseSounds` adds the other kana that a syllable can stand for when Japanese is spelled by ear (`တိုကျို` 東京, `မတ်စ်` ます), at a price, so the exact spelling wins. `JapaneseWords` finds the cheapest sentence through all of them. `tools/make_japanese_words.mjs` makes the dictionary; `JapaneseWordsTest` has the whole chart, and spellings by ear to tune the prices with.
+- [x] **Burmese → Chinese**, the language "ဗမာလို 中文". `BurmesePinyin` has a spelling for each pinyin syllable, and prices for others that sound close (j and zh, -n and -ng). `ChineseWords` finds the likeliest words. `tools/make_chinese_words.mjs` makes the dictionary, and has a list of newer words and places in Myanmar; tune the prices with `ChineseWordsTest`.
+- [ ] Chinese: use Burmese tones to choose between homophones, offer traditional characters, and learn which words follow each other.
 - [ ] Japanese: let people change one word in the middle of a sentence, and remember their choices (on the device, and only if they want it).
 - [ ] Let the previous word help to choose between homophones.
 - [ ] Design and publish the mapping tables as a user-facing "how to type" guide. This is new; nobody has a standard for it.
@@ -179,6 +181,9 @@ app/src/main/java/com/ikkensei/keyboard/
   engine/BurmeseKana.kt       the chart from Burmese syllables to kana
   engine/JapaneseSounds.kt    other kana it can stand for when spelled by ear
   engine/JapaneseWords.kt     turns kana into sentences with kanji
+  engine/BurmeseChineseEngine.kt  Chinese sentences spelled by sound
+  engine/BurmesePinyin.kt     the pinyin that a Burmese spelling can stand for
+  engine/ChineseWords.kt      turns pinyin into Chinese words
   engine/BurmeseSounds.kt     how a Burmese spelling sounds, and the same in Latin letters
   engine/EnglishSounds.kt     finds the English words that sound closest
   engine/TextBuffer.kt        lets one engine type into another

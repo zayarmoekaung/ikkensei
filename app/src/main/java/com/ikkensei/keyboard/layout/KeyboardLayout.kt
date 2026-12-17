@@ -105,6 +105,9 @@ object Layouts {
     /** Japanese by sound in Burmese letters. */
     val burmeseJapanese = spelledBySound("my_ja", "ဗမာလို 日本語", "burmese_japanese", Key("、", shift = "！"), Key("。", shift = "？"))
 
+    /** Chinese by sound in Burmese letters. */
+    val burmeseChinese = spelledBySound("my_zh", "ဗမာလို 中文", "burmese_chinese", Key("，", shift = "！"), Key("。", shift = "？"))
+
     /** The Burmese keys, with 0-9 and another language's punctuation. */
     private fun spelledBySound(id: String, name: String, engineId: String, comma: Key, stop: Key) = burmese.copy(
         id = id,
@@ -150,5 +153,5 @@ object Layouts {
     }
 
     /** Every language, in picker order. Add new ones here; the first is the default. */
-    val all = listOf(burmese, english, burmeseEnglish, burmeseJapanese)
+    val all = listOf(burmese, english, burmeseEnglish, burmeseJapanese, burmeseChinese)
 }
