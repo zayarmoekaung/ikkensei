@@ -100,13 +100,13 @@ object Layouts {
     )
 
     /** English by sound in Burmese letters. */
-    val burmeseEnglish = spelledBySound("my_en", "ဗမာလို English", "burmese_english", Key(",", shift = "!"), Key(".", shift = "?"))
+    val burmeseEnglish = spelledBySound("my_en", "ဘားဂလစ်ရှ်", "burmese_english", Key(",", shift = "!"), Key(".", shift = "?"))
 
     /** Japanese by sound in Burmese letters. */
-    val burmeseJapanese = spelledBySound("my_ja", "ဗမာလို 日本語", "burmese_japanese", Key("、", shift = "！"), Key("。", shift = "？"))
+    val burmeseJapanese = spelledBySound("my_ja", "ဘားခနာ かな", "burmese_japanese", Key("、", shift = "！"), Key("。", shift = "？"))
 
     /** Chinese by sound in Burmese letters. */
-    val burmeseChinese = spelledBySound("my_zh", "ဗမာလို 中文", "burmese_chinese", Key("，", shift = "！"), Key("。", shift = "？"))
+    val burmeseChinese = spelledBySound("my_zh", "ဘားယင်း 拼音", "burmese_chinese", Key("，", shift = "！"), Key("。", shift = "？"))
 
     /** The Burmese keys, with 0-9 and another language's punctuation. */
     private fun spelledBySound(id: String, name: String, engineId: String, comma: Key, stop: Key) = burmese.copy(
