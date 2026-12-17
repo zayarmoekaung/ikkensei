@@ -1,7 +1,9 @@
 package com.ikkensei.keyboard.layout
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Test
+import kotlin.random.Random
 
 class LayoutsTest {
     private fun textKeys(layout: KeyboardLayout) =
@@ -50,6 +52,21 @@ class LayoutsTest {
             val ids = page.rows.flatten().map { it.soundId }
             assertEquals(ids.distinct(), ids)
         }
+    }
+
+    @Test fun shufflingOnlyMovesTheKeysThatTypeCharacters() = Layouts.all.forEach { language ->
+        (symbolPages(language) + language).forEach { page ->
+            val shuffled = page.shuffled(Random(1))
+            assertNotEquals(textKeys(page), textKeys(shuffled))
+            assertEquals(textKeys(page).toSet(), textKeys(shuffled).toSet())
+            fun others(layout: KeyboardLayout) = layout.rows.map { row -> row.map { key -> key.takeIf { it.action != KeyAction.TEXT } } }
+            assertEquals(others(page), others(shuffled))
+        }
+    }
+
+    @Test fun shufflingStaysTheSameForOneSeed() {
+        assertEquals(Layouts.english.shuffled(Random(7)), Layouts.english.shuffled(Random(7)))
+        assertNotEquals(Layouts.english.shuffled(Random(7)), Layouts.english.shuffled(Random(8)))
     }
 
     @Test fun symbolsPagesLeadBackToLetters() = Layouts.all.forEach { language ->

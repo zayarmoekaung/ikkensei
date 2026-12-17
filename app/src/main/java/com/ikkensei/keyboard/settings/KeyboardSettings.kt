@@ -21,6 +21,13 @@ class KeyboardSettings(context: Context) {
     val vibrate: Boolean get() = prefs.getBoolean(VIBRATE, true)
     val sound: Boolean get() = prefs.getBoolean(SOUND, false)
 
+    /** Ultra privacy: character keys in random places, and "*" in place of key names. Either or both can be on. */
+    val shuffleKeys: Boolean get() = prefs.getBoolean(SHUFFLE_KEYS, false)
+    val hideKeyNames: Boolean get() = prefs.getBoolean(HIDE_KEY_NAMES, false)
+
+    /** Whether the two above work in every field, or only where a password is typed. */
+    val privateEverywhere: Boolean get() = prefs.getString(PRIVATE_FIELDS, null) == PRIVATE_FIELDS_ALL
+
     /** Sound ids (see SoundLibrary) by [com.ikkensei.keyboard.layout.Key.soundId], for keys with their own sound. */
     val keySounds: Map<String, String>
         get() = prefs.all.entries
@@ -73,6 +80,11 @@ class KeyboardSettings(context: Context) {
 
         const val VIBRATE = "vibrate"
         const val SOUND = "sound"
+        const val SHUFFLE_KEYS = "shuffle_keys"
+        const val HIDE_KEY_NAMES = "hide_key_names"
+        const val PRIVATE_FIELDS = "private_fields"
+        const val PRIVATE_FIELDS_PASSWORD = "password"
+        const val PRIVATE_FIELDS_ALL = "all"
         const val DEFAULT_KEY_SOUND = "default_key_sound"
         const val SOUND_PACK = "sound_pack"
         private const val KEY_SOUND_PREFIX = "key_sound:"

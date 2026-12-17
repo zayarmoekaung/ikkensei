@@ -44,6 +44,7 @@ Goal: a keyboard you can use every day in English and Burmese.
 - [x] Emoji, stickers and memes behind the ☺ key. Stickers come from the user's pictures or from packs (`.wastickers` or a `.zip` of images); memes have their own tab. They go through Android's `commitContent`, with sharing as the way around for apps that don't take images. `node tools/make_emoji.mjs` rebuilds the emoji list for a new Unicode version.
 - [x] Toolbar above the keys, which collapses to a thin handle. It also shows short messages. A new tool only needs an entry in `tools` in `IkkenseiImeService`.
 - [x] Launch pad: one big and three small round buttons beside the keys, each sending an emoji, sticker, meme, phrase or recorded key presses (Enter and Delete included). Hold an emoji or image, type a phrase and tap +, or record with ●, then tap the button it should go on. Their meme sounds come from `tools/make_meme_sounds.py`. Side, colours and sounds are in settings.
+- [x] Ultra privacy, in password fields only or everywhere: shuffle mode puts the character keys in random places when the keyboard opens and again after every 2 to 5 characters, and password mode shows `*` on them. Holding the eye on the toolbar shows the names. All keys then make the same click.
 - [ ] Emoji search.
 - [ ] Unit tests for every engine. Engines are plain Kotlin, so test them with a fake `InputConnection`.
 

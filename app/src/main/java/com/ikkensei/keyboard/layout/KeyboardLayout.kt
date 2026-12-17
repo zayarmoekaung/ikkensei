@@ -1,5 +1,7 @@
 package com.ikkensei.keyboard.layout
 
+import kotlin.random.Random
+
 enum class KeyAction { TEXT, BACKSPACE, ENTER, SPACE, SHIFT, LANGUAGE, SYMBOLS, MORE_SYMBOLS, LETTERS, EMOJI }
 
 data class Key(
@@ -28,7 +30,16 @@ data class KeyboardLayout(
     /** Label of the key that leads back here from the symbols pages. */
     val lettersLabel: String,
     val rows: List<List<Key>>,
-)
+) {
+    /**
+     * Moves every key that types a character to a random place. Digits and signs mix with the letters,
+     * so that not even the row gives a hint. Space, enter, shift and the like stay where they are.
+     */
+    fun shuffled(random: Random): KeyboardLayout {
+        val keys = rows.flatten().filter { it.action == KeyAction.TEXT }.shuffled(random).iterator()
+        return copy(rows = rows.map { row -> row.map { if (it.action == KeyAction.TEXT) keys.next() else it } })
+    }
+}
 
 private fun chars(s: String) = s.split(" ").map { Key(it) }
 

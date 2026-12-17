@@ -44,6 +44,8 @@ import com.ikkensei.keyboard.sound.InstalledPack
 import com.ikkensei.keyboard.sound.KeySounds
 import com.ikkensei.keyboard.sound.SoundPacks
 import java.io.File
+import java.security.SecureRandom
+import kotlin.random.Random
 
 class IkkenseiImeService : InputMethodService() {
 
@@ -61,6 +63,21 @@ class IkkenseiImeService : InputMethodService() {
         private set
 
     private var inPasswordField = false
+
+    /** Whether the ultra privacy settings apply to the field being typed in. */
+    private var keysArePrivate = false
+
+    /** Places the keys in shuffle mode. Kept until the next shuffle, so that ?123 and back changes nothing. */
+    private var shuffleSeed: Long? = null
+    private var keysUntilShuffle = 0
+    private val secureRandom = SecureRandom()
+
+    /** The unshuffled [page]. */
+    private lateinit var orderedPage: KeyboardLayout
+
+    /** What [keyboardView] shows, or goes back to after a panel. */
+    private lateinit var page: KeyboardLayout
+
     private var sounds: KeySounds? = null
     private var soundPack: InstalledPack? = null
 
@@ -93,6 +110,11 @@ class IkkenseiImeService : InputMethodService() {
     private val tools = listOf(
         Tool(R.drawable.ic_settings, R.string.open_settings) { openSettings() },
         Tool(R.drawable.ic_launch_pad, R.string.launch_pad, isOn = { launchPad.isOpen }) { toggleLaunchPad() },
+        Tool(
+            R.drawable.ic_eye, R.string.peek,
+            isShown = { keysArePrivate && settings.hideKeyNames },
+            onHeld = { keyboardView.hideNames = !it },
+        ),
     )
 
     /** Applies a changed setting at once, even while the keyboard is showing. Must stay referenced: prefs hold it weakly. */
@@ -139,7 +161,7 @@ class IkkenseiImeService : InputMethodService() {
         sounds?.close()
         soundPack = if (settings.sound) settings.soundPack?.let(SoundPacks(this)::find) else null
         sounds = if (settings.sound) {
-            KeySounds(this, settings.keySounds, settings.defaultKeySound, soundPack, hideKeys = { inPasswordField })
+            KeySounds(this, settings.keySounds, settings.defaultKeySound, soundPack, hideKeys = { inPasswordField || keysArePrivate })
         } else {
             null
         }
@@ -161,6 +183,7 @@ class IkkenseiImeService : InputMethodService() {
         recorder = null
         showLaunchPad()
         window.window?.let { styleNavigationBar(it, style) }
+        protectKeys()
         showPage(languages.current)
         return frame
     }
@@ -183,9 +206,12 @@ class IkkenseiImeService : InputMethodService() {
 
     override fun onStartInputView(editorInfo: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(editorInfo, restarting)
-        // Never reopen on a picker left open in another field
+        // Web pages go from one field to the next by restarting, so the password field may only start now
+        if (!restarting || keysArePrivate != shouldProtectKeys()) {
+            protectKeys()
+            showPage(languages.current) // never reopen on a picker left open in another field
+        }
         if (!restarting) {
-            showPage(languages.current)
             val item = itemToPlace
             when {
                 recorder != null -> showRecording()
@@ -205,6 +231,40 @@ class IkkenseiImeService : InputMethodService() {
         incognito = inPasswordField ||
             (attribute.imeOptions and EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING) != 0
         if (inPasswordField) cancelRecording()
+    }
+
+    private fun shouldProtectKeys() =
+        (settings.shuffleKeys || settings.hideKeyNames) && (settings.privateEverywhere || inPasswordField)
+
+    /** Applies the ultra privacy settings to this field. Keys take new places with the next [showPage]. */
+    private fun protectKeys() {
+        keysArePrivate = shouldProtectKeys()
+        if (keysArePrivate && settings.shuffleKeys) newShuffle() else shuffleSeed = null
+        keyboardView.hideNames = keysArePrivate && settings.hideKeyNames
+        keyboardView.showSoundLabels = !keysArePrivate
+        frame.toolbar.refresh()
+    }
+
+    private fun newShuffle() {
+        shuffleSeed = secureRandom.nextLong()
+        keysUntilShuffle = SHUFFLE_AFTER.first + secureRandom.nextInt(SHUFFLE_AFTER.count())
+    }
+
+    /**
+     * Counts a typed character. In shuffle mode the keys move again after every few of them, how many
+     * is random too. Returns true if they did.
+     */
+    private fun shuffleIfDue(): Boolean {
+        if (shuffleSeed == null || --keysUntilShuffle > 0) return false
+        newShuffle()
+        arrange(orderedPage)
+        keyboardView.show(page, shift.mode) // caps lock stays on
+        return true
+    }
+
+    private fun arrange(layout: KeyboardLayout) {
+        orderedPage = layout
+        page = shuffleSeed?.let { layout.shuffled(Random(it)) } ?: layout
     }
 
     /** Recording never goes on out of sight. What was recorded so far can still be put on a button. */
@@ -231,11 +291,13 @@ class IkkenseiImeService : InputMethodService() {
                 val text = key.output(shift.mode != ShiftMode.OFF)
                 record(KeyStep.Text(text))
                 engine.onText(text, ic)
-                if (shift.consume()) keyboardView.show(languages.current)
+                val shiftUsedUp = shift.consume()
+                if (!shuffleIfDue() && shiftUsedUp) keyboardView.show(page)
             }
             KeyAction.SPACE -> {
                 record(KeyStep.Text(" "))
                 engine.onText(" ", ic)
+                shuffleIfDue()
             }
             KeyAction.BACKSPACE -> backspace()
             KeyAction.ENTER -> {
@@ -245,7 +307,7 @@ class IkkenseiImeService : InputMethodService() {
             }
             KeyAction.SHIFT -> {
                 shift.press(SystemClock.uptimeMillis())
-                keyboardView.show(languages.current, shift.mode)
+                keyboardView.show(page, shift.mode)
             }
             KeyAction.SYMBOLS -> showPage(Layouts.symbols(languages.current))
             KeyAction.MORE_SYMBOLS -> showPage(Layouts.symbols(languages.current, more = true))
@@ -273,8 +335,9 @@ class IkkenseiImeService : InputMethodService() {
     }
 
     /** Opens a page with shift off. */
-    private fun showPage(page: KeyboardLayout) {
+    private fun showPage(layout: KeyboardLayout) {
         shift.reset()
+        arrange(layout)
         keyboardView.show(page)
     }
 
@@ -560,6 +623,7 @@ class IkkenseiImeService : InputMethodService() {
     }
 
     private companion object {
+        val SHUFFLE_AFTER = 2..5
         const val AFTER_ENTER_MILLIS = 150L
         val ALL_SLOTS = (0 until LaunchPad.SLOTS).toSet()
     }

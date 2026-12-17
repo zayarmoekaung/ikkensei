@@ -17,7 +17,7 @@ import kotlin.math.pow
  *
  * A key's own sound comes first, then the [pack]'s, then [defaultSound], then Android's standard click.
  *
- * @param hideKeys true in password fields. Every key then makes the same standard click, because
+ * @param hideKeys true in password fields and while ultra privacy is at work. Every key then makes the same standard click, because
  *   different sounds would let someone nearby hear what is being typed.
  */
 class KeySounds(

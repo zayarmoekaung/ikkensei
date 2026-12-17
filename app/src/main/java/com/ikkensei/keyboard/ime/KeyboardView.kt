@@ -16,6 +16,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isVisible
 import androidx.core.widget.TextViewCompat
 import com.ikkensei.keyboard.R
 import com.ikkensei.keyboard.layout.Key
@@ -41,7 +42,24 @@ class KeyboardView(
 
     private val colors = style.colors
     private var shownLayout: KeyboardLayout? = null
+    private var shownShift = ShiftMode.OFF
     private val caps = mutableListOf<Pair<Key, View>>()
+    private val cornerLabels = mutableListOf<View>()
+
+    /** Shows * in place of every name. Icons stay, since those keys are always in the same place. */
+    var hideNames = false
+        set(value) {
+            if (field == value) return
+            field = value
+            labelAll()
+        }
+
+    /** Whether the sound pack's labels are shown. They could tell which key is which. */
+    var showSoundLabels = true
+        set(value) {
+            field = value
+            cornerLabels.forEach { it.isVisible = value }
+        }
 
     init {
         orientation = VERTICAL
@@ -68,7 +86,13 @@ class KeyboardView(
     fun show(layout: KeyboardLayout, shift: ShiftMode = ShiftMode.OFF) {
         // Shift changes only relabel the keys. Rebuilding them would lose a quick tap that follows.
         if (layout != shownLayout) build(layout)
-        caps.forEach { (key, cap) -> label(cap, key, layout, shift) }
+        shownShift = shift
+        labelAll()
+    }
+
+    private fun labelAll() {
+        val layout = shownLayout ?: return
+        caps.forEach { (key, cap) -> label(cap, key, layout, shownShift) }
     }
 
     private fun build(layout: KeyboardLayout) {
@@ -90,6 +114,7 @@ class KeyboardView(
         sounds?.stopAll()
         removeAllViews()
         caps.clear()
+        cornerLabels.clear()
         shownLayout = null
     }
 
@@ -99,8 +124,10 @@ class KeyboardView(
             return
         }
         cap as TextView
-        val label = if (key.action == KeyAction.SPACE) layout.name else key.label(shift != ShiftMode.OFF)
-        val sizeSp = if (key.action == KeyAction.SPACE || label.length > 2) 14 else 22
+        val name = if (key.action == KeyAction.SPACE) layout.name else key.label(shift != ShiftMode.OFF)
+        val label = if (hideNames) "*" else name
+        cap.contentDescription = if (hideNames) name else null // screen reader users can't use a * either
+        val sizeSp = if (label == layout.name || label.length > 2) 14 else 22
         cap.text = label
         cap.setTextSize(TypedValue.COMPLEX_UNIT_SP, sizeSp.toFloat())
         // Shrinks wide letters such as ဪ so they fit the key (Android 8+)
@@ -162,7 +189,12 @@ class KeyboardView(
         cap.isHapticFeedbackEnabled = style.vibrate
         caps += key to cap
         addView(cap, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
-        soundPack?.assignmentFor(key, spot)?.label?.let { addView(cornerLabel(it, if (accented) colors.onAccent else colors.mutedText)) }
+        soundPack?.assignmentFor(key, spot)?.label?.let {
+            val corner = cornerLabel(it, if (accented) colors.onAccent else colors.mutedText)
+            corner.isVisible = showSoundLabels
+            cornerLabels += corner
+            addView(corner)
+        }
     }
 
     private fun cornerLabel(text: String, color: Int) = TextView(context).apply {

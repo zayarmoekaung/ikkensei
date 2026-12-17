@@ -13,6 +13,9 @@ Ikkensei Keyboard ("the app") is built to keep what you type private.
 - The app does **not** request the Android `INTERNET` permission, so it cannot send data off your device. You can check this under "App permissions" on the Google Play listing.
 - The app contains no analytics, advertising or crash-reporting SDKs.
 
+## Hiding what you type from people nearby
+You can turn on settings that shuffle the keys or hide their names, in password fields or everywhere. These work on the keyboard only: the text still shows in the app you are typing in, as that app displays it.
+
 ## Data kept on your device
 If you add your own key sounds or sound packs, the app keeps a copy of the sounds in the files you pick in its private storage. It can only read the files you pick, and you can remove the copies in the app's settings.
 

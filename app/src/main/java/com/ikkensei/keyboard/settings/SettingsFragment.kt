@@ -83,6 +83,7 @@ class SettingsFragment : SettingsPage() {
     private lateinit var enable: Preference
     private lateinit var select: Preference
     private lateinit var languages: Preference
+    private lateinit var privateFields: Preference
     private lateinit var sound: SwitchPreferenceCompat
     private lateinit var keySounds: Preference
     private lateinit var collection: Preference
@@ -98,6 +99,25 @@ class SettingsFragment : SettingsPage() {
             languages = row(R.string.languages) {
                 (requireActivity() as SettingsActivity).openPage(LanguagesPage(), R.string.languages)
             }
+        }
+        category(R.string.ultra_privacy) {
+            val shuffle = switch(
+                KeyboardSettings.SHUFFLE_KEYS, getString(R.string.shuffle_mode),
+                default = false, summary = getString(R.string.shuffle_mode_summary),
+            )
+            val hide = switch(
+                KeyboardSettings.HIDE_KEY_NAMES, getString(R.string.password_mode),
+                default = false, summary = getString(R.string.password_mode_summary),
+            )
+            privateFields = choice(
+                KeyboardSettings.PRIVATE_FIELDS, R.string.private_fields, KeyboardSettings.PRIVATE_FIELDS_PASSWORD,
+                linkedMapOf(
+                    KeyboardSettings.PRIVATE_FIELDS_PASSWORD to R.string.private_fields_password,
+                    KeyboardSettings.PRIVATE_FIELDS_ALL to R.string.private_fields_all,
+                ),
+            )
+            shuffle.setOnPreferenceChangeListener { _, on -> privateFields.isEnabled = on == true || hide.isChecked; true }
+            hide.setOnPreferenceChangeListener { _, on -> privateFields.isEnabled = on == true || shuffle.isChecked; true }
         }
         category(R.string.category_look) {
             choice(
@@ -167,6 +187,7 @@ class SettingsFragment : SettingsPage() {
         select.setSummary(if (selected) R.string.setup_done else R.string.setup_select_summary)
         select.isEnabled = enabled
         languages.summary = settings.languages.joinToString { it.name }
+        privateFields.isEnabled = settings.shuffleKeys || settings.hideKeyNames
         sound.isChecked = settings.sound // choosing a key sound turns it on
         val mapped = settings.keySounds.size
         keySounds.summary = listOfNotNull(

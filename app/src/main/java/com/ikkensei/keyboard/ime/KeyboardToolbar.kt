@@ -6,6 +6,7 @@ import android.content.res.ColorStateList
 import android.text.TextUtils
 import android.util.TypedValue
 import android.view.Gravity
+import android.view.MotionEvent
 import android.view.View
 import android.widget.HorizontalScrollView
 import android.widget.ImageView
@@ -13,8 +14,20 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import com.ikkensei.keyboard.R
 
-/** A button on the toolbar. @param isOn highlights it, for tools that stay open */
-class Tool(val icon: Int, val description: Int, val isOn: () -> Boolean = { false }, val onClick: () -> Unit)
+/**
+ * A button on the toolbar.
+ * @param isOn highlights it, for tools that stay open
+ * @param isShown for tools that are only there when they are of use
+ * @param onHeld for tools that work while they are held: called with true when pressed, and false when let go
+ */
+class Tool(
+    val icon: Int,
+    val description: Int,
+    val isOn: () -> Boolean = { false },
+    val isShown: () -> Boolean = { true },
+    val onHeld: ((Boolean) -> Unit)? = null,
+    val onClick: () -> Unit = {},
+)
 
 /**
  * The thin bar above the keys. It scrolls if there are more [tools] than fit, can be collapsed to a
@@ -60,8 +73,9 @@ class KeyboardToolbar(
             return
         }
         val row = LinearLayout(context)
-        tools.forEach { tool ->
+        tools.filter { it.isShown() }.forEach { tool ->
             val view = icon(tool.icon, tool.description, tool.onClick)
+            tool.onHeld?.let { whileHeld(view, it) }
             if (tool.isOn()) {
                 view.isSelected = true
                 view.background = keyBackground(colors.accent, colors.pressed)
@@ -75,6 +89,23 @@ class KeyboardToolbar(
         }
         addView(scroll, LayoutParams(0, dp(HEIGHT), 1f))
         addView(icon(R.drawable.ic_collapse, R.string.toolbar_hide) { collapse(true) }, LayoutParams(dp(46), dp(HEIGHT)))
+    }
+
+    @SuppressLint("ClickableViewAccessibility") // holding is all it does, a click has no meaning
+    private fun whileHeld(view: View, onHeld: (Boolean) -> Unit) = view.setOnTouchListener { _, event ->
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                view.parent.requestDisallowInterceptTouchEvent(true) // a moving thumb must not scroll the tools
+                view.isPressed = true
+                tapFeedback(view)
+                onHeld(true)
+            }
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                view.isPressed = false
+                onHeld(false)
+            }
+        }
+        true
     }
 
     private fun collapse(value: Boolean) {

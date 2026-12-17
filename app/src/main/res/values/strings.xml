@@ -77,6 +77,15 @@
     <string name="category_languages">Languages</string>
     <string name="languages">Your languages</string>
     <string name="languages_keep_one">Keep at least one language on</string>
+    <string name="ultra_privacy">Ultra privacy</string>
+    <string name="shuffle_mode">Shuffle mode</string>
+    <string name="shuffle_mode_summary">Mixes up the keys when the keyboard opens and again every few taps, so nobody can tell what you type from where you tap</string>
+    <string name="password_mode">Password mode</string>
+    <string name="password_mode_summary">Shows * on every key instead of its name. Hold the eye above the keys to see the names.</string>
+    <string name="private_fields">Use in</string>
+    <string name="private_fields_password">Password fields only</string>
+    <string name="private_fields_all">All fields</string>
+    <string name="peek">Hold to see the key names</string>
     <string name="category_look">Look and feel</string>
     <string name="theme">Theme</string>
     <string name="theme_system">Same as phone</string>
@@ -94,7 +103,7 @@
         <item quantity="one">%d key has its own sound</item>
         <item quantity="other">%d keys have their own sound</item>
     </plurals>
-    <string name="key_sounds_help">Pick a sound pack for the whole keyboard, or tap a key to give it its own sound. Coloured keys have their own. In password fields every key makes the same click.</string>
+    <string name="key_sounds_help">Pick a sound pack for the whole keyboard, or tap a key to give it its own sound. Coloured keys have their own. In password fields, and while ultra privacy is at work, every key makes the same click.</string>
     <string name="key_sounds_default">All other keys: %s</string>
     <string name="key_sounds_reset">Reset all keys</string>
     <string name="key_sounds_reset_question">Reset all keys to the standard click?</string>
