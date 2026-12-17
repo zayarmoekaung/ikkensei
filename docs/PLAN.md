@@ -76,10 +76,12 @@ Burmese syllables  ──►  phonetic mapping  ──►  dictionary lookup  �
 | Engine | Mapping | Dictionary (on-device) | Size / difficulty |
 |---|---|---|---|
 | **Burmese → English** (the joke, **done**) | Burmese syllable → English sound (`ဟယ်လို` → "hello") | 44,000 words by sound, plus the word spelled out in Latin letters | Small, easiest. It proves the pipeline. |
-| **Burmese → Japanese** | Burmese syllable → kana (`က`→か, `ကီ`→き …). Burmese and Japanese syllables line up well. | Kana → kanji conversion. Mozc's dictionary (Google, BSD-3) is the realistic source. | Medium. A kana-only version is easy; kanji conversion is the hard part. |
+| **Burmese → Japanese** (**done**) | Burmese syllable → kana (`က`→か, `ကီ`→き …). Burmese and Japanese syllables line up well. | 160,000 words from Mozc's dictionary, and its costs for words that follow each other | Medium. Whole sentences become kanji. |
 | **Burmese → Chinese** | Burmese syllable → pinyin with tone. Map Burmese tones (default/`့`/`း`) onto Mandarin's four tones as a convention you design. | Pinyin → hanzi from an open dictionary (e.g. CC-CEDICT, CC BY-SA; check license terms before bundling) | Medium–hard. Many homophones, so candidate ranking matters. |
 
 - [x] **Burmese → English**, the language "ဗမာလို English". `BurmeseSounds` reads the spelling aloud, `EnglishSounds` finds the words that sound closest (every difference has a price, common words get a head start), and `BurmeseEnglishEngine` shows them on the toolbar. Space, enter and punctuation take the first one. Password fields get the plain English keys instead. `tools/make_english_words.py` makes the word list; tune the prices with `EnglishSoundsTest`. Homophones (two/to/too) can only be ordered by how common they are.
+- [x] **Burmese → Japanese**, the language "ဗမာလို 日本語". `BurmeseKana` is a fixed chart: each syllable gives one kana, as it is written and not as it sounds (`ဟနရှိမဆု` → はなします, `ဆု` す, `စု` つ, `န်` ん, `က်` `တ်` `ပ်` っ, `း` ー, long vowels letter by letter: `တိုအု` とう). `JapaneseSounds` adds the other kana that a syllable can stand for when Japanese is spelled by ear (`တိုကျို` 東京, `မတ်စ်` ます), at a price, so the exact spelling wins. `JapaneseWords` finds the cheapest sentence through all of them. `tools/make_japanese_words.mjs` makes the dictionary; `JapaneseWordsTest` has the whole chart, and spellings by ear to tune the prices with.
+- [ ] Japanese: let people change one word in the middle of a sentence, and remember their choices (on the device, and only if they want it).
 - [ ] Let the previous word help to choose between homophones.
 - [ ] Design and publish the mapping tables as a user-facing "how to type" guide. This is new; nobody has a standard for it.
 - [ ] Ship dictionaries as compressed assets, or as **Play Asset Delivery** packs so the base app stays small (that's still Play, so no `INTERNET` permission is needed).
@@ -170,7 +172,13 @@ app/src/main/java/com/ikkensei/keyboard/
   engine/InputEngine.kt       engine interface + EngineRegistry (add new engines here)
   engine/DirectEngine.kt      commits keys as typed (English, symbols)
   engine/BurmeseEngine.kt     Burmese in spelling order → Unicode order
-  engine/BurmeseEnglishEngine.kt  English words spelled by sound in Burmese letters
+  engine/SpelledBySoundEngine.kt  base of the engines that spell another language in Burmese letters
+  engine/BurmeseEnglishEngine.kt  English words spelled by sound
+  engine/BurmeseJapaneseEngine.kt  Japanese sentences spelled by sound
+  engine/BurmeseSpelling.kt   splits Burmese spelling into syllables
+  engine/BurmeseKana.kt       the chart from Burmese syllables to kana
+  engine/JapaneseSounds.kt    other kana it can stand for when spelled by ear
+  engine/JapaneseWords.kt     turns kana into sentences with kanji
   engine/BurmeseSounds.kt     how a Burmese spelling sounds, and the same in Latin letters
   engine/EnglishSounds.kt     finds the English words that sound closest
   engine/TextBuffer.kt        lets one engine type into another

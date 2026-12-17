@@ -99,21 +99,27 @@ object Layouts {
         ),
     )
 
-    /** English by sound in Burmese letters: the Burmese keys, with English digits and punctuation. */
-    val burmeseEnglish = burmese.copy(
-        id = "my_en",
-        name = "ဗမာလို English",
-        engineId = "burmese_english",
+    /** English by sound in Burmese letters. */
+    val burmeseEnglish = spelledBySound("my_en", "ဗမာလို English", "burmese_english", Key(",", shift = "!"), Key(".", shift = "?"))
+
+    /** Japanese by sound in Burmese letters. */
+    val burmeseJapanese = spelledBySound("my_ja", "ဗမာလို 日本語", "burmese_japanese", Key("、", shift = "！"), Key("。", shift = "？"))
+
+    /** The Burmese keys, with 0-9 and another language's punctuation. */
+    private fun spelledBySound(id: String, name: String, engineId: String, comma: Key, stop: Key) = burmese.copy(
+        id = id,
+        name = name,
+        engineId = engineId,
         guessesWords = true,
         rows = burmese.rows.map { row ->
             row.map { key ->
-                val english = when (val label = key.label) {
-                    "၊" -> ","
-                    "။" -> "."
-                    in "၀".."၉" -> ('0' + (label[0] - '၀')).toString()
-                    else -> null
+                when {
+                    key.action != KeyAction.TEXT -> key
+                    key.label == "၊" -> comma
+                    key.label == "။" -> stop
+                    key.label in "၀".."၉" -> Key(('0' + (key.label[0] - '၀')).toString(), shift = key.shift)
+                    else -> key
                 }
-                if (english == null || key.action != KeyAction.TEXT) key else Key(english, shift = key.shift)
             }
         },
     )
@@ -144,5 +150,5 @@ object Layouts {
     }
 
     /** Every language, in picker order. Add new ones here; the first is the default. */
-    val all = listOf(burmese, english, burmeseEnglish)
+    val all = listOf(burmese, english, burmeseEnglish, burmeseJapanese)
 }
