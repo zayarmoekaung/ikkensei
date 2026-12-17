@@ -15,6 +15,9 @@ sealed interface KeyStep {
 
     /** Finished text that goes in as it is, such as an emoji */
     data class Literal(val text: String) : KeyStep
+
+    /** A suggested word that was tapped */
+    data class Pick(val word: String) : KeyStep
     data object Enter : KeyStep
     data object Backspace : KeyStep
 
@@ -36,6 +39,7 @@ data class KeyRecording(val label: String, val steps: List<KeyStep>) {
                     is KeyStep.Text -> "t${step.text}"
                     is KeyStep.Literal -> "l${step.text}"
                     is KeyStep.Engine -> "g${step.id}"
+                    is KeyStep.Pick -> "w${step.word}"
                     KeyStep.Enter -> "enter"
                     KeyStep.Backspace -> "backspace"
                     KeyStep.Pause -> "pause"
@@ -58,6 +62,7 @@ data class KeyRecording(val label: String, val steps: List<KeyStep>) {
                         key == "pause" -> KeyStep.Pause
                         key.startsWith("t") -> KeyStep.Text(key.drop(1))
                         key.startsWith("l") -> KeyStep.Literal(key.drop(1))
+                        key.startsWith("w") -> KeyStep.Pick(key.drop(1))
                         key.startsWith("g") -> KeyStep.Engine(key.drop(1))
                         else -> null
                     }
@@ -81,6 +86,7 @@ class KeyPlayer(private val options: EngineOptions) {
                 engine = EngineRegistry.create(step.id, options)
             }
             is KeyStep.Text -> engine?.onText(step.text, field) ?: field.commitText(step.text, 1)
+            is KeyStep.Pick -> engine?.pick(step.word, field)
             is KeyStep.Literal -> {
                 finish(field)
                 field.commitText(step.text, 1)

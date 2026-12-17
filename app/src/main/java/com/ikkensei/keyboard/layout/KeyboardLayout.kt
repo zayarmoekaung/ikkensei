@@ -30,6 +30,8 @@ data class KeyboardLayout(
     /** Label of the key that leads back here from the symbols pages. */
     val lettersLabel: String,
     val rows: List<List<Key>>,
+    /** Types words that it guesses, which is no use for passwords. */
+    val guessesWords: Boolean = false,
 ) {
     /**
      * Moves every key that types a character to a random place. Digits and signs mix with the letters,
@@ -97,6 +99,25 @@ object Layouts {
         ),
     )
 
+    /** English by sound in Burmese letters: the Burmese keys, with English digits and punctuation. */
+    val burmeseEnglish = burmese.copy(
+        id = "my_en",
+        name = "ဗမာလို English",
+        engineId = "burmese_english",
+        guessesWords = true,
+        rows = burmese.rows.map { row ->
+            row.map { key ->
+                val english = when (val label = key.label) {
+                    "၊" -> ","
+                    "။" -> "."
+                    in "၀".."၉" -> ('0' + (label[0] - '၀')).toString()
+                    else -> null
+                }
+                if (english == null || key.action != KeyAction.TEXT) key else Key(english, shift = key.shift)
+            }
+        },
+    )
+
     /**
      * The two symbols pages, shared by every language. They keep the [language]'s name and engine,
      * and have 0-9 so that languages with their own digits can still type these.
@@ -123,5 +144,5 @@ object Layouts {
     }
 
     /** Every language, in picker order. Add new ones here; the first is the default. */
-    val all = listOf(burmese, english)
+    val all = listOf(burmese, english, burmeseEnglish)
 }

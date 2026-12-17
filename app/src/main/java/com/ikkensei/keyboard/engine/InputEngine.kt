@@ -13,6 +13,17 @@ interface InputEngine {
     val id: String
     fun onText(text: String, ic: InputConnection)
     fun onBackspace(ic: InputConnection)
+
+    /** For engines that guess whole words: whether they ever have [suggestions], and the current ones, best first. */
+    val hasSuggestions: Boolean get() = false
+    val suggestions: List<String> get() = emptyList()
+
+    /** The user tapped one of the [suggestions]. */
+    fun pick(suggestion: String, ic: InputConnection) = Unit
+
+    /** The text or the cursor changed, by the engine itself or by the app or user. */
+    fun onTextChanged(ic: InputConnection) = Unit
+
     /** Commit anything still composing, e.g. when the field loses focus or the layout changes. */
     fun finish(ic: InputConnection?)
 }
@@ -24,7 +35,11 @@ object EngineRegistry {
     private val engines: Map<String, (EngineOptions) -> InputEngine> = mapOf(
         "direct" to { _ -> DirectEngine() },
         "burmese" to { options -> BurmeseEngine(options.stackOnDoubleSpace) },
-        // Planned: "my_to_ja", "my_to_zh", "my_to_en" (see docs/PLAN.md, Phase 4)
+        BurmeseEnglishEngine.ID to { _ ->
+            EnglishSounds.prepare()
+            BurmeseEnglishEngine()
+        },
+        // Planned: "my_to_ja", "my_to_zh" (see docs/PLAN.md, Phase 4)
     )
 
     fun create(id: String, options: EngineOptions): InputEngine =

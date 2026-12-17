@@ -22,6 +22,12 @@ class LayoutsTest {
         assertEquals(all.distinct(), all)
     }
 
+    @Test fun englishInBurmeseLettersHasEnglishDigits() {
+        val keys = textKeys(Layouts.burmeseEnglish)
+        assertEquals("1234567890,.", keys.map { it.label }.filter { it.single() < '\u1000' }.joinToString(""))
+        assertEquals(textKeys(Layouts.burmese).map { it.shift }, keys.map { it.shift })
+    }
+
     @Test fun shiftStillUppercasesEnglish() {
         val q = textKeys(Layouts.english).first { it.label == "q" }
         assertEquals("Q", q.output(true))

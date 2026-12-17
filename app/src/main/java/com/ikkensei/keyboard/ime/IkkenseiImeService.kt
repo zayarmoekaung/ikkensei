@@ -53,6 +53,11 @@ class IkkenseiImeService : InputMethodService() {
     private lateinit var frame: KeyboardFrame
     private lateinit var languages: LanguageSwitcher
     private lateinit var engine: InputEngine
+
+    /** The chosen language, or plain English where it can't be used: guessed words are no use for passwords. */
+    private val language: KeyboardLayout
+        get() = languages.current.let { if (inPasswordField && it.guessesWords) Layouts.english else it }
+
     private val shift = ShiftState(ViewConfiguration.getDoubleTapTimeout().toLong())
 
     /**
@@ -128,7 +133,7 @@ class IkkenseiImeService : InputMethodService() {
 
     private val handler = Handler(Looper.getMainLooper())
     private val reload = Runnable {
-        engine.finish(currentInputConnection)
+        finishWord()
         loadSettings()
         setInputView(onCreateInputView())
     }
@@ -167,7 +172,23 @@ class IkkenseiImeService : InputMethodService() {
         }
     }
 
-    private fun createEngine() = EngineRegistry.create(languages.current.engineId, settings.engineOptions)
+    /** Commits what is still being typed. Anything other than typing on starts with this. */
+    private fun finishWord() {
+        engine.finish(currentInputConnection)
+        showSuggestions()
+    }
+
+    private fun showSuggestions() {
+        if (!::frame.isInitialized) return
+        frame.toolbar.suggest(engine.suggestions) { word ->
+            val ic = currentInputConnection ?: return@suggest
+            record(KeyStep.Pick(word))
+            engine.pick(word, ic)
+            showSuggestions()
+        }
+    }
+
+    private fun createEngine() = EngineRegistry.create(language.engineId, settings.engineOptions)
 
     override fun onCreateInputView(): View {
         val style = KeyboardStyle.from(this, settings)
@@ -184,7 +205,7 @@ class IkkenseiImeService : InputMethodService() {
         showLaunchPad()
         window.window?.let { styleNavigationBar(it, style) }
         protectKeys()
-        showPage(languages.current)
+        showPage(language)
         return frame
     }
 
@@ -207,9 +228,9 @@ class IkkenseiImeService : InputMethodService() {
     override fun onStartInputView(editorInfo: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(editorInfo, restarting)
         // Web pages go from one field to the next by restarting, so the password field may only start now
-        if (!restarting || keysArePrivate != shouldProtectKeys()) {
+        if (!restarting || keysArePrivate != shouldProtectKeys() || orderedPage.id != language.id) {
             protectKeys()
-            showPage(languages.current) // never reopen on a picker left open in another field
+            showPage(language) // never reopen on a picker left open in another field
         }
         if (!restarting) {
             val item = itemToPlace
@@ -231,6 +252,20 @@ class IkkenseiImeService : InputMethodService() {
         incognito = inPasswordField ||
             (attribute.imeOptions and EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING) != 0
         if (inPasswordField) cancelRecording()
+        if (engine.id != language.engineId) {
+            engine = createEngine()
+            showSuggestions()
+        }
+    }
+
+    override fun onUpdateSelection(
+        oldSelStart: Int, oldSelEnd: Int, newSelStart: Int, newSelEnd: Int, candidatesStart: Int, candidatesEnd: Int,
+    ) {
+        super.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd, candidatesStart, candidatesEnd)
+        // The app may have sent the text, or the user moved the cursor away from the word
+        if (engine.suggestions.isEmpty()) return
+        currentInputConnection?.let(engine::onTextChanged)
+        showSuggestions()
     }
 
     private fun shouldProtectKeys() =
@@ -280,7 +315,7 @@ class IkkenseiImeService : InputMethodService() {
     }
 
     override fun onFinishInput() {
-        engine.finish(currentInputConnection)
+        finishWord()
         super.onFinishInput()
     }
 
@@ -291,27 +326,29 @@ class IkkenseiImeService : InputMethodService() {
                 val text = key.output(shift.mode != ShiftMode.OFF)
                 record(KeyStep.Text(text))
                 engine.onText(text, ic)
+                showSuggestions()
                 val shiftUsedUp = shift.consume()
                 if (!shuffleIfDue() && shiftUsedUp) keyboardView.show(page)
             }
             KeyAction.SPACE -> {
                 record(KeyStep.Text(" "))
                 engine.onText(" ", ic)
+                showSuggestions()
                 shuffleIfDue()
             }
             KeyAction.BACKSPACE -> backspace()
             KeyAction.ENTER -> {
                 record(KeyStep.Enter)
-                engine.finish(ic)
+                finishWord()
                 pressEnter(ic)
             }
             KeyAction.SHIFT -> {
                 shift.press(SystemClock.uptimeMillis())
                 keyboardView.show(page, shift.mode)
             }
-            KeyAction.SYMBOLS -> showPage(Layouts.symbols(languages.current))
-            KeyAction.MORE_SYMBOLS -> showPage(Layouts.symbols(languages.current, more = true))
-            KeyAction.LETTERS -> showPage(languages.current)
+            KeyAction.SYMBOLS -> showPage(Layouts.symbols(language))
+            KeyAction.MORE_SYMBOLS -> showPage(Layouts.symbols(language, more = true))
+            KeyAction.LETTERS -> showPage(language)
             KeyAction.LANGUAGE -> changeLanguage { toggle() }
             KeyAction.EMOJI -> showMedia()
         }
@@ -321,6 +358,7 @@ class IkkenseiImeService : InputMethodService() {
         val ic = currentInputConnection ?: return
         record(KeyStep.Backspace)
         engine.onBackspace(ic)
+        showSuggestions()
     }
 
     /** Does what the field wants enter to do, such as send or search, or else starts a new line. */
@@ -338,6 +376,7 @@ class IkkenseiImeService : InputMethodService() {
     private fun showPage(layout: KeyboardLayout) {
         shift.reset()
         arrange(layout)
+        frame.toolbar.keepOpen = engine.hasSuggestions
         keyboardView.show(page)
     }
 
@@ -347,16 +386,16 @@ class IkkenseiImeService : InputMethodService() {
             current = languages.current,
             onPick = { picked: KeyboardLayout -> changeLanguage { select(picked) } },
             onOtherKeyboards = { getSystemService(InputMethodManager::class.java).showInputMethodPicker() },
-            onClose = { showPage(languages.current) },
+            onClose = { showPage(language) },
         )
     }
 
     /** Opens the emoji, sticker and meme panel on the tab used last. */
     private fun showMedia() {
-        engine.finish(currentInputConnection)
+        finishWord()
         shift.reset()
-        val panel = MediaPanel(this, KeyboardStyle.from(this, settings), languages.current.lettersLabel, mediaActions)
-        keyboardView.showPanel(panel, languages.current)
+        val panel = MediaPanel(this, KeyboardStyle.from(this, settings), language.lettersLabel, mediaActions)
+        keyboardView.showPanel(panel, language)
         panel.open(mediaTab)
     }
 
@@ -375,7 +414,7 @@ class IkkenseiImeService : InputMethodService() {
 
         override fun onBackspace() = backspace()
 
-        override fun onLetters() = showPage(languages.current)
+        override fun onLetters() = showPage(language)
 
         override fun onManage(kind: MediaKind) = openSettings { putExtra(SettingsActivity.EXTRA_COLLECTION, kind.name) }
 
@@ -470,8 +509,9 @@ class IkkenseiImeService : InputMethodService() {
         }
     }
 
+    @SuppressLint("ThreadConstraint") // as for launchPadListener
     private fun launch(item: LaunchItem) {
-        engine.finish(currentInputConnection)
+        finishWord()
         val kind = item.mediaKind
         when {
             item.kind == LaunchKind.EMOJI -> typeEmoji(item.value)
@@ -493,7 +533,7 @@ class IkkenseiImeService : InputMethodService() {
     private fun startRecording() {
         if (inPasswordField) return frame.toolbar.message(getString(R.string.launch_pad_password))
         stopPlacing()
-        engine.finish(currentInputConnection)
+        finishWord()
         // A text field of its own, not connected to any app, to show what the keys amount to
         val preview = BaseInputConnection(View(this), true)
         recorder = KeyRecorder(preview, settings.engineOptions, SystemClock::uptimeMillis)
@@ -514,7 +554,7 @@ class IkkenseiImeService : InputMethodService() {
     /** Notes a key press if the user is recording, and does nothing otherwise. */
     private fun record(step: KeyStep) {
         val recorder = recorder ?: return
-        recorder.add(step, languages.current.engineId)
+        recorder.add(step, language.engineId)
         if (recorder.isFull) finishRecording() else showRecording()
     }
 
@@ -572,7 +612,7 @@ class IkkenseiImeService : InputMethodService() {
     /** What the user has just typed or selected. Tells them if there is nothing that can be saved. */
     private fun typedPhrase(): LaunchItem? {
         val ic = currentInputConnection ?: return null
-        engine.finish(ic)
+        finishWord()
         val phrase = if (inPasswordField) {
             null
         } else {
@@ -612,14 +652,14 @@ class IkkenseiImeService : InputMethodService() {
     }
 
     private fun changeLanguage(change: LanguageSwitcher.() -> Unit) {
-        engine.finish(currentInputConnection)
+        finishWord()
         languages.change()
         engine = createEngine()
         settings.prefs.edit()
             .putString(KeyboardSettings.CURRENT_LANGUAGE, languages.current.id)
             .putString(KeyboardSettings.PREVIOUS_LANGUAGE, languages.previous?.id)
             .apply()
-        showPage(languages.current)
+        showPage(language)
     }
 
     private companion object {

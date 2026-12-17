@@ -225,5 +225,7 @@
     <string name="physical_keyboard_summary">A physical keyboard is connected. Turn on the on-screen keyboard in its settings.</string>
     <string name="privacy">Private by design</string>
     <string name="privacy_summary">Ikkensei has no internet permission, so nothing you type can leave your phone.</string>
+    <string name="credits">Credits</string>
+    <string name="credits_summary">Open data used in Ikkensei</string>
     <string name="version">Version</string>
 </resources>

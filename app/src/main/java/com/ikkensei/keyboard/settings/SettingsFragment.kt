@@ -13,6 +13,7 @@ import androidx.preference.PreferenceCategory
 import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.PreferenceGroup
 import androidx.preference.SwitchPreferenceCompat
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import com.ikkensei.keyboard.R
 import com.ikkensei.keyboard.launchpad.LaunchPad
@@ -167,6 +168,13 @@ class SettingsFragment : SettingsPage() {
                 startActivity(Intent(Settings.ACTION_HARD_KEYBOARD_SETTINGS))
             }
             row(R.string.privacy, getString(R.string.privacy_summary))
+            row(R.string.credits, getString(R.string.credits_summary)) {
+                MaterialAlertDialogBuilder(requireContext())
+                    .setTitle(R.string.credits)
+                    .setMessage(context.assets.open("credits.txt").bufferedReader().use { it.readText() })
+                    .setPositiveButton(R.string.close, null)
+                    .show()
+            }
             row(R.string.version, context.packageManager.getPackageInfo(context.packageName, 0).versionName)
         }
     }

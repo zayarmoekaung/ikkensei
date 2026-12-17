@@ -31,7 +31,7 @@ class Tool(
 
 /**
  * The thin bar above the keys. It scrolls if there are more [tools] than fit, can be collapsed to a
- * handle, and shows short messages in place of the tools.
+ * handle, and shows short messages or suggested words in place of the tools.
  */
 @SuppressLint("ViewConstructor")
 class KeyboardToolbar(
@@ -49,6 +49,18 @@ class KeyboardToolbar(
     private val hideMessage = Runnable { clearMessage() }
     private var showingMessage = false
 
+    /** Draws the message again after suggestions took its place. */
+    private var drawMessage = {}
+    private var suggestions = emptyList<String>()
+
+    /** Stays as tall as it is with suggestions, so that the keys don't jump with every word. */
+    var keepOpen = false
+        set(value) {
+            if (field == value) return
+            field = value
+            refresh()
+        }
+
     init {
         gravity = Gravity.CENTER_VERTICAL
         showTools()
@@ -64,9 +76,37 @@ class KeyboardToolbar(
         if (!showingMessage) showTools()
     }
 
-    private fun showTools() {
+    /** Shows [words] to pick from, the first being the one that space takes. With none, shows what was there before. */
+    fun suggest(words: List<String>, onPick: (String) -> Unit) {
+        if (words == suggestions) return
+        suggestions = words
+        if (words.isEmpty()) return if (showingMessage) drawMessage() else showTools()
         removeAllViews()
-        if (collapsed) {
+        val row = LinearLayout(context)
+        words.forEachIndexed { i, word ->
+            val view = TextView(context).apply {
+                text = word
+                gravity = Gravity.CENTER
+                maxLines = 1
+                setTextColor(if (i == 0) colors.onAccent else colors.text)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+                setPadding(dp(14), 0, dp(14), 0)
+                background = keyBackground(if (i == 0) colors.accent else colors.background, colors.pressed)
+                setOnClickListener { tapFeedback(this); onPick(word) }
+            }
+            row.addView(view, LayoutParams(LayoutParams.WRAP_CONTENT, dp(HEIGHT - 4)).apply { setMargins(dp(2), dp(2), dp(2), dp(2)) })
+        }
+        val scroll = HorizontalScrollView(context).apply {
+            isHorizontalScrollBarEnabled = false
+            addView(row)
+        }
+        addView(scroll, LayoutParams(LayoutParams.MATCH_PARENT, dp(HEIGHT)))
+    }
+
+    private fun showTools() {
+        if (suggestions.isNotEmpty()) return
+        removeAllViews()
+        if (collapsed && !keepOpen) {
             val handle = icon(R.drawable.ic_collapse, R.string.toolbar_show) { collapse(false) }
             handle.rotation = 180f
             addView(handle, LayoutParams(LayoutParams.MATCH_PARENT, dp(COLLAPSED)))
@@ -88,7 +128,7 @@ class KeyboardToolbar(
             addView(row)
         }
         addView(scroll, LayoutParams(0, dp(HEIGHT), 1f))
-        addView(icon(R.drawable.ic_collapse, R.string.toolbar_hide) { collapse(true) }, LayoutParams(dp(46), dp(HEIGHT)))
+        if (!keepOpen) addView(icon(R.drawable.ic_collapse, R.string.toolbar_hide) { collapse(true) }, LayoutParams(dp(46), dp(HEIGHT)))
     }
 
     @SuppressLint("ClickableViewAccessibility") // holding is all it does, a click has no meaning
@@ -121,8 +161,14 @@ class KeyboardToolbar(
      */
     fun message(text: String, actions: List<Action> = emptyList(), onClose: (() -> Unit)? = null) {
         removeCallbacks(hideMessage)
-        removeAllViews()
         showingMessage = true
+        drawMessage = { drawMessage(text, actions, onClose) }
+        if (suggestions.isEmpty()) drawMessage()
+        if (onClose == null) postDelayed(hideMessage, if (actions.isEmpty()) SHORT_MILLIS else LONG_MILLIS)
+    }
+
+    private fun drawMessage(text: String, actions: List<Action>, onClose: (() -> Unit)?) {
+        removeAllViews()
         addView(
             TextView(context).apply {
                 accessibilityLiveRegion = ACCESSIBILITY_LIVE_REGION_POLITE
@@ -145,7 +191,6 @@ class KeyboardToolbar(
             },
             LayoutParams(dp(42), dp(HEIGHT)),
         )
-        if (onClose == null) postDelayed(hideMessage, if (actions.isEmpty()) SHORT_MILLIS else LONG_MILLIS)
     }
 
     fun clearMessage() {

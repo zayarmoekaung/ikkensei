@@ -64,6 +64,16 @@ class KeyRecordingTest {
         assertEquals("a👍", replay(recording))
     }
 
+    @Test fun suggestedWordsAreReplayed() {
+        type("အ|ိ|ု|င|်", "burmese_english")
+        recorder.add(KeyStep.Pick("I'll"), "burmese_english")
+        type("ဂ|ိ|ု", "burmese_english")
+        recorder.add(KeyStep.Enter, "burmese_english")
+        val recording = recorder.finish()
+        assertEquals("I'll go⏎", recording?.label)
+        assertEquals("I'll go\n", replay(recording))
+    }
+
     @Test fun nothingTypedIsNoRecording() = assertNull(recorder.finish())
 
     @Test fun unreadableRecordingsAreIgnored() {

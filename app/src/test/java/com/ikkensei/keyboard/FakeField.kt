@@ -7,11 +7,26 @@ import java.lang.reflect.Proxy
 class FakeField {
     val text = StringBuilder()
 
+    /** How much of the end of [text] is still being composed */
+    var composing = 0
+        private set
+
+    fun clear() {
+        text.setLength(0)
+        composing = 0
+    }
+
     val connection = Proxy.newProxyInstance(
         javaClass.classLoader, arrayOf(InputConnection::class.java),
     ) { _, method, args ->
         when (method.name) {
-            "commitText" -> { text.append(args[0]); true }
+            "commitText", "setComposingText" -> {
+                text.setLength(text.length - composing)
+                text.append(args[0])
+                composing = if (method.name == "setComposingText") (args[0] as CharSequence).length else 0
+                true
+            }
+            "finishComposingText" -> { composing = 0; true }
             "getTextBeforeCursor" -> text.takeLast(args[0] as Int)
             "getSelectedText" -> null
             "deleteSurroundingText", "deleteSurroundingTextInCodePoints" ->

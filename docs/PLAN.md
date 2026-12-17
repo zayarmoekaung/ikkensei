@@ -75,13 +75,15 @@ Burmese syllables  ──►  phonetic mapping  ──►  dictionary lookup  �
 
 | Engine | Mapping | Dictionary (on-device) | Size / difficulty |
 |---|---|---|---|
-| **Burmese → English** (the joke) | Burmese syllable → English sound (`ဟယ်လို` → "hello") | Small table of common words plus a phonetic fallback | Small, easiest. **Build first**: it proves the pipeline. |
+| **Burmese → English** (the joke, **done**) | Burmese syllable → English sound (`ဟယ်လို` → "hello") | 44,000 words by sound, plus the word spelled out in Latin letters | Small, easiest. It proves the pipeline. |
 | **Burmese → Japanese** | Burmese syllable → kana (`က`→か, `ကီ`→き …). Burmese and Japanese syllables line up well. | Kana → kanji conversion. Mozc's dictionary (Google, BSD-3) is the realistic source. | Medium. A kana-only version is easy; kanji conversion is the hard part. |
 | **Burmese → Chinese** | Burmese syllable → pinyin with tone. Map Burmese tones (default/`့`/`း`) onto Mandarin's four tones as a convention you design. | Pinyin → hanzi from an open dictionary (e.g. CC-CEDICT, CC BY-SA; check license terms before bundling) | Medium–hard. Many homophones, so candidate ranking matters. |
 
+- [x] **Burmese → English**, the language "ဗမာလို English". `BurmeseSounds` reads the spelling aloud, `EnglishSounds` finds the words that sound closest (every difference has a price, common words get a head start), and `BurmeseEnglishEngine` shows them on the toolbar. Space, enter and punctuation take the first one. Password fields get the plain English keys instead. `tools/make_english_words.py` makes the word list; tune the prices with `EnglishSoundsTest`. Homophones (two/to/too) can only be ordered by how common they are.
+- [ ] Let the previous word help to choose between homophones.
 - [ ] Design and publish the mapping tables as a user-facing "how to type" guide. This is new; nobody has a standard for it.
 - [ ] Ship dictionaries as compressed assets, or as **Play Asset Delivery** packs so the base app stays small (that's still Play, so no `INTERNET` permission is needed).
-- [ ] Check the license of every dictionary before bundling, and credit them all in an in-app "Open-source licenses" screen.
+- [ ] Check the license of every dictionary before bundling, and credit them all in Settings → About → Credits (`assets/credits.txt`).
 - [ ] If any engine uses native code (C/C++ for speed), build it for **16 KB page sizes**. Play requires this for apps targeting Android 15+.
 
 ## Phase 5: getting ready for release (1 week)
@@ -168,6 +170,10 @@ app/src/main/java/com/ikkensei/keyboard/
   engine/InputEngine.kt       engine interface + EngineRegistry (add new engines here)
   engine/DirectEngine.kt      commits keys as typed (English, symbols)
   engine/BurmeseEngine.kt     Burmese in spelling order → Unicode order
+  engine/BurmeseEnglishEngine.kt  English words spelled by sound in Burmese letters
+  engine/BurmeseSounds.kt     how a Burmese spelling sounds, and the same in Latin letters
+  engine/EnglishSounds.kt     finds the English words that sound closest
+  engine/TextBuffer.kt        lets one engine type into another
   ime/KeyboardStyle.kt        light/dark colours, key height and vibration
   sound/KeySounds.kt          plays a key's sound while it is held
   sound/SoundLibrary.kt       built-in sounds and the ones the user added
