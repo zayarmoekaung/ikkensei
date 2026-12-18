@@ -52,6 +52,13 @@ SPECIAL = {"iphone": "iPhone", "wifi": "Wi-Fi", "ok": "OK", "tv": "TV", "usa": "
 
 # Not offered by themselves. Parts of words: nothing is lost by leaving out a few harmless ones.
 RUDE = ("fuck", "shit", "cunt", "nigg", "faggot", "bitch", "whore", "slut", "retard", "cock", "dick", "pussy", "wank", "kike", "spic ", "chink", "porn", "bugger")
+RUDE_WORDS = set("""ass asses asshole assholes arse arses arsehole jackass dumbass badass smartass bastard bastards bollocks damn damned
+goddamn goddamned crap craps crappy piss pisses pissed pissing turd turds fag fags dyke dykes gook gooks coon coons homo homos negro negroes
+negros tranny boob boobs tit tits titty titties blowjob blowjobs orgy orgies orgasm orgasms dildo dildos erotic erotica eroticism horny kinky
+fetish hooker hookers stripper strippers brothel brothels pimp pimps pimping prostitute prostitutes prostitution rape raped rapes raping
+rapist rapists incest incestuous molest molested molester molesters molesting molestation pedophile pedophiles masturbate masturbated
+masturbating masturbation ejaculate ejaculation erection erections penis penises vagina vaginal clitoris semen sperm cum anal anus nipple
+nipples nude nudes nudity nudist topless sexy sexier sexiest sexting sodom sodomy sodomized bondage""".split())
 KEEP = {"cocktail", "cocktails", "peacock", "cockpit", "cockroach", "cockroaches", "hancock", "hitchcock", "dickens"}
 
 
@@ -77,7 +84,7 @@ def main(dictionary, frequencies):
     for word, rank in ranks.items():
         if len(word) == 1 and word not in "ai" or word not in sounds or "." in word or word.startswith("'"):
             continue
-        if any(part in word + " " for part in RUDE) and word not in KEEP:
+        if word in RUDE_WORDS or any(part in word + " " for part in RUDE) and word not in KEEP:
             continue
         shown = SPECIAL.get(word) or (word[0].upper() + word[1:] if word in CAPITALS else word)
         for phones in sounds[word]:

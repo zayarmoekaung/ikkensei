@@ -70,7 +70,7 @@ internal class ChineseWords(private val data: ByteArray) {
         for (start in sounds.indices) {
             if (places[start].isNotEmpty()) findWords(choices, start, places, 0, starts.size - 1, 0, 0)
         }
-        return places.last().take(count).map { Result(it.text, it.pinyin.trim()) }
+        return places.last().filter { it.text !in RUDE }.take(count).map { Result(it.text, it.pinyin.trim()) }
     }
 
     /** Follows every choice for the syllable at [start] + [depth], as long as readings [from]..<[until] go on with it. */
@@ -132,6 +132,11 @@ internal class ChineseWords(private val data: ByteArray) {
     companion object {
         private const val COST_STEP = 50
         private const val KEEP = 40
+
+        /** Rude words that aren't in the dictionary (see the tool), but can be put together from shorter words. */
+        private val RUDE = ("半裸 全裸 裸聊 裸女 裸睡 裸体 裸照 成人电影 臭屁 狗屁 狗日 屁话 屁事 屁眼 屁用 春药 打炮 发骚 风骚 闷骚 骚货 龟头 滚蛋 混蛋 " +
+            "激情戏 贱人 叫床 口交 乱伦 牛逼 泡妞 情色 色狼 色情 日本鬼子 乳头 三级片 三陪 射精 他妈 他妈的 王八 性爱 性伴侣 性感 最性感 性高潮 性幻想 " +
+            "性交 性器官 性骚扰 一夜情 阴部 阴毛 杂种 早泄 支那 做爱").split(' ').toSet()
 
         /** What a price of 1 in [PinyinChoice] is in costs. */
         private const val PRICE = 4000

@@ -78,6 +78,17 @@ class JapaneseWordsTest {
         repeat(300) { convert((0..random.nextInt(12)).joinToString("") { keys.random(random) }) }
     }
 
+    @Test fun rudeWordsAreNotSuggested() {
+        val rude = "せい こう 性交|ご う か ん 強姦|ば い しゅ ん 売春|く そ 糞|れ い ぷ レイプ|せ っ く す セックス|ぽ る の ポルノ"
+        val found = rude.split('|').mapNotNull { line ->
+            val word = line.substringAfterLast(' ')
+            val sounds = line.substringBeforeLast(' ').split(' ').map { listOf(KanaChoice(it, 0f)) }
+            val at = JapaneseWords.words.convert(sounds, 30).indexOfFirst { it.text == word }
+            if (at < 0) null else "$word ${at + 1}"
+        }
+        assertEquals(emptyList<String>(), found)
+    }
+
     @Test fun theEngineWritesNoSpaces() {
         val fake = FakeField()
         val engine = BurmeseJapaneseEngine()

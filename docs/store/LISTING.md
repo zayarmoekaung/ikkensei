@@ -84,7 +84,7 @@ Phone screenshots: 2 to 8, each side 320–3840 px, and no more than twice as ta
 | Privacy policy | https://zayarmoekaung.github.io/ikkensei/privacy/ |
 | Ads | No, the app has no ads |
 | App access | All functionality is available without special access (no login) |
-| Content rating | Category: "All other app types" (utility). No to every question: no violence, sex, language, drugs, gambling, user-to-user chat or sharing location. The launch pad's meme sounds ("fart") are crude humour at most; answer No to crude humour unless the questionnaire's wording clearly covers sound effects. Expected rating: Everyone / PEGI 3. |
+| Content rating | Category: "All other app types". **Downloaded App: Yes**, because Google counts sounds and text inside the app. Then Crude Humor: Yes (the fart sounds). Controlled Substance: Yes (emoji such as 🍺 🚬, and words like "cocaine"). No to Violence, Fear, Sexuality, Gambling and Language: rude and sexual words are kept out of the word lists (`RUDE` in `tools/make_*_words`), and only neutral and health words are left. No to everything outside Downloaded App. |
 | Target audience | 13–15, 16–17 and 18+ (leave out under 13, so the Families policy doesn't apply) |
 | News app | No |
 | Data safety | Does the app collect or share any required user data types? **No.** (No internet permission, no SDKs. Stickers, sounds and launch pad items stay in the app's private storage and never leave the phone, which Play doesn't count as collection.) Then it asks nothing more; publish the "No data collected" label. |

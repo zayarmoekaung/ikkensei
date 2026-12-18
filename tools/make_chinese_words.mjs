@@ -32,6 +32,16 @@ const EXTRA = `
     return { text, amount: +rest.pop(), reading: rest }
 })
 
+// Rude and sexual words are never suggested. Neutral words that only look alike are kept: 性能, 汉奸, 奸商.
+// The single characters go too, or the words would be put together from them again.
+const RUDE = new RegExp([
+    "^[婊嫖妓娼淫奸肏屄屌]$", "他妈", "妈的$", "妈逼", "[傻牛]逼", "狗[屁屎日]", "狗娘", "吃屎", "臭屁", "屁[话事用眼]", "王八", "混蛋", "滚蛋", "杂种", "畜生",
+    "婊子", "[嫖妓娼淫]", "强奸", "轮奸", "通奸", "发骚", "风骚", "闷骚", "骚货", "荡妇", "贱[货人贱]", "犯贱", "乱伦", "裸[体女聊照奔睡]", "[全半]裸",
+    "肛交", "口交", "性交", "做爱", "性爱", "性欲", "情欲", "性高潮", "性幻想", "性趣", "性骚扰", "性器官", "性伴侣", "性感", "叫床", "射精", "精液", "遗精", "早泄",
+    "阳痿", "勃起", "自慰", "打炮", "春药", "阳具", "龟头", "鸡巴", "阴[部茎毛蒂唇]", "乳头", "色情", "情色", "色狼", "艳照", "三级片", "三陪", "成人电影",
+    "猥[亵琐]", "一夜情", "激情戏", "泡妞", "支那", "日本鬼子",
+].join("|"))
+
 const list = fs.readFileSync(process.argv[2], "utf16le").replace("﻿", "").split(/\r?\n/).filter(Boolean).map(line => {
     const [text, amount, isRare, ...reading] = line.trim().split(" ")
     return { text, amount: +amount, isRare: isRare === "1", reading }
@@ -39,7 +49,7 @@ const list = fs.readFileSync(process.argv[2], "utf16le").replace("﻿", "").spli
 
 const words = new Map()
 for (const word of [...list.filter(w => !w.isRare), ...EXTRA]) {
-    if (word.reading.some(s => NO_SYLLABLES.has(s)) || word.text.length !== word.reading.length) continue
+    if (word.reading.some(s => NO_SYLLABLES.has(s)) || word.text.length !== word.reading.length || RUDE.test(word.text)) continue
     const key = word.text + word.reading.join(" ")
     if (!(words.get(key)?.amount > word.amount)) words.set(key, word)
 }

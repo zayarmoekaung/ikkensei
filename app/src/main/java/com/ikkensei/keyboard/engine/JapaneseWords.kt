@@ -81,7 +81,7 @@ internal class JapaneseWords(private val data: ByteArray) {
         }
         return places.last().rows
             .map { Result(it.join(Row::text), it.join(Row::reading), it.cost + costBetween(it.right, sentenceEnd)) }
-            .sortedBy { it.cost }.distinctBy { it.text }.take(count)
+            .filter { it.text !in RUDE }.sortedBy { it.cost }.distinctBy { it.text }.take(count)
     }
 
     /** Puts every kana that can be read in order, so that all ways lead to a later place. */
@@ -190,6 +190,9 @@ internal class JapaneseWords(private val data: ByteArray) {
         private const val COST_STEP = 50
         private const val BASE = 0x3040
         private const val KEEP = 12
+
+        /** Rude words that aren't in the dictionary (see the tool), but can be put together from shorter words. */
+        private val RUDE = "アダルトビデオ 気違い クリトリス 性感 性欲 性交 土人 中出し 中出 ポルノ ラブホテル".split(' ').toSet()
         private const val UNKNOWN = 7000
 
         /** What a price of 1 in [KanaChoice] is in costs. */

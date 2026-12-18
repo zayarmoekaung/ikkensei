@@ -52,6 +52,17 @@ class ChineseWordsTest {
         repeat(300) { convert((0..random.nextInt(20)).joinToString("") { keys.random(random) }) }
     }
 
+    @Test fun rudeWordsAreNotSuggested() {
+        val rude = "ta ma de 他妈的|qiang jian 强奸|xing jiao 性交|zuo ai 做爱|ji nv 妓女|se qing 色情|wang ba dan 王八蛋|hun dan 混蛋|sha bi 傻逼"
+        val found = rude.split('|').mapNotNull { line ->
+            val word = line.substringAfterLast(' ')
+            val sounds = line.substringBeforeLast(' ').split(' ').map { listOf(PinyinChoice(it, 0f)) }
+            val at = ChineseWords.words.convert(sounds, 30).indexOfFirst { it.text == word }
+            if (at < 0) null else "$word ${at + 1}"
+        }
+        assertEquals(emptyList<String>(), found)
+    }
+
     @Test fun theEngineWritesNoSpaces() {
         val fake = FakeField()
         val engine = BurmeseChineseEngine()

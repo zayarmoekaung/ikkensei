@@ -28,6 +28,15 @@ const COST_STEP = 50
 const BASE = 0x3040
 const NOUN = 1851
 
+// Rude and sexual words are never suggested. Neutral words that only look alike are kept: 裸足, ヌードル, 色情報.
+const RUDE = new RegExp([
+    "^(くそ|クソ|糞)(?![尿便])", "胸(くそ|クソ|糞)", "けったくそ", "(ドチャ|バチ|サブカル)クソ", "[キき][チち][ガが][イい]$", "気違い", "^ビッチ$", "ファック(?!ス)", "^支那", "^土人",
+    "(?<!ユニ)セックス", "ポルノ(?!グラフィティ)", "^極?エロ($|[いぅうかきくけさっ本画動漫ゲ可])", "エロチ", "エログロ", "レイプ", "[強輪獣]姦", "相姦", "性交", "売春", "買春", "[淫娼]",
+    "猥[褻談]", "わいせつ", "ワイセツ", "陰[茎核毛]", "ペニス", "クリトリス", "^(ちん|チン)(ぽ|ポ|こ|コ|ちん|チン)$", "^(まんこ|マンコ)$", "オナニー", "自慰(?!隊)", "フェラチオ", "^フェラ$",
+    "射精", "精液", "勃起", "[巨爆]乳", "乳首", "おっぱい", "ヌード(?!ル)", "全裸", "痴[漢女]", "アダルト(ビデオ|サイト|グッズ)", "童貞", "潮吹(?!岩)", "中出(し|$)", "騎乗位", "援交",
+    "[凌陵]辱", "緊縛", "情欲", "性欲", "性感", "色情(?!報)", "愛液", "ラブホ(?!リ)", "ラブホテル", "ソープランド", "デリヘル", "風俗(嬢|店)", "ヤリマン", "^(レズ|ホモ)$",
+].join("|"))
+
 const folder = process.argv[2]
 const byte = cost => Math.min(255, Math.max(0, Math.round(cost / COST_STEP)))
 const katakana = text => text.replace(/[ぁ-ゖ]/g, c => String.fromCharCode(c.charCodeAt(0) + 0x60))
@@ -82,7 +91,7 @@ let leftOut = 0
 for (const word of all.sort((a, b) => a.cost - b.cost)) {
     if (word.cost > MAX_COST) break
     const isLatin = /^[ -~]*$/.test(word.text) // a text of 1 byte would also be taken for katakana
-    if (!/^[ぁ-ゖー]+$/.test(word.reading) || isLatin || Buffer.byteLength(word.text) > 255) { leftOut++; continue }
+    if (!/^[ぁ-ゖー]+$/.test(word.reading) || isLatin || Buffer.byteLength(word.text) > 255 || RUDE.test(word.text)) { leftOut++; continue }
     if (!byReading.has(word.reading)) byReading.set(word.reading, [])
     const words = byReading.get(word.reading)
     if (words.length < MAX_WORDS_PER_READING && !words.some(w => w.text === word.text && w.left === word.left && w.right === word.right)) words.push(word)

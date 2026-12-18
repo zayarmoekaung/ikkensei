@@ -874,7 +874,6 @@
 @rxbik arabic 88
 @rxbz arabs 92
 @rxd arid 103
-@s ass 64
 @sEt asset 89
 @sEts assets 88
 @sRten ascertain 100
@@ -882,8 +881,6 @@
 @sbEstxs asbestos 99
 @sfclt asphalt 99
 @sfiksyetid asphyxiated 107
-@shol asshole 72
-@sholz assholes 85
 @sk ask 55
 @skAt ascot 105
 @skiN asking 64
@@ -918,7 +915,6 @@
 @sxdz acids 100
 @sxnIn asinine 105
 @sxton acetone 106
-@sxz asses 85
 @t at 40
 @tAl atoll 107
 @tIm@tR antimatter 99
@@ -1405,11 +1401,8 @@ Arnt aren't 58
 Arnxld arnold 86
 Arny arnie 93
 ArpyEm rpm 104
-Ars arse 85
 ArsElf ourself 104
 ArsElvz ourselves 71
-Arshol arsehole 95
-Arsiz arses 102
 Arsxn arson 92
 Arsxnik arsenic 97
 Arsxnist arsonist 99
@@ -3175,7 +3168,6 @@ J@gwArz jaguars 106
 J@gxd jagged 101
 J@k jack 64
 J@k jacques 88
-J@k@s jackass 90
 J@kh@mR jackhammer 103
 J@kiN jacking 100
 J@kit jacket 76
@@ -3943,7 +3935,6 @@ R err 93
 R or 45
 R ur 101
 R@pxho arapaho 108
-RAtisizxm eroticism 106
 RCxn urchin 101
 RCxnz urchins 104
 REgxno oregano 103
@@ -5422,7 +5413,6 @@ b@bxlonyxnz babylonians 108
 b@bz babs 98
 b@d bad 54
 b@d@s bad-ass 100
-b@d@s badass 92
 b@dR bader 107
 b@dl@ndz badlands 103
 b@dly badly 76
@@ -5603,8 +5593,6 @@ b@skxt basket 84
 b@skxtbcl basketball 83
 b@skxts baskets 96
 b@st bast 107
-b@stRd bastard 68
-b@stRdz bastards 78
 b@stil bastille 101
 b@stx basta 103
 b@stxn bastien 106
@@ -5731,7 +5719,6 @@ bAn bon 87
 bAn bonn 105
 bAn bonne 104
 bAnd bond 80
-bAndiJ bondage 97
 bAndiN bonding 93
 bAndid bonded 95
 bAndxd bonded 95
@@ -6355,9 +6342,7 @@ bUSArd bouchard 108
 bUSx boucher 107
 bUT booth 81
 bUTs booths 101
-bUb boob 93
 bUby booby 95
-bUbz boobs 85
 bUd booed 106
 bUdOr boudoir 102
 bUdizxm buddhism 99
@@ -6626,7 +6611,6 @@ bcgz bogs 103
 bcl ball 68
 bcl bawl 106
 bclR baller 104
-bclcks bollocks 89
 bcld bald 86
 bcld balled 107
 bcldR balder 107
@@ -7297,8 +7281,6 @@ blitsxn blitzen 105
 blizRd blizzard 96
 blizRdz blizzards 107
 blo blow 68
-bloJAb blowjob 97
-bloJAbz blowjobs 103
 bloR blower 100
 bloWt blowout 100
 blod blowed 105
@@ -7485,8 +7467,6 @@ brANkItxs bronchitis 104
 brANko bronco 100
 brANkoz broncos 108
 brANks bronx 93
-brATxl brothel 91
-brATxlz brothels 100
 brAdRik broderick 103
 brAdrik broderick 103
 brAdsky brodsky 107
@@ -8257,8 +8237,6 @@ crEdy already 56
 crEgxno oregano 103
 crEstyz orestes 104
 crIxn orion 93
-crJy orgy 95
-crJyz orgies 102
 crTo ortho 103
 crTxdAks orthodox 97
 crTxdAksy orthodoxy 108
@@ -8292,8 +8270,6 @@ crg org 106
 crg@nik organic 87
 crg@nikly organically 106
 crg@niks organics 108
-crg@zxm orgasm 91
-crg@zxmz orgasms 98
 crgxn organ 85
 crgxnIz organize 89
 crgxnIzR organizer 101
@@ -8475,9 +8451,7 @@ d@lyxns dalliance 107
 d@m dam 87
 d@m damm 107
 d@m damme 105
-d@m damn 60
 d@md dammed 107
-d@md damned 79
 d@miJ damage 75
 d@miJd damaged 83
 d@miJiN damaging 95
@@ -9018,8 +8992,6 @@ dIiN dyeing 106
 dIiN dying 70
 dIits diets 102
 dIk dike 105
-dIk dyke 95
-dIks dykes 103
 dIl dial 85
 dIlUt dilute 105
 dIlUtxd diluted 104
@@ -9359,7 +9331,6 @@ d^m dum 94
 d^m dumb 74
 d^mR dumber 98
 d^mb@s dumb-ass 96
-d^mb@s dumbass 94
 d^mbEl dumbbell 106
 d^mbo dumbo 100
 d^mbxldcr dumbledore 103
@@ -9802,8 +9773,6 @@ dilUkx deluca 102
 dilUt dilute 105
 dilUtxd diluted 104
 dilbRt dilbert 104
-dildo dildo 99
-dildoz dildos 105
 dile delay 83
 diled delayed 88
 dileiN delaying 99
@@ -11188,8 +11157,6 @@ enSxnt ancient 75
 enSxnts ancients 97
 ensly ainsley 104
 ent ain't 62
-enxl anal 94
-enxs anus 97
 eoEl aol 108
 eojAmx aoyama 103
 eoky aoki 101
@@ -11266,8 +11233,6 @@ f@brxket fabricate 103
 f@bry fabri 106
 f@byn fabien 104
 f@d fad 97
-f@g fag 89
-f@gz fags 95
 f@kCUxl factual 103
 f@kSxn faction 98
 f@kSxnz factions 100
@@ -11597,7 +11562,6 @@ fEstxvxl festival 81
 fEstxvxlz festivals 99
 fEt fett 108
 fEtA feta 107
-fEtiS fetish 96
 fEz fez 95
 fEzxnt pheasant 99
 fEzxnts pheasants 104
@@ -13394,8 +13358,6 @@ gAbz gobs 108
 gAd God 50
 gAdRd goddard 101
 gAdd@m goddam 98
-gAdd@m goddamn 72
-gAdd@md goddamned 94
 gAdd@mit goddammit 92
 gAdfADR godfather 89
 gAdfry godfrey 96
@@ -14528,7 +14490,6 @@ gudy goodie 102
 gudy goody 94
 gudyz goodies 97
 gudz goods 81
-guk gook 102
 guptx gupta 97
 gurme gourmet 96
 gustAf gustav 94
@@ -15816,7 +15777,6 @@ hcrnbloR hornblower 101
 hcrnd horned 104
 hcrnit hornet 98
 hcrnxts hornets 103
-hcrny horny 87
 hcrnz horns 86
 hcroits horowitz 103
 hcrs hoarse 102
@@ -16186,7 +16146,6 @@ homly homely 102
 hommed home-made 102
 hommed homemade 91
 hommekR homemaker 105
-homo homo 91
 homonR homeowner 103
 homonRz homeowners 104
 homosEkSU@lxty homosexuality 97
@@ -16241,8 +16200,6 @@ hudz hoods 98
 hufs hoofs 108
 huk hook 77
 huk hooke 108
-hukR hooker 86
-hukRz hookers 92
 huk^p hookup 101
 hukiN hooking 93
 huks hooks 93
@@ -16490,7 +16447,6 @@ iCiz itches 100
 iCxz itches 100
 iCy itchy 92
 iCykAwA ichikawa 106
-iJ@kjUlet ejaculate 104
 iJEkSxn ejection 104
 iJEkt eject 99
 iJEktid ejected 101
@@ -17777,8 +17733,6 @@ insEntiv incentive 96
 insEntivz incentives 104
 insEpRxbxl inseparable 97
 insEpSxn inception 105
-insEsCwxs incestuous 105
-insEst incest 99
 insEsxnt incessant 103
 insEsxntly incessantly 104
 insId inside 60
@@ -18294,13 +18248,9 @@ irAn iran 90
 irAnyxn iranian 96
 irAnyxnz iranians 102
 irAs eros 100
-irAtik erotic 91
-irAtikx erotica 104
 irEgjxlErxty irregularity 107
 irEgjxlErxtyz irregularities 102
 irEgjxlR irregular 95
-irEkSxn erection 95
-irEkSxnz erections 106
 irEkt erect 98
 irEktid erected 100
 irEktxd erected 100
@@ -20295,10 +20245,8 @@ kUlyo coolio 107
 kUlz cools 99
 kUmAr kumar 92
 kUmz coombs 106
-kUn coon 101
 kUnts koontz 108
 kUny cooney 106
-kUnz coons 107
 kUo kuo 103
 kUp coop 91
 kUp coupe 101
@@ -20444,7 +20392,6 @@ k^lxd khaled 101
 k^lxn cullen 97
 k^ly cully 102
 k^m come 41
-k^m cum 94
 k^mAn come-on 106
 k^mR comer 102
 k^mRz comers 107
@@ -20859,7 +20806,6 @@ kiNdxm kingdom 78
 kiNdxmz kingdoms 96
 kiNko kinko 107
 kiNks kinks 101
-kiNky kinky 95
 kiNly kingly 108
 kiNmxn kingman 105
 kiNpin kingpin 101
@@ -21170,7 +21116,6 @@ klIn klein 93
 klIn kline 105
 klIs kleiss 106
 klIst kleist 107
-klItcris clitoris 101
 klIv clive 90
 klIxnt client 72
 klIxntEl clientele 97
@@ -21620,9 +21565,6 @@ kr@nstxn cranston 103
 kr@nts krantz 105
 kr@ny cranny 105
 kr@nz kranz 107
-kr@p crap 71
-kr@ps craps 99
-kr@py crappy 89
 kr@s crass 101
 kr@vits kravitz 100
 krAC crotch 95
@@ -24837,10 +24779,6 @@ m@skxt mascot 95
 m@st mast 97
 m@stEktxmy mastectomy 107
 m@stR master 65
-m@stRbeSxn masturbation 97
-m@stRbet masturbate 96
-m@stRbetiN masturbating 98
-m@stRbetid masturbated 104
 m@stRd mastered 95
 m@stRfxl masterful 103
 m@stRiN mastering 105
@@ -26681,7 +26619,6 @@ mohit mohit 106
 mohyt mohit 106
 mokx mocha 100
 mol mole 86
-molEsteSxn molestation 104
 mold mold 90
 mold mould 98
 moldAvyx moldavia 108
@@ -26952,11 +26889,6 @@ mxlEkjxlR molecular 94
 mxlEnyx millennia 99
 mxlEnyxm millennium 94
 mxlEryx malaria 95
-mxlEst molest 102
-mxlEstR molester 101
-mxlEstRz molesters 107
-mxlEstiN molesting 102
-mxlEstid molested 97
 mxlEvxlxnt malevolent 104
 mxlIn malign 107
 mxlInd maligned 107
@@ -27549,12 +27481,8 @@ nUbRg newberg 107
 nUbcrn newborn 94
 nUbcrnz newborns 105
 nUby newbie 98
-nUd nude 89
-nUdist nudist 102
-nUdity nudity 97
 nUdxl noodle 92
 nUdxlz noodles 87
-nUdz nudes 103
 nUf@Ngxld newfangled 108
 nUfWnd newfound 101
 nUfxndlxnd newfoundland 103
@@ -27857,8 +27785,6 @@ nipR nipper 104
 nipiN nipping 104
 nips nips 104
 nipt nipped 104
-nipxl nipple 94
-nipxlz nipples 92
 nipy nippy 105
 nir near 67
 nirR nearer 93
@@ -28061,9 +27987,6 @@ nydxlwRk needlework 107
 nydxlz needles 89
 nydy needy 93
 nydz needs 63
-nygro negro 90
-nygroz negroes 96
-nygroz negros 108
 nyk@p kneecap 103
 nyk@ps kneecaps 104
 nyko nico 91
@@ -28875,10 +28798,6 @@ pEdlR peddler 101
 pEdlRz peddlers 107
 pEdliN pedaling 106
 pEdliN peddling 101
-pEdofIl pedophile 97
-pEdofIlz pedophiles 103
-pEdxfil pedophile 97
-pEdxfilz pedophiles 103
 pEdxgry pedigree 100
 pEdxl pedal 93
 pEdxl peddle 103
@@ -29843,9 +29762,6 @@ pilo pillow 84
 piloz pillows 93
 pilz pills 77
 pilzbEry pillsbury 107
-pimp pimp 87
-pimpiN pimping 101
-pimps pimps 98
 pimpxl pimple 100
 pimpxlz pimples 101
 pin pin 82
@@ -29888,10 +29804,6 @@ piryxd period 76
 piryxdz periods 93
 pirz peers 95
 pirz piers 99
-pis piss 77
-pisiN pissing 89
-pisiz pisses 94
-pist pissed 77
 pistxl pistol 85
 pistxlz pistols 95
 pistxn piston 102
@@ -30395,9 +30307,6 @@ prAspRxs prosperous 96
 prAst prost 106
 prAstet prostate 96
 prAstret prostrate 105
-prAstxtUSxn prostitution 91
-prAstxtUt prostitute 86
-prAstxtUts prostitutes 91
 prAsxkjUSxn prosecution 86
 prAsxkjUSxnz prosecutions 106
 prAsxkjUt prosecute 93
@@ -31292,8 +31201,6 @@ pynEdx pineda 107
 pyn^t peanut 86
 pyn^ts peanuts 89
 pyncCEt pinochet 105
-pynis penis 82
-pynisiz penises 98
 pyno pino 102
 pynoSe pinochet 105
 pynx pina 102
@@ -32510,12 +32417,6 @@ renz raines 97
 renz rains 88
 renz reigns 100
 renz reins 96
-rep rape 79
-repiN raping 94
-repist rapist 91
-repists rapists 99
-reps rapes 98
-rept raped 81
 res race 71
 resR racer 96
 resRz racers 100
@@ -34353,7 +34254,6 @@ sAdAt sadat 106
 sAdRiN soldering 107
 sAdx sada 104
 sAdxm saddam 94
-sAdxmy sodomy 102
 sAfmcr sophomore 95
 sAft soft 75
 sAftR softer 95
@@ -34504,12 +34404,8 @@ sEksist sexist 96
 sEksiz sexes 101
 sEksizxm sexism 105
 sEkslis sexless 107
-sEkstiN sexting 104
 sEkstxn sexton 105
 sEksxz sexes 101
-sEksy sexy 76
-sEksyR sexier 99
-sEksyxst sexiest 98
 sEkt sect 94
 sEktR sector 86
 sEktRz sectors 100
@@ -35495,8 +35391,6 @@ scNrItiN songwriting 105
 scNz songs 77
 scd sawed 103
 scd^st sawdust 100
-scdxm sodom 100
-scdxmIzd sodomized 107
 scdy saudi 95
 scdyz saudis 106
 scfbcl softball 96
@@ -36665,7 +36559,6 @@ smAk smock 105
 smArmy smarmy 107
 smArt smart 68
 smArt@s smart-ass 99
-smArt@s smartass 100
 smArtR smarter 85
 smArtfon smartphone 104
 smArtly smartly 105
@@ -37122,7 +37015,6 @@ spR@dik sporadic 106
 spRd spurred 106
 spRiN spring 75
 spRiNz springs 87
-spRm sperm 87
 spRn spurn 107
 spRnd spurned 105
 spRt spurt 103
@@ -38016,8 +37908,6 @@ striktxst strictest 104
 strikxn stricken 99
 strinJxnt stringent 107
 strip strip 81
-stripR stripper 89
-stripRz strippers 95
 stripiN stripping 96
 strips strips 96
 stript stripped 91
@@ -38607,7 +38497,6 @@ symx sema 106
 symx sima 102
 symxn seaman 96
 symxn seamen 102
-symxn semen 92
 symy simi 104
 symz seams 99
 symz seems 62
@@ -38907,7 +38796,6 @@ tApiNz toppings 104
 tApik topic 87
 tApiks topics 98
 tApikxl topical 104
-tAplxs topless 97
 tAps tops 88
 tApsOl topsoil 108
 tApsy topsy 106
@@ -39774,8 +39662,6 @@ tiry teary 107
 tirz tears 76
 tisjU tissue 84
 tisjUz tissues 95
-tit tit 93
-tits tits 83
 tivo tivo 103
 tivxly tivoli 106
 tiwAnx tijuana 98
@@ -41182,8 +41068,6 @@ vurhyz voorhees 105
 vutcn vuitton 106
 vwAlA voila 95
 vwAr voir 107
-vxJInx vagina 88
-vxJInxl vaginal 98
 vxhymxntly vehemently 107
 vxlAsxty velocity 94
 vxlEnsyx valencia 99
@@ -43685,7 +43569,6 @@ yCy ichi 98
 yDR either 62
 yEmEs ems 99
 yEspyEn espn 103
-yJ@kjUleSxn ejaculation 104
 yJipt egypt 85
 yJxpt egypt 85
 yJxs aegis 107
