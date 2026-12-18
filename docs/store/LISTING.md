@@ -36,8 +36,8 @@ Everything to paste into Play Console for the first release. Pictures are next t
 
 **Category:** Tools
 **Tags:** Keyboard, Privacy (pick what Play offers)
-**Contact email:** _(required; pick the address to show publicly)_
-**Privacy policy URL:** _(the hosted `docs/PRIVACY_POLICY.md`)_
+**Contact email:** zayarmoekaung0@gmail.com
+**Privacy policy URL:** https://zayarmoekaung.github.io/ikkensei/privacy/
 
 ## Burmese listing (add as a translation: Store listing → Manage translations → my-MM)
 
@@ -81,7 +81,7 @@ Phone screenshots: 2 to 8, each side 320–3840 px, and no more than twice as ta
 
 | Form | Answer |
 |---|---|
-| Privacy policy | The hosted URL of `docs/PRIVACY_POLICY.md` |
+| Privacy policy | https://zayarmoekaung.github.io/ikkensei/privacy/ |
 | Ads | No, the app has no ads |
 | App access | All functionality is available without special access (no login) |
 | Content rating | Category: "All other app types" (utility). No to every question: no violence, sex, language, drugs, gambling, user-to-user chat or sharing location. The launch pad's meme sounds ("fart") are crude humour at most; answer No to crude humour unless the questionnaire's wording clearly covers sound effects. Expected rating: Everyone / PEGI 3. |

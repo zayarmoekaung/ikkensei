@@ -104,7 +104,7 @@ Burmese syllables  ──►  phonetic mapping  ──►  dictionary lookup  �
 - [ ] `targetSdk` must meet Play's current requirement (API 36 in this scaffold; check the Play Console's "target API level" notice before each release).
 
 **Privacy and legal**
-- [ ] Host the privacy policy (`docs/PRIVACY_POLICY.md`) at a public URL, e.g. GitHub Pages. Play requires a URL.
+- [x] Host the privacy policy: GitHub Pages serves `docs/` (branch `main`), so `docs/PRIVACY_POLICY.md` is at https://zayarmoekaung.github.io/ikkensei/privacy/. Change its date when it changes.
 - [ ] Settle the app name: search Play and trademarks for "Ikkensei".
 - [ ] Decide `applicationId` for good: `com.ikkensei.keyboard` can't change after the first upload.
 
@@ -215,5 +215,5 @@ app/src/main/java/com/ikkensei/keyboard/
   settings/SettingsFragment.kt  settings pages, including first-run setup
   settings/SettingsActivity.kt  hosts the pages, the splash screen and the try-it field
 app/src/main/res/xml/method.xml   IME declaration (languages are picked inside Ikkensei)
-docs/PRIVACY_POLICY.md            draft policy to host for Play
+docs/PRIVACY_POLICY.md            privacy policy, served by GitHub Pages
 ```

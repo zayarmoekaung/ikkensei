@@ -1,8 +1,11 @@
+---
+title: Ikkensei Keyboard privacy policy
+permalink: /privacy/
+---
+
 # Ikkensei Keyboard: privacy policy
 
-_Draft. Fill in the date and contact details, then host it at a public URL for Google Play._
-
-**Last updated:** YYYY-MM-DD
+**Last updated:** 18 December 2026
 
 Ikkensei Keyboard ("the app") is built to keep what you type private.
 
@@ -37,4 +40,4 @@ The app is not directed at children under 13.
 If this policy changes, the updated version will be posted at this URL with a new date.
 
 ## Contact
-<your contact email>
+Questions about this policy: zayarmoekaung0@gmail.com
