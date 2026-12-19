@@ -43,6 +43,8 @@ import com.ikkensei.keyboard.settings.SettingsActivity
 import com.ikkensei.keyboard.sound.InstalledPack
 import com.ikkensei.keyboard.sound.KeySounds
 import com.ikkensei.keyboard.sound.SoundPacks
+import com.ikkensei.keyboard.theme.Theme
+import com.ikkensei.keyboard.theme.Themes
 import java.io.File
 import java.security.SecureRandom
 import kotlin.random.Random
@@ -85,6 +87,7 @@ class IkkenseiImeService : InputMethodService() {
 
     private var sounds: KeySounds? = null
     private var soundPack: InstalledPack? = null
+    private lateinit var theme: Theme
 
     private val settings by lazy { KeyboardSettings(this) }
     private val recentEmoji by lazy { RecentEmoji(this) }
@@ -140,6 +143,7 @@ class IkkenseiImeService : InputMethodService() {
 
     override fun onCreate() {
         super.onCreate()
+        Themes(this).adoptOldSounds(settings)
         loadSettings()
         loadLaunchPadSounds()
         settings.prefs.registerOnSharedPreferenceChangeListener(onSettingChanged)
@@ -164,9 +168,10 @@ class IkkenseiImeService : InputMethodService() {
         )
         engine = createEngine()
         sounds?.close()
-        soundPack = if (settings.sound) settings.soundPack?.let(SoundPacks(this)::find) else null
+        theme = Themes(this).findOrDefault(settings.themeId).theme
+        soundPack = if (settings.sound) theme.soundPack?.let(SoundPacks(this)::find) else null
         sounds = if (settings.sound) {
-            KeySounds(this, settings.keySounds, settings.defaultKeySound, soundPack, hideKeys = { inPasswordField || keysArePrivate })
+            KeySounds(this, theme = theme, pack = soundPack, hideKeys = { inPasswordField || keysArePrivate })
         } else {
             null
         }
@@ -191,7 +196,7 @@ class IkkenseiImeService : InputMethodService() {
     private fun createEngine() = EngineRegistry.create(language.engineId, settings.engineOptions)
 
     override fun onCreateInputView(): View {
-        val style = KeyboardStyle.from(this, settings)
+        val style = KeyboardStyle.from(this, settings, theme)
         keyboardView = KeyboardView(this, style, ::onKey, ::showLanguagePicker, sounds, soundPack = soundPack?.pack)
         val toolbar = KeyboardToolbar(
             this, style, tools,
@@ -277,6 +282,7 @@ class IkkenseiImeService : InputMethodService() {
         if (keysArePrivate && settings.shuffleKeys) newShuffle() else shuffleSeed = null
         keyboardView.hideNames = keysArePrivate && settings.hideKeyNames
         keyboardView.showSoundLabels = !keysArePrivate
+        keyboardView.anonymous = keysArePrivate
         frame.toolbar.refresh()
     }
 
@@ -394,7 +400,7 @@ class IkkenseiImeService : InputMethodService() {
     private fun showMedia() {
         finishWord()
         shift.reset()
-        val panel = MediaPanel(this, KeyboardStyle.from(this, settings), language.lettersLabel, mediaActions)
+        val panel = MediaPanel(this, KeyboardStyle.from(this, settings, theme), language.lettersLabel, mediaActions)
         keyboardView.showPanel(panel, language)
         panel.open(mediaTab)
     }
@@ -442,7 +448,7 @@ class IkkenseiImeService : InputMethodService() {
         if (wanted == loadedLaunchPadSounds) return
         loadedLaunchPadSounds = wanted
         launchPadSounds?.close()
-        launchPadSounds = if (wanted.isEmpty()) null else KeySounds(this, wanted, null, null, hideKeys = { false })
+        launchPadSounds = if (wanted.isEmpty()) null else KeySounds(this, wanted, hideKeys = { false })
     }
 
     private fun toggleLaunchPad() {
@@ -453,7 +459,7 @@ class IkkenseiImeService : InputMethodService() {
 
     private fun showLaunchPad() {
         val view = if (launchPad.isOpen) {
-            LaunchPadView(this, KeyboardStyle.from(this, settings), launchPad, launchPadListener)
+            LaunchPadView(this, KeyboardStyle.from(this, settings, theme), launchPad, launchPadListener)
         } else {
             null
         }

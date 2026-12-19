@@ -18,6 +18,7 @@ import com.ikkensei.keyboard.launchpad.LaunchPad
 import com.ikkensei.keyboard.sound.KeySound
 import com.ikkensei.keyboard.sound.KeySounds
 import com.ikkensei.keyboard.sound.SoundLibrary
+import com.ikkensei.keyboard.theme.Themes
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -31,6 +32,7 @@ abstract class SoundPickingPage(@LayoutRes layout: Int) : Fragment(layout) {
 
     protected val settings by lazy { KeyboardSettings(requireContext()) }
     protected val library by lazy { SoundLibrary(requireContext().applicationContext) }
+    protected val themes by lazy { Themes(requireContext().applicationContext) }
     private var target: Target? = null
     private var sheet: PickerSheet? = null
     private var preview: MediaPlayer? = null
@@ -48,7 +50,9 @@ abstract class SoundPickingPage(@LayoutRes layout: Int) : Fragment(layout) {
     /** Name of the choice to have no sound of its own. */
     protected abstract fun noSoundName(target: Target): Int
     protected abstract fun refresh()
-    protected open fun decorate(sheet: PickerSheet, target: Target) = Unit
+
+    /** Nothing uses the removed sound any more, also not what the page has loaded. */
+    protected open fun onSoundRemoved() = Unit
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -80,7 +84,6 @@ abstract class SoundPickingPage(@LayoutRes layout: Int) : Fragment(layout) {
         val current = currentSound(newTarget)
         val context = requireContext()
         val sheet = PickerSheet(context, sheetTitle(newTarget), getString(R.string.sound_hint), columns = 3)
-        decorate(sheet, newTarget)
 
         sheet.add(PickerTile(context, WaveformView(context), WAVEFORM_DP, getString(noSoundName(newTarget))), picked = current == null) {
             stopPreview()
@@ -157,9 +160,11 @@ abstract class SoundPickingPage(@LayoutRes layout: Int) : Fragment(layout) {
             .setNegativeButton(R.string.cancel, null)
             .setPositiveButton(R.string.remove) { _, _ ->
                 stopPreview()
-                settings.clearKeySounds(sound.id)
+                themes.forgetSound(sound.id)
+                settings.useTheme(themes.findOrDefault(settings.themeId).id)
                 LaunchPad(requireContext()).clearSound(sound.id)
                 library.remove(sound)
+                onSoundRemoved()
                 refresh()
                 choose(target)
             }

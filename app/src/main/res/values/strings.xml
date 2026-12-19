@@ -77,6 +77,15 @@
     <string name="category_languages">Languages</string>
     <string name="languages">Your languages</string>
     <string name="languages_keep_one">Keep at least one language on</string>
+    <string name="languages_built_in">Built in</string>
+    <string name="languages_added">Added by you</string>
+    <string name="language_add">Add a language</string>
+    <string name="language_add_summary">A language pack: a .zip from your phone</string>
+    <string name="language_remove">Remove a language</string>
+    <string name="language_remove_detail">The zip file you added it from stays on your phone.</string>
+    <string name="language_adding">Adding the language…</string>
+    <string name="language_added">%s is ready on the keyboard</string>
+    <string name="language_add_failed">Can\'t add this language</string>
     <string name="ultra_privacy">Ultra privacy</string>
     <string name="shuffle_mode">Shuffle mode</string>
     <string name="shuffle_mode_summary">Mixes up the keys when the keyboard opens and again every few taps, so nobody can tell what you type from where you tap</string>
@@ -87,28 +96,115 @@
     <string name="private_fields_all">All fields</string>
     <string name="peek">Hold to see the key names</string>
     <string name="category_look">Look and feel</string>
-    <string name="theme">Theme</string>
-    <string name="theme_system">Same as phone</string>
-    <string name="theme_light">Light</string>
-    <string name="theme_dark">Dark</string>
+    <string name="themes">Themes</string>
+    <string name="themes_summary">%s. Colours, shapes, textures and sounds</string>
+    <string name="brightness">Light or dark</string>
+    <string name="brightness_system">Same as phone</string>
+    <string name="brightness_light">Light</string>
+    <string name="brightness_dark">Dark</string>
+    <string name="theme_in_use">In use</string>
+    <string name="theme_own">Your own</string>
+    <string name="theme_adopted">My sounds</string>
+    <string name="theme_new_name">My theme</string>
+    <string name="theme_copy_name">My %s</string>
+    <string name="theme_make">Make your own</string>
+    <string name="theme_make_detail">Start with plain keys</string>
+    <string name="theme_customize">Customize</string>
+    <string name="theme_rename">Rename</string>
+    <string name="theme_export">Export</string>
+    <string name="theme_exporting">Saving the theme…</string>
+    <string name="theme_exported">Saved. You can share the file from your phone\'s file app.</string>
+    <string name="theme_export_failed">Can\'t save the theme there</string>
+    <string name="theme_import">Import</string>
+    <string name="theme_importing">Importing theme…</string>
+    <string name="theme_import_failed">Can\'t import this theme</string>
+    <string name="theme_remove_detail">This can\'t be undone, unless you exported it.</string>
+    <string name="theme_editor">Customize theme</string>
+    <string name="undo">Undo</string>
+    <string name="theme_all_keys">All keys</string>
+    <string name="theme_letters">Letters</string>
+    <string name="theme_special">Other keys</string>
+    <string name="theme_background">Background</string>
+    <string name="theme_keys">%d keys</string>
+    <string name="tab_color">Colour</string>
+    <string name="tab_shape">Shape</string>
+    <string name="tab_texture">Texture</string>
+    <string name="tab_size">Size</string>
+    <string name="tab_text">Text</string>
+    <string name="tab_sound">Sound</string>
+    <string name="color_key">Key</string>
+    <string name="color_background">Background</string>
+    <string name="color_gradient">Fades to</string>
+    <string name="color_text">Text</string>
+    <string name="color_border">Border</string>
+    <string name="color_glow">Glow</string>
+    <string name="color_automatic">Automatic</string>
+    <string name="color_none">None</string>
+    <string name="color_custom">Choose any colour</string>
+    <string name="color_hue">Colour</string>
+    <string name="color_saturation">Strength</string>
+    <string name="color_brightness">Brightness</string>
+    <string name="color_opacity">Opacity</string>
+    <string name="theme_slider">%1$s: %2$d</string>
+    <string name="theme_depth">Height above the keyboard</string>
+    <string name="theme_border_width">Border width</string>
+    <string name="theme_strength">Texture strength (%)</string>
+    <string name="theme_width">Width (%)</string>
+    <string name="theme_height">Height (%)</string>
+    <string name="theme_text_size">Text size (%)</string>
+    <string name="theme_reset">Reset these keys</string>
+    <string name="theme_reset_background">Reset the background</string>
+    <string name="texture_picture">Picture</string>
+    <string name="font_sample">Aa က</string>
+    <string-array name="key_shapes">
+        <item>Rounded</item>
+        <item>Square</item>
+        <item>Soft</item>
+        <item>Pill</item>
+        <item>Circle</item>
+        <item>Cut</item>
+        <item>Hexagon</item>
+        <item>Diamond</item>
+        <item>Ticket</item>
+        <item>Cat</item>
+        <item>Ghost</item>
+        <item>Cloud</item>
+        <item>Heart</item>
+        <item>Star</item>
+        <item>Flower</item>
+    </string-array>
+    <string-array name="key_textures">
+        <item>Glass</item>
+        <item>Paper</item>
+        <item>Wood</item>
+        <item>Metal</item>
+        <item>Leather</item>
+        <item>Marble</item>
+        <item>Carbon</item>
+        <item>Circuit</item>
+        <item>Stars</item>
+        <item>Dots</item>
+        <item>Stripes</item>
+        <item>Checks</item>
+        <item>Scanlines</item>
+    </string-array>
+    <string-array name="key_fonts">
+        <item>Normal</item>
+        <item>Bold</item>
+        <item>Serif</item>
+        <item>Typed</item>
+        <item>Handwriting</item>
+    </string-array>
+    <string name="key_sounds_help">A sound pack covers the whole keyboard. Keys with a sound of their own use that instead. In password fields, and while ultra privacy is at work, every key makes the same click.</string>
+    <string name="sound_of">%1$s: %2$s</string>
+    <string name="sound_pack_of">Sound pack: %s</string>
+    <string name="sound_from_pack">From the pack</string>
     <string name="key_height">Key height</string>
     <string name="key_height_short">Short</string>
     <string name="key_height_normal">Normal</string>
     <string name="key_height_tall">Tall</string>
     <string name="vibrate">Vibrate on key press</string>
     <string name="sound">Sound on key press</string>
-    <string name="key_sounds">Key sounds</string>
-    <string name="key_sounds_none">Sound packs, or a sound for each key</string>
-    <plurals name="key_sounds_count">
-        <item quantity="one">%d key has its own sound</item>
-        <item quantity="other">%d keys have their own sound</item>
-    </plurals>
-    <string name="key_sounds_help">Pick a sound pack for the whole keyboard, or tap a key to give it its own sound. Coloured keys have their own. In password fields, and while ultra privacy is at work, every key makes the same click.</string>
-    <string name="key_sounds_default">All other keys: %s</string>
-    <string name="key_sounds_reset">Reset all keys</string>
-    <string name="key_sounds_reset_question">Reset all keys to the standard click?</string>
-    <string name="key_sounds_reset_detail">Sounds and packs you added stay available.</string>
-    <string name="reset">Reset</string>
     <string name="cancel">Cancel</string>
     <string name="remove">Remove</string>
     <string name="done">Done</string>
@@ -131,9 +227,6 @@
     <string name="sound_pack_failed_reason">The problem: %s.</string>
     <string name="sound_pack_remove_detail">The zip file you imported it from stays on your phone.</string>
     <string name="sound_for_key">Sound for %s</string>
-    <string name="sound_for_other_keys">Sound for all other keys</string>
-    <string name="sound_standard">Standard click</string>
-    <string name="sound_standard_short">Standard</string>
     <string name="sound_same_as_others">Same as rest</string>
     <string name="sound_add">Add yours</string>
     <string name="sound_hint">Tap one to hear it and use it</string>

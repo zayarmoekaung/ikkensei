@@ -1,0 +1,17 @@
+{
+  "type": "theme",
+  "name": "Galaxy",
+  "description": "Glass keys floating in space",
+  "background": {
+    "color": "#1B1147",
+    "color2": "#04030F",
+    "texture": "stars",
+    "texture_strength": 100
+  },
+  "keys": {
+    "default": {"color": "#33FFFFFF", "color2": "#14FFFFFF", "text": "#FFFFFF", "shape": "soft", "border": "#66FFFFFF", "sound": "organ"},
+    "special": {"color": "#448E7BFF", "color2": "#1F8E7BFF", "border": "#998E7BFF", "text": "#DAD4FF", "sound": "drum"},
+    "space": {"color": "#884FC3F7", "color2": "#88B388FF", "text": "#FFFFFF", "shape": "pill", "border": "#AAFFFFFF", "glow": "#7C9BFF", "sound": "drum"},
+    "enter": {"color": "#FFD54F", "color2": "#FF8A65", "text": "#3B1F00", "shape": "star", "border": "none", "glow": "#FFD54F", "sound": "bell"}
+  }
+}

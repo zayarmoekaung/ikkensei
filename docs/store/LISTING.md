@@ -23,6 +23,7 @@ Everything to paste into Play Console for the first release. Pictures are next t
 > • ဘားခနာ かな: type ဟနရှိမဆု and get 話します. Whole sentences become kanji.
 > • ဘားယင်း 拼音: type နီဟောင် and get 你好.
 > • ဘားဂလစ်ရှ်: type ဟယ်လို and get "hello". Just for fun.
+> • Add more: import language packs with their own keys, typing rules and words, or make one yourself.
 >
 > **Private by design**
 > • No internet permission, no ads, no analytics, no tracking.
@@ -30,6 +31,7 @@ Everything to paste into Play Console for the first release. Pictures are next t
 > • Password fields always get plain keys and one plain click sound.
 >
 > **Fun extras**
+> • Themes: change the color, shape, texture, size and sound of every key. Cat-shaped keys, a retro typewriter, a glowing techno keyboard, or your own picture. Save your theme as a file and give it to friends.
 > • Key sounds: a typewriter, a techno keyboard you can play tunes on, a sound for each key, or your own sound pack.
 > • Emoji, stickers and memes. Import sticker packs or add your own pictures.
 > • A launch pad beside the keys: buttons that send an emoji, a sticker, a phrase or recorded key presses.
@@ -63,6 +65,7 @@ _Draft: please read it over and fix anything that doesn't sound natural._
 > • ကီးတွေကို နေရာရွှေ့ပေးတဲ့ Shuffle mode နဲ့ ကီးနာမည်တွေကို ဖုံးပေးတဲ့ Password mode ပါပါတယ်။
 >
 > **ပျော်စရာများ**
+> • Theme များ: ကီးတစ်ခုချင်းစီရဲ့ အရောင်၊ ပုံစံ၊ အရွယ်အစားနဲ့ အသံကို စိတ်ကြိုက်ပြင်ပါ။
 > • ကီးအသံများ (လက်နှိပ်စက်၊ Techno)၊ ကိုယ်ပိုင်အသံ pack။
 > • Emoji၊ sticker နဲ့ meme များ။
 > • Launch pad ခလုတ်များ။

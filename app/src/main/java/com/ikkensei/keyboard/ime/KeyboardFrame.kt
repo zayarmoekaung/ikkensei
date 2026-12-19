@@ -16,7 +16,8 @@ class KeyboardFrame(context: Context, style: KeyboardStyle, val toolbar: Keyboar
 
     init {
         orientation = VERTICAL
-        setBackgroundColor(style.colors.background)
+        background = style.background(resources.displayMetrics.density)
+        keys.background = null // it would cover this one, which also goes behind the toolbar
         addView(toolbar, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         body.addView(keys, LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
         addView(body, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))

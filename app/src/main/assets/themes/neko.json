@@ -1,0 +1,22 @@
+{
+  "type": "theme",
+  "name": "Neko",
+  "description": "Every key is a cat. Enter is love.",
+  "background": {
+    "color": "#FFE3EC",
+    "color2": "#FFC9DA",
+    "texture": "dots",
+    "texture_strength": 60
+  },
+  "keys": {
+    "default": {"color": "#FFFFFF", "text": "#7A4B5C", "shape": "cat", "depth": 2, "font": "bold", "sound": "pop"},
+    "row1": {"shape": "soft", "color": "#FFF3F7"},
+    "row2": {"color": "#FFFFFF"},
+    "row3": {"color": "#FFD9A8"},
+    "row4": {"color": "#CFC3D6"},
+    "row5": {"shape": "soft"},
+    "special": {"color": "#F6A5BF", "text": "#FFFFFF", "shape": "soft"},
+    "space": {"color": "#FFFFFF", "text": "#C2768F", "shape": "cat"},
+    "enter": {"color": "#F0527F", "text": "#FFFFFF", "shape": "heart", "sound": "fah"}
+  }
+}

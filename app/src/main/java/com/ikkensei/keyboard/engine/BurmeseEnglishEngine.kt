@@ -10,8 +10,8 @@ class BurmeseEnglishEngine : SpelledBySoundEngine() {
     override val id = ID
     override val writesSpaces = true
 
-    override fun suggest(burmese: String, startsSentence: Boolean): List<String> {
-        val reading = BurmeseSounds.read(burmese)
+    override fun suggest(shown: String, startsSentence: Boolean): List<String> {
+        val reading = BurmeseSounds.read(shown)
         val found = EnglishSounds.english.find(reading.sounds, COUNT)
         val words = found.map { it.word }
         val soundsEnglish = found.isNotEmpty() && found[0].price < 0.1f + 0.265f * reading.sounds.length

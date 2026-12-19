@@ -4,6 +4,9 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Typeface
+import android.graphics.drawable.Drawable
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.LayerDrawable
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.HapticFeedbackConstants
@@ -14,6 +17,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import androidx.core.graphics.ColorUtils
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
@@ -25,6 +29,7 @@ import com.ikkensei.keyboard.layout.KeyboardLayout
 import com.ikkensei.keyboard.layout.ShiftMode
 import com.ikkensei.keyboard.sound.KeySounds
 import com.ikkensei.keyboard.sound.SoundPack
+import com.ikkensei.keyboard.theme.themeName
 
 /** Minimal view-based keyboard. Phase 1 replaces it with a custom-drawn view (popups, long-press, swipe). */
 class KeyboardView(
@@ -34,8 +39,8 @@ class KeyboardView(
     /** Null where keys only react to taps, as on the sound mapping page. */
     private val onLanguageKeyHeld: (() -> Unit)? = null,
     private val sounds: KeySounds? = null,
-    /** Set to highlight only certain keys, instead of the usual enter key colour. */
-    private val isMarked: ((Key) -> Boolean)? = null,
+    /** Which keys have a frame around them, where keys are chosen instead of typed with. */
+    private val isChosen: ((Key) -> Boolean)? = null,
     /** Its labels, such as note names, are shown in the corner of the keys. */
     private val soundPack: SoundPack? = null,
 ) : LinearLayout(context) {
@@ -43,8 +48,16 @@ class KeyboardView(
     private val colors = style.colors
     private var shownLayout: KeyboardLayout? = null
     private var shownShift = ShiftMode.OFF
-    private val caps = mutableListOf<Pair<Key, View>>()
+    private val caps = mutableListOf<Triple<Key, View, KeyLook>>()
     private val cornerLabels = mutableListOf<View>()
+    private lateinit var shiftLook: KeyLook
+
+    /** Leaves out what a theme has only for single characters, which could tell which key is which. Counts from the next [show]. */
+    var anonymous = false
+        set(value) {
+            if (field != value) shownLayout = null
+            field = value
+        }
 
     /** Shows * in place of every name. Icons stay, since those keys are always in the same place. */
     var hideNames = false
@@ -63,7 +76,7 @@ class KeyboardView(
 
     init {
         orientation = VERTICAL
-        setBackgroundColor(colors.background)
+        background = style.background(resources.displayMetrics.density)
         setPadding(dp(3), dp(6), dp(3), dp(6))
         // Android 15+ draws keyboards behind the navigation bar, so keep the keys above it.
         ViewCompat.setOnApplyWindowInsetsListener(this) { view, insets ->
@@ -92,19 +105,24 @@ class KeyboardView(
 
     private fun labelAll() {
         val layout = shownLayout ?: return
-        caps.forEach { (key, cap) -> label(cap, key, layout, shownShift) }
+        caps.forEach { (key, cap, look) -> label(cap, key, look, layout, shownShift) }
     }
 
     private fun build(layout: KeyboardLayout) {
         clear()
         shownLayout = layout
-        layout.rows.forEachIndexed { rowIndex, row ->
-            val rowView = LinearLayout(context).apply { orientation = HORIZONTAL }
-            var column = 0
-            row.forEach { key ->
-                if (key.action == KeyAction.TEXT) column++
-                val spot = if (key.action == KeyAction.TEXT) "row${rowIndex + 1}.$column" else ""
-                rowView.addView(keyView(key, spot), LayoutParams(0, dp(style.rowHeightDp), key.weight))
+        layout.spots.forEach { row ->
+            val looks = row.map { (key, spot) -> style.look(key, spot, anonymous) }
+            val percent = style.rowPercent(looks)
+            val height = style.rowHeight(percent, resources.displayMetrics.density)
+            val rowView = LinearLayout(context).apply {
+                orientation = HORIZONTAL
+                gravity = Gravity.CENTER_HORIZONTAL
+                // Wide keys take space from the others, but narrow ones leave it empty
+                weightSum = maxOf(row.sumOf { it.first.weight.toDouble() }, row.indices.sumOf { row[it].first.weight * looks[it].width / 100.0 }).toFloat()
+            }
+            row.forEachIndexed { i, (key, spot) ->
+                rowView.addView(keyView(key, spot, looks[i], percent), LayoutParams(0, height, key.weight * looks[i].width / 100))
             }
             addView(rowView, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         }
@@ -118,39 +136,52 @@ class KeyboardView(
         shownLayout = null
     }
 
-    private fun label(cap: View, key: Key, layout: KeyboardLayout, shift: ShiftMode) {
+    /** Shows where a sign goes on its letter, as in ◌ี. Burmese fonts already do this by themselves. */
+    private fun withCircle(name: String): String {
+        val needsCircle = name.firstOrNull()?.category == CharCategory.NON_SPACING_MARK && name[0] !in '\u1000'..'\u109F'
+        return if (needsCircle) "◌$name" else name
+    }
+
+    private fun label(cap: View, key: Key, look: KeyLook, layout: KeyboardLayout, shift: ShiftMode) {
         if (cap is ImageView) {
-            if (key.action == KeyAction.SHIFT && isMarked == null) labelShift(cap, shift)
+            if (key.action == KeyAction.SHIFT && isChosen == null) labelShift(cap, shift)
             return
         }
         cap as TextView
         val name = if (key.action == KeyAction.SPACE) layout.name else key.label(shift != ShiftMode.OFF)
-        val label = if (hideNames) "*" else name
-        cap.contentDescription = if (hideNames) name else null // screen reader users can't use a * either
-        val sizeSp = if (label == layout.name || label.length > 2) 14 else 22
+        val label = if (hideNames) "*" else withCircle(name)
+        cap.contentDescription = if (label != name) name else null // screen reader users can't use a * either
+        val usualSp = if (label == layout.name || name.length > 2) 14 else 22
+        val sizeSp = maxOf(MIN_LABEL_SP + 1, usualSp * look.textSize / 100)
         cap.text = label
         cap.setTextSize(TypedValue.COMPLEX_UNIT_SP, sizeSp.toFloat())
         // Shrinks wide letters such as ဪ so they fit the key (Android 8+)
-        TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(cap, 10, sizeSp, 1, TypedValue.COMPLEX_UNIT_SP)
+        TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(cap, MIN_LABEL_SP, sizeSp, 1, TypedValue.COMPLEX_UNIT_SP)
     }
 
     /** Filled blue for one character, inverted with a bar for caps lock, so the two can't be confused. */
     private fun labelShift(cap: ImageView, shift: ShiftMode) {
-        val (icon, background, tint) = when (shift) {
-            ShiftMode.OFF -> Triple(R.drawable.ic_key_shift, colors.specialKey, colors.text)
-            ShiftMode.ONCE -> Triple(R.drawable.ic_key_shift_on, colors.accent, colors.onAccent)
-            ShiftMode.LOCKED -> Triple(R.drawable.ic_key_shift_lock, colors.text, colors.background)
+        val off = shiftLook
+        val (icon, color) = when (shift) {
+            ShiftMode.OFF -> R.drawable.ic_key_shift to off.color
+            // A theme may have the accent on this key already
+            ShiftMode.ONCE -> R.drawable.ic_key_shift_on to
+                if (off.color == colors.accent) ColorUtils.blendARGB(off.color, off.text, 0.4f) else colors.accent
+            ShiftMode.LOCKED -> R.drawable.ic_key_shift_lock to (off.text or 0xFF000000.toInt())
         }
         cap.setImageResource(icon)
-        cap.imageTintList = ColorStateList.valueOf(tint)
-        cap.background = keyBackground(background)
+        val look = if (shift == ShiftMode.OFF) off else off.copy(color = color, color2 = null, text = readableOn(color))
+        val padding = cap.paddingTop to cap.paddingBottom
+        cap.showLook(look, colors.pressed)
+        cap.setPadding(0, padding.first, 0, padding.second)
+        cap.imageTintList = ColorStateList.valueOf(look.text)
     }
 
     /**
      * A key cap inside a padded frame, so keys have gaps between them. [label] fills in the text.
      * [spot] is the key's place for sound packs, see [SoundPack.assignmentFor].
      */
-    private fun keyView(key: Key, spot: String) = FrameLayout(context).apply {
+    private fun keyView(key: Key, spot: String, look: KeyLook, rowPercent: Int) = FrameLayout(context).apply {
         setPadding(dp(2), dp(3), dp(2), dp(3))
         val cap = when (key.action) {
             KeyAction.SHIFT -> iconCap(R.drawable.ic_key_shift, R.string.shift_key)
@@ -161,20 +192,16 @@ class KeyboardView(
             else -> TextView(context).apply {
                 gravity = Gravity.CENTER
                 maxLines = 1
-                setTextColor(if (key.action == KeyAction.SPACE) colors.mutedText else colors.text)
+                typeface = look.typeface
+                setTextColor(look.text)
             }
         }
-        val typesText = key.action == KeyAction.TEXT || key.action == KeyAction.SPACE
-        val accented = isMarked?.invoke(key) ?: (key.action == KeyAction.ENTER)
-        cap.background = when {
-            accented -> keyBackground(colors.accent)
-            typesText -> keyBackground(colors.key)
-            else -> keyBackground(colors.specialKey)
-        }
-        if (accented) {
-            if (cap is ImageView) cap.imageTintList = ColorStateList.valueOf(colors.onAccent)
-            if (cap is TextView) cap.setTextColor(colors.onAccent)
-        }
+        cap.showLook(look, ColorUtils.setAlphaComponent(look.text, 0x48), rowPercent, seed = (key.themeName + spot).hashCode())
+        if (cap is ImageView) cap.imageTintList = ColorStateList.valueOf(look.text)
+        if (key.action == KeyAction.SHIFT) shiftLook = KeyDrawable.inRow(look, rowPercent)
+        // Keeps the label in the middle of the face, which is not the middle of the view
+        val drop = dp(style.rowHeight(look.height, 1f)) * look.shape!!.labelDrop
+        cap.setPadding(0, maxOf(0f, drop * 2).toInt(), 0, dp(look.depth) + maxOf(0f, -drop * 2).toInt())
         cap.setOnClickListener {
             vibrate(cap)
             onKey(key)
@@ -187,14 +214,16 @@ class KeyboardView(
         }
         // The framework's own long-press buzz would ignore the vibration setting
         cap.isHapticFeedbackEnabled = style.vibrate
-        caps += key to cap
+        caps += Triple(key, cap, look)
         addView(cap, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
         soundPack?.assignmentFor(key, spot)?.label?.let {
-            val corner = cornerLabel(it, if (accented) colors.onAccent else colors.mutedText)
+            val behind = ColorUtils.compositeColors(look.color, colors.background)
+            val corner = cornerLabel(it, if (look.shape.filling) ColorUtils.blendARGB(look.text, behind, 0.25f) else colors.mutedText)
             corner.isVisible = showSoundLabels
             cornerLabels += corner
             addView(corner)
         }
+        if (isChosen?.invoke(key) == true) foreground = chosenFrame()
     }
 
     private fun cornerLabel(text: String, color: Int) = TextView(context).apply {
@@ -206,6 +235,15 @@ class KeyboardView(
         layoutParams = FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.END,
         ).apply { setMargins(0, dp(2), dp(4), 0) }
+    }
+
+    /** White with a blue line in it, which can be seen on keys of any color. */
+    private fun chosenFrame(): Drawable {
+        fun line(width: Int, color: Int) = GradientDrawable().apply {
+            cornerRadius = dp(9).toFloat()
+            setStroke(dp(width), color)
+        }
+        return LayerDrawable(arrayOf(line(5, -1), line(3, KeyboardColors.DARK.accent)))
     }
 
     private fun iconCap(icon: Int, description: Int) = ImageView(context).apply {
@@ -240,7 +278,8 @@ class KeyboardView(
     /** Replaces the keys with [panel], at the same height as [current]'s keys. */
     fun showPanel(panel: View, current: KeyboardLayout) {
         clear()
-        addView(panel, LayoutParams(LayoutParams.MATCH_PARENT, dp(style.rowHeightDp) * current.rows.size))
+        panel.setBackgroundColor(style.veil)
+        addView(panel, LayoutParams(LayoutParams.MATCH_PARENT, style.heightOf(current, resources.displayMetrics.density)))
     }
 
     /** Replaces the keys with a scrolling language list of the same height, so the app above doesn't jump. */
@@ -251,7 +290,7 @@ class KeyboardView(
         onOtherKeyboards: () -> Unit,
         onClose: () -> Unit,
     ) {
-        val panelHeight = dp(style.rowHeightDp) * current.rows.size
+        val panelHeight = style.heightOf(current, resources.displayMetrics.density)
         val headerHeight = dp(44)
         clear()
 
@@ -265,7 +304,7 @@ class KeyboardView(
         )
         header.addView(
             iconCap(R.drawable.ic_close, R.string.language_picker_close).apply {
-                background = keyBackground(colors.background)
+                background = keyBackground(0)
                 setOnClickListener { tapFeedback(this); onClose() }
             },
             LayoutParams(dp(52), headerHeight),
@@ -287,7 +326,7 @@ class KeyboardView(
                 ) { onPick(language) }.apply { isSelected = selected },
             )
         }
-        add(listRow(context.getString(R.string.other_keyboards), colors.mutedText, colors.background, onOtherKeyboards))
+        add(listRow(context.getString(R.string.other_keyboards), colors.mutedText, 0, onOtherKeyboards))
         addView(
             ScrollView(context).apply { addView(list) },
             LayoutParams(LayoutParams.MATCH_PARENT, panelHeight - headerHeight),
@@ -304,6 +343,10 @@ class KeyboardView(
             background?.let { this.background = keyBackground(it) }
             onClick?.let { action -> setOnClickListener { tapFeedback(this); action() } }
         }
+
+    private companion object {
+        const val MIN_LABEL_SP = 10
+    }
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 }

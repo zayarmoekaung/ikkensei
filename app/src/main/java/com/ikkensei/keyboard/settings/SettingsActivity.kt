@@ -15,6 +15,7 @@ import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.commit
 import com.google.android.material.appbar.MaterialToolbar
 import com.ikkensei.keyboard.R
+import com.ikkensei.keyboard.theme.Themes
 
 /** The app's only screen: settings pages, with a field below them to try the keyboard in. */
 class SettingsActivity : AppCompatActivity() {
@@ -24,6 +25,7 @@ class SettingsActivity : AppCompatActivity() {
         installSplashScreen()
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        Themes(this).adoptOldSounds(KeyboardSettings(this))
         setContentView(R.layout.activity_settings)
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.root)) { view, insets ->

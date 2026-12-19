@@ -63,4 +63,13 @@ class PcmClipTest {
         assertEquals(6, wav.getInt(40))
         assertEquals(-2, wav.getShort(46).toInt())
     }
+
+    @Test fun preparingASoundAgainChangesNothing() {
+        val files = java.io.File("src/main/res/raw").listFiles()!!.filter { it.extension == "wav" } +
+            java.io.File("src/main/assets/sound_packs").walk().filter { it.extension == "wav" }
+        for (file in files) {
+            val once = PcmClip.fromWav(file.readBytes()).toKeySound()!!
+            assertArrayEquals(file.name, once.samples, once.toKeySound()!!.samples)
+        }
+    }
 }

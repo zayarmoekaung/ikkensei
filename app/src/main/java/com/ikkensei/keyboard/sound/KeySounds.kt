@@ -9,22 +9,25 @@ import android.os.Looper
 import android.os.SystemClock
 import com.ikkensei.keyboard.layout.Key
 import com.ikkensei.keyboard.layout.KeyAction
+import com.ikkensei.keyboard.theme.Part
+import com.ikkensei.keyboard.theme.Theme
 import kotlin.math.pow
 
 /**
  * Plays a key's sound from the moment it is pressed until it is released, repeating while it is held.
  * Sounds that a pack marks as "once" play to their end instead.
  *
- * A key's own sound comes first, then the [pack]'s, then [defaultSound], then Android's standard click.
+ * What the [theme] says about a key comes first, then the [pack], then Android's standard click.
  *
+ * @param assigned sounds of buttons that aren't keys, by their id
  * @param hideKeys true in password fields and while ultra privacy is at work. Every key then makes the same standard click, because
  *   different sounds would let someone nearby hear what is being typed.
  */
 class KeySounds(
     context: Context,
-    private val assigned: Map<String, String>,
-    private val defaultSound: String?,
-    private val pack: InstalledPack?,
+    private val assigned: Map<String, String> = emptyMap(),
+    private val theme: Theme? = null,
+    private val pack: InstalledPack? = null,
     private val hideKeys: () -> Boolean,
     private val onLoaded: (() -> Unit)? = null,
 ) {
@@ -59,7 +62,7 @@ class KeySounds(
             if (++finished == samples.size + packSamples.size) onLoaded?.invoke()
         }
         val library = SoundLibrary(context)
-        samples = (assigned.values + listOfNotNull(defaultSound)).distinct().mapNotNull { id ->
+        samples = (assigned.values + theme?.all(Part.SOUND).orEmpty()).distinct().mapNotNull { id ->
             library.find(id)?.let { sound ->
                 val sample = if (sound.file != null) pool.load(sound.file.path, 1) else pool.load(context, sound.raw, 1)
                 if (sound.once) onceSamples += sample
@@ -70,7 +73,7 @@ class KeySounds(
     }
 
     private fun voiceFor(key: Key, spot: String): Voice? {
-        samples[assigned[key.soundId]]?.let { return Voice(it, once = it in onceSamples, ending = Ending.SOFT) }
+        samples[theme?.style(key, spot)?.get(Part.SOUND)]?.let { return Voice(it, once = it in onceSamples, ending = Ending.SOFT) }
         pack?.pack?.assignmentFor(key, spot)?.let { assignment ->
             return Voice(
                 sample = packSamples.getValue(assignment.sound),
@@ -79,7 +82,7 @@ class KeySounds(
                 ending = Ending.CRISP,
             )
         }
-        return samples[defaultSound]?.let { Voice(it, once = it in onceSamples, ending = Ending.SOFT) }
+        return null
     }
 
     /** @param spot see [SoundPack.assignmentFor] */

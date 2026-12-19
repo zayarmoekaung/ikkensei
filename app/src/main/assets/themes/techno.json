@@ -1,0 +1,30 @@
+{
+  "type": "theme",
+  "name": "Techno Keyboard",
+  "description": "Neon piano keys and drum pads. Play a tune!",
+  "sound_pack": "techno",
+  "background": {
+    "color": "#160A33",
+    "color2": "#05020F",
+    "texture": "circuit",
+    "texture_strength": 35
+  },
+  "keys": {
+    "default": {"color": "#F6F3FF", "color2": "#CFC6F2", "text": "#1B0F45", "shape": "square", "depth": 5, "font": "mono", "texture": "none"},
+    "row1": {"color": "#2A1A5E", "color2": "#150B36", "text": "#2DE2E6", "border": "#2DE2E6"},
+    "row3": {"color": "#2A1A5E", "color2": "#150B36", "text": "#FF5FD2", "border": "#FF5FD2"},
+    "row1.1": {"color": "#E0218A", "color2": "none", "text": "#FFFFFF", "border": "none", "glow": "#FF5FD2", "texture": "glass", "shape": "soft"},
+    "row3.1": {"color": "#E0218A", "color2": "none", "text": "#FFFFFF", "border": "none", "glow": "#FF5FD2", "texture": "glass", "shape": "soft"},
+    "row1.4": {"color": "#0FA3B1", "color2": "none", "text": "#FFFFFF", "border": "none", "glow": "#2DE2E6", "texture": "glass", "shape": "soft"},
+    "row3.4": {"color": "#0FA3B1", "color2": "none", "text": "#FFFFFF", "border": "none", "glow": "#2DE2E6", "texture": "glass", "shape": "soft"},
+    "row1.8": {"color": "#E07A1F", "color2": "none", "text": "#FFFFFF", "border": "none", "glow": "#FFB347", "texture": "glass", "shape": "soft"},
+    "row3.8": {"color": "#E07A1F", "color2": "none", "text": "#FFFFFF", "border": "none", "glow": "#FFB347", "texture": "glass", "shape": "soft"},
+    "row3.9": {"color": "#E07A1F", "color2": "none", "text": "#FFFFFF", "border": "none", "glow": "#FFB347", "texture": "glass", "shape": "soft"},
+    "row3.10": {"color": "#E07A1F", "color2": "none", "text": "#FFFFFF", "border": "none", "glow": "#FFB347", "texture": "glass", "shape": "soft"},
+    "row5.1": {"color": "#E07A1F", "color2": "none", "text": "#FFFFFF", "border": "none", "glow": "#FFB347", "texture": "glass", "shape": "soft"},
+    "row5.2": {"color": "#E07A1F", "color2": "none", "text": "#FFFFFF", "border": "none", "glow": "#FFB347", "texture": "glass", "shape": "soft"},
+    "special": {"color": "#3B2A78", "color2": "#24164F", "text": "#E9E2FF", "shape": "cut", "depth": 3},
+    "space": {"color": "#7B2FF7", "color2": "#4316A8", "text": "#FFFFFF", "glow": "#9D5CFF", "texture": "scanlines", "texture_strength": 50, "shape": "cut"},
+    "enter": {"color": "#FFD166", "color2": "#F0A202", "text": "#2A1500", "glow": "#FFD166"}
+  }
+}

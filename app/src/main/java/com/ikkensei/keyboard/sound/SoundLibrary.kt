@@ -43,12 +43,14 @@ class SoundLibrary(private val context: Context) {
 
     /** Copies the first moments of an audio file in. Slow: call it off the main thread. */
     @Throws(IOException::class)
-    fun add(uri: Uri): KeySound {
+    fun add(uri: Uri, name: String = displayName(uri)): KeySound {
         val clip = AudioDecoder.decode(context, uri).toKeySound() ?: throw IOException("The file starts with silence")
+        val wav = clip.toWav()
+        // Themes bring their sounds along, so the same one can arrive many times
+        added.find { it.name == name && it.file?.readBytes()?.contentEquals(wav) == true }?.let { return it }
         val id = "added-${UUID.randomUUID()}"
         folder.mkdirs()
-        fileFor(id).writeBytes(clip.toWav())
-        val name = displayName(uri)
+        fileFor(id).writeBytes(wav)
         names.edit { putString(id, name) }
         return KeySound(id, name, file = fileFor(id))
     }

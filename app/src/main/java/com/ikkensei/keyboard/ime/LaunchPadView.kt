@@ -14,7 +14,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
-import androidx.core.graphics.ColorUtils
 import androidx.core.widget.TextViewCompat
 import com.ikkensei.keyboard.R
 import com.ikkensei.keyboard.launchpad.LaunchItem
@@ -207,7 +206,7 @@ class LaunchPadView(
         private const val RECORD_RED = 0xFFE5484D.toInt()
 
         /** Black or white, whichever can be read on [color]. */
-        fun textOn(color: Int) = if (ColorUtils.calculateLuminance(color) > 0.4) 0xFF1E1F22.toInt() else -1
+        fun textOn(color: Int) = readableOn(color)
 
         fun slotName(context: Context, slot: Int): String =
             if (slot == 0) context.getString(R.string.launch_pad_big) else context.getString(R.string.launch_pad_small, slot)

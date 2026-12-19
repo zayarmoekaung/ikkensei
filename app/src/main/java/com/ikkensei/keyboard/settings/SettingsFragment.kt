@@ -17,10 +17,9 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import com.ikkensei.keyboard.R
 import com.ikkensei.keyboard.launchpad.LaunchPad
-import com.ikkensei.keyboard.layout.Layouts
 import com.ikkensei.keyboard.media.MediaLibrary
 import com.ikkensei.keyboard.media.RecentEmoji
-import com.ikkensei.keyboard.sound.SoundPacks
+import com.ikkensei.keyboard.theme.Themes
 
 /** Base for settings pages: stores into [KeyboardSettings.FILE] and has helpers to add rows in one line. */
 abstract class SettingsPage : PreferenceFragmentCompat() {
@@ -33,6 +32,12 @@ abstract class SettingsPage : PreferenceFragmentCompat() {
         val screen = preferenceManager.createPreferenceScreen(preferenceManager.context)
         preferenceScreen = screen
         screen.rows()
+    }
+
+    /** Makes the rows again, after something changed which ones there are. */
+    protected fun rebuild() = preferenceScreen.run {
+        removeAll()
+        rows()
     }
 
     protected fun PreferenceGroup.category(@StringRes title: Int, rows: PreferenceGroup.() -> Unit) =
@@ -86,7 +91,7 @@ class SettingsFragment : SettingsPage() {
     private lateinit var languages: Preference
     private lateinit var privateFields: Preference
     private lateinit var sound: SwitchPreferenceCompat
-    private lateinit var keySounds: Preference
+    private lateinit var theme: Preference
     private lateinit var collection: Preference
     private lateinit var launchPad: Preference
     private lateinit var physicalKeyboard: Preference
@@ -121,12 +126,15 @@ class SettingsFragment : SettingsPage() {
             hide.setOnPreferenceChangeListener { _, on -> privateFields.isEnabled = on == true || shuffle.isChecked; true }
         }
         category(R.string.category_look) {
+            theme = row(R.string.themes) {
+                (requireActivity() as SettingsActivity).openPage(ThemesPage(), R.string.themes)
+            }
             choice(
-                KeyboardSettings.THEME, R.string.theme, KeyboardSettings.THEME_SYSTEM,
+                KeyboardSettings.BRIGHTNESS, R.string.brightness, KeyboardSettings.BRIGHTNESS_SYSTEM,
                 linkedMapOf(
-                    KeyboardSettings.THEME_SYSTEM to R.string.theme_system,
-                    KeyboardSettings.THEME_LIGHT to R.string.theme_light,
-                    KeyboardSettings.THEME_DARK to R.string.theme_dark,
+                    KeyboardSettings.BRIGHTNESS_SYSTEM to R.string.brightness_system,
+                    KeyboardSettings.BRIGHTNESS_LIGHT to R.string.brightness_light,
+                    KeyboardSettings.BRIGHTNESS_DARK to R.string.brightness_dark,
                 ),
             )
             choice(
@@ -139,9 +147,6 @@ class SettingsFragment : SettingsPage() {
             )
             switch(KeyboardSettings.VIBRATE, getString(R.string.vibrate), default = true)
             sound = switch(KeyboardSettings.SOUND, getString(R.string.sound), default = false)
-            keySounds = row(R.string.key_sounds) {
-                (requireActivity() as SettingsActivity).openPage(KeySoundsPage(), R.string.key_sounds)
-            }
         }
         category(R.string.launch_pad) {
             launchPad = row(R.string.launch_pad_buttons) {
@@ -197,11 +202,7 @@ class SettingsFragment : SettingsPage() {
         languages.summary = settings.languages.joinToString { it.name }
         privateFields.isEnabled = settings.shuffleKeys || settings.hideKeyNames
         sound.isChecked = settings.sound // choosing a key sound turns it on
-        val mapped = settings.keySounds.size
-        keySounds.summary = listOfNotNull(
-            settings.soundPack?.let(SoundPacks(context)::find)?.pack?.name,
-            if (mapped > 0) resources.getQuantityString(R.plurals.key_sounds_count, mapped, mapped) else null,
-        ).joinToString().ifEmpty { getString(R.string.key_sounds_none) }
+        theme.summary = getString(R.string.themes_summary, Themes(context).findOrDefault(settings.themeId).theme.name)
         val pad = LaunchPad(context)
         launchPad.summary = getString(R.string.launch_pad_summary, (0 until LaunchPad.SLOTS).count { pad.item(it) != null }, LaunchPad.SLOTS)
         val library = MediaLibrary(context)
@@ -216,16 +217,4 @@ class SettingsFragment : SettingsPage() {
 
     private fun inputMethods() =
         requireContext().getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
-}
-
-/** Which languages the 🌐 key offers. Anything added to [Layouts.all] shows up here by itself. */
-class LanguagesPage : SettingsPage() {
-    override fun PreferenceGroup.rows() = Layouts.all.forEach { language ->
-        val key = KeyboardSettings.languageKey(language)
-        switch(key, language.name, default = true).setOnPreferenceChangeListener { _, on ->
-            val isLast = on == false && settings.languages.singleOrNull() == language
-            if (isLast) Snackbar.make(requireView(), R.string.languages_keep_one, Snackbar.LENGTH_SHORT).show()
-            !isLast
-        }
-    }
 }

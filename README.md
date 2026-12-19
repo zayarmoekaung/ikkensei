@@ -6,6 +6,8 @@ A privacy-first Android keyboard: better Burmese typing, and Japanese, Chinese a
 - Burmese in standard Unicode, typed in သင်ပုန်းကြီး spelling order (`ေ` first, then the consonant, then its other signs: `ေ က ျ ာ င ် း` gives `ကျောင်း`).
 - ပါဌ်ဆင့် made easy: type `သင်ဘော`, double-tap space, get `သင်္ဘော`. Backspace undoes it.
 - Key sounds: a typewriter, a playable techno keyboard, a sound for each key, or [your own pack](docs/SOUND_PACKS.md).
+- [Themes](docs/THEMES.md): color, shape, texture, size and sound for every key, with an editor, and import and export as a `.zip`.
+- Add languages and ways of typing with [language packs](docs/LANGUAGE_PACKS.md): a `.zip` with keys, typing rules and words.
 - Pluggable input engines, so new languages and features slot in.
 
 ## Run it

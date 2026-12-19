@@ -28,8 +28,11 @@ interface InputEngine {
     fun finish(ic: InputConnection?)
 }
 
-/** Typing settings that engines care about. */
-data class EngineOptions(val stackOnDoubleSpace: Boolean = true)
+/**
+ * Typing settings that engines care about.
+ * @param packEngine finds the engine of a language the user added, see LanguagePacks
+ */
+data class EngineOptions(val stackOnDoubleSpace: Boolean = true, val packEngine: (String) -> InputEngine? = { null })
 
 object EngineRegistry {
     private val engines: Map<String, (EngineOptions) -> InputEngine> = mapOf(
@@ -49,6 +52,7 @@ object EngineRegistry {
         },
     )
 
+    /** The language of an engine may have been removed since a key recording was made. Its keys are then typed as they are. */
     fun create(id: String, options: EngineOptions): InputEngine =
-        engines[id]?.invoke(options) ?: error("Unknown engine: $id")
+        engines[id]?.invoke(options) ?: options.packEngine(id) ?: DirectEngine()
 }

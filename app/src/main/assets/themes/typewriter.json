@@ -1,0 +1,18 @@
+{
+  "type": "theme",
+  "name": "Retro Typewriter",
+  "description": "Round paper keys, and a chime on Enter",
+  "sound_pack": "typewriter",
+  "background": {
+    "color": "#2E2420",
+    "color2": "#191311",
+    "texture": "leather",
+    "texture_strength": 45
+  },
+  "keys": {
+    "default": {"color": "#F8F1DF", "color2": "#E6DABC", "text": "#2B2622", "shape": "circle", "border": "#C9A961", "border_width": 2, "depth": 3, "texture": "paper", "texture_strength": 35, "font": "serif"},
+    "special": {"color": "#33302D", "color2": "#1D1B19", "text": "#F3E8CF", "texture": "glass", "texture_strength": 30},
+    "space": {"color": "#8A5A36", "color2": "#6B4226", "text": "#F3E8CF", "shape": "pill", "texture": "wood", "texture_strength": 75},
+    "enter": {"color": "#C8442F", "color2": "#97291A", "text": "#FFF6E5"}
+  }
+}

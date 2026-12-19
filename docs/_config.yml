@@ -1,5 +1,5 @@
 title: Ikkensei Keyboard
-# Only the privacy policy and the sound pack guide are pages; plans and store material stay in the repo.
+# Only the privacy policy and the pack guides are pages; plans and store material stay in the repo.
 exclude:
   - PLAN.md
   - store/

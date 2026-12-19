@@ -1,5 +1,0 @@
-<!-- A raised key in the same style as the app icon -->
-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item><shape><solid android:color="#3A49B5" /><corners android:radius="13dp" /></shape></item>
-    <item android:bottom="4dp"><shape><solid android:color="@color/brand" /><corners android:radius="13dp" /></shape></item>
-</layer-list>

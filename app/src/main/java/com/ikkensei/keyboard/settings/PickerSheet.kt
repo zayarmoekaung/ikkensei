@@ -14,9 +14,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.annotation.ColorRes
-import androidx.annotation.DrawableRes
 import androidx.core.content.ContextCompat
-import androidx.core.view.isVisible
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.ikkensei.keyboard.R
@@ -25,11 +23,9 @@ internal fun View.dp(value: Int) = (value * resources.displayMetrics.density).to
 internal fun View.color(@ColorRes id: Int) = ContextCompat.getColor(context, id)
 
 /** A panel that slides up with a grid of [PickerTile]s. Picking applies at once and the panel stays open. */
-class PickerSheet(context: Context, title: String, hint: String, private val columns: Int) : BottomSheetDialog(context) {
+class PickerSheet(context: Context, title: String, hint: String, columns: Int) : BottomSheetDialog(context) {
     private val content: View = LayoutInflater.from(context).inflate(R.layout.sheet_picker, null)
-    private val grid: LinearLayout = content.findViewById(R.id.grid)
-    private val tiles = mutableListOf<PickerTile>()
-    private var count = 0
+    private val grid = TileGrid(content.findViewById(R.id.grid), columns)
 
     init {
         content.findViewById<TextView>(R.id.title).text = title
@@ -40,12 +36,19 @@ class PickerSheet(context: Context, title: String, hint: String, private val col
         behavior.state = BottomSheetBehavior.STATE_EXPANDED
     }
 
-    /** Shows the key being changed, as a key cap beside the title. */
-    fun showKey(label: String, @DrawableRes icon: Int?) {
-        content.findViewById<View>(R.id.key).isVisible = true
-        content.findViewById<TextView>(R.id.key_label).text = if (icon == null) label else ""
-        if (icon != null) content.findViewById<ImageView>(R.id.key_icon).setImageResource(icon)
+    fun add(tile: PickerTile, picked: Boolean, onPick: () -> Unit) = grid.add(tile, picked, onPick)
+
+    /** The last tile: adds something new instead of being picked. */
+    fun addAction(tile: PickerTile, onClick: () -> Unit) {
+        grid.addAction(tile, onClick)
+        grid.fillRow()
     }
+}
+
+/** Fills [rows] with [PickerTile]s, of which one is picked. */
+class TileGrid(private val rows: LinearLayout, private val columns: Int) {
+    private val tiles = mutableListOf<PickerTile>()
+    private var count = 0
 
     fun add(tile: PickerTile, picked: Boolean, onPick: () -> Unit) {
         tiles += tile
@@ -57,18 +60,21 @@ class PickerSheet(context: Context, title: String, hint: String, private val col
         place(tile)
     }
 
-    /** The last tile: adds something new instead of being picked. */
+    /** Adds a tile that does something instead of being picked. */
     fun addAction(tile: PickerTile, onClick: () -> Unit) {
         tile.setOnClickListener { onClick() }
         place(tile)
-        // Invisible tiles fill the row, so the last real ones keep their width
-        while (count % columns != 0) place(View(context).apply { visibility = View.INVISIBLE })
+    }
+
+    /** Call this after the last tile. Invisible ones fill the row, so that it keeps its width. */
+    fun fillRow() {
+        while (count % columns != 0) place(View(rows.context).apply { visibility = View.INVISIBLE })
     }
 
     private fun place(view: View) {
-        if (count % columns == 0) grid.addView(LinearLayout(context), LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
-        val gap = grid.dp(5)
-        (grid.getChildAt(grid.childCount - 1) as LinearLayout).addView(
+        if (count % columns == 0) rows.addView(LinearLayout(rows.context), LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+        val gap = rows.dp(5)
+        (rows.getChildAt(rows.childCount - 1) as LinearLayout).addView(
             view,
             LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f).apply { setMargins(gap, gap, gap, gap) },
         )

@@ -3,6 +3,8 @@ package com.ikkensei.keyboard.sound
 import android.content.Context
 import android.media.SoundPool
 import android.net.Uri
+import com.ikkensei.keyboard.pack.PackArchive
+import com.ikkensei.keyboard.pack.PackException
 import java.io.File
 import java.io.IOException
 import java.util.UUID
@@ -23,9 +25,9 @@ class SoundPacks(private val context: Context) {
     fun find(id: String): InstalledPack? = try {
         if (id.startsWith(IMPORTED_PREFIX)) {
             val folder = File(importedFolder, id)
-            InstalledPack(id, SoundPack.parse(File(folder, SoundPack.MANIFEST).readText()), folder)
+            InstalledPack(id, SoundPack.parse(File(folder, PackArchive.MANIFEST).readText()), folder)
         } else {
-            val json = context.assets.open("$ASSETS/$id/${SoundPack.MANIFEST}").bufferedReader().use { it.readText() }
+            val json = context.assets.open("$ASSETS/$id/${PackArchive.MANIFEST}").bufferedReader().use { it.readText() }
             InstalledPack(id, SoundPack.parse(json), folder = null)
         }
     } catch (_: IOException) {
@@ -45,34 +47,50 @@ class SoundPacks(private val context: Context) {
     @Throws(IOException::class)
     fun import(uri: Uri): InstalledPack {
         val work = File(context.cacheDir, "pack-${UUID.randomUUID()}")
-        val ready = File(work, "ready")
-        ready.mkdirs()
+        work.mkdirs()
         try {
             val zip = File(work, "pack.zip")
             val input = context.contentResolver.openInputStream(uri) ?: throw IOException("Can't open $uri")
             input.use { from ->
-                zip.outputStream().use { SoundPackArchive.copyLimited(from, it, SoundPackArchive.MAX_ZIP_BYTES, "it is too big") }
+                zip.outputStream().use { PackArchive.copyLimited(from, it, PackArchive.MAX_ZIP_BYTES, "it is too big") }
             }
-            SoundPackArchive(zip).use { archive ->
-                val manifest = archive.readManifest()
-                val pack = SoundPack.parse(manifest)
-                val json = JSONObject(manifest)
-                pack.sounds.entries.forEachIndexed { index, (id, sound) ->
-                    val original = File(work, "sound")
-                    archive.copySound(sound.file, original)
-                    // Our own file names, so nothing the zip says ends up in a path
-                    val converted = "$index.wav"
-                    File(ready, converted).writeBytes(convert(original, sound).toWav())
-                    json.getJSONObject("sounds").getJSONObject(id).put("file", converted)
-                }
-                File(ready, SoundPack.MANIFEST).writeText(json.toString())
-            }
-            val id = IMPORTED_PREFIX + UUID.randomUUID()
-            importedFolder.mkdirs()
-            if (!ready.renameTo(File(importedFolder, id))) throw IOException("Can't save the pack")
-            return find(id) ?: throw IOException("Can't read the saved pack")
+            return PackArchive(zip).use { import(it, File(work, "unpacked")) }
         } finally {
             work.deleteRecursively()
+        }
+    }
+
+    /** Adds the pack in [archive], or finds it if it was added before. Uses [work], a folder that the caller removes. */
+    @Throws(IOException::class)
+    fun import(archive: PackArchive, work: File): InstalledPack {
+        val ready = File(work, "ready")
+        ready.mkdirs()
+        val manifest = archive.readManifest()
+        val pack = SoundPack.parse(manifest)
+        val json = JSONObject(manifest)
+        pack.sounds.entries.forEachIndexed { index, (id, sound) ->
+            val original = File(work, "sound")
+            archive.copyFile(sound.file, original)
+            // Our own file names, so nothing the zip says ends up in a path
+            val converted = "$index.wav"
+            File(ready, converted).writeBytes(convert(original, sound).toWav())
+            json.getJSONObject("sounds").getJSONObject(id).put("file", converted)
+        }
+        File(ready, PackArchive.MANIFEST).writeText(json.toString())
+        // Themes bring their pack along, so the same one can arrive many times
+        imported.find { it.folder != null && sameFiles(it.folder, ready) }?.let { return it }
+        val id = IMPORTED_PREFIX + UUID.randomUUID()
+        importedFolder.mkdirs()
+        if (!ready.renameTo(File(importedFolder, id))) throw IOException("Can't save the pack")
+        return find(id) ?: throw IOException("Can't read the saved pack")
+    }
+
+    private fun sameFiles(one: File, other: File): Boolean {
+        val names = one.list().orEmpty().toSet()
+        return names == other.list().orEmpty().toSet() && names.all { name ->
+            val a = File(one, name)
+            val b = File(other, name)
+            a.length() == b.length() && a.readBytes().contentEquals(b.readBytes())
         }
     }
 
@@ -80,11 +98,11 @@ class SoundPacks(private val context: Context) {
         val clip = try {
             AudioDecoder.decode(context, Uri.fromFile(file))
         } catch (e: IOException) {
-            throw SoundPackException("“${sound.file}” isn't a sound this phone can play", e)
+            throw PackException("“${sound.file}” isn't a sound this phone can play", e)
         }
         // Sounds that repeat must stay exactly as they were made, or there would be a gap each time round
         val ready = if (sound.once) clip.toKeySound() else clip.toLoop()
-        return ready ?: throw SoundPackException("“${sound.file}” is silent")
+        return ready ?: throw PackException("“${sound.file}” is silent")
     }
 
     fun remove(installed: InstalledPack) {

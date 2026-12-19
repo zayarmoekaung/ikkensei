@@ -3,7 +3,7 @@ package com.ikkensei.keyboard.media
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
-import com.ikkensei.keyboard.sound.SoundPackArchive
+import com.ikkensei.keyboard.pack.PackArchive
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
@@ -64,7 +64,7 @@ class MediaLibrary(private val context: Context) {
                     val source = File(work, "source")
                     source.outputStream().use { out ->
                         zip.getInputStream(zip.getEntry(entry)).use {
-                            SoundPackArchive.copyLimited(it, out, MAX_IMAGE_BYTES, "too big")
+                            PackArchive.copyLimited(it, out, MAX_IMAGE_BYTES, "too big")
                         }
                     }
                     moveInto(ready, ImageImporter.convert(source, File(work, "image"), MediaKind.STICKER), number(index.toLong(), 3))
@@ -75,7 +75,7 @@ class MediaLibrary(private val context: Context) {
             // WhatsApp packs carry their name in title.txt
             zip.getEntry("title.txt")?.let { entry ->
                 val title = ByteArrayOutputStream()
-                zip.getInputStream(entry).use { SoundPackArchive.copyLimited(it, title, MAX_TITLE_BYTES, "too big") }
+                zip.getInputStream(entry).use { PackArchive.copyLimited(it, title, MAX_TITLE_BYTES, "too big") }
                 title.toString("UTF-8").trim()
             }
         }
@@ -120,7 +120,7 @@ class MediaLibrary(private val context: Context) {
 
     private fun copy(uri: Uri, to: File, limit: Long) {
         val input = context.contentResolver.openInputStream(uri) ?: throw IOException("Can't open $uri")
-        input.use { from -> to.outputStream().use { SoundPackArchive.copyLimited(from, it, limit, "too big") } }
+        input.use { from -> to.outputStream().use { PackArchive.copyLimited(from, it, limit, "too big") } }
     }
 
     private fun displayName(uri: Uri): String {

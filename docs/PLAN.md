@@ -39,12 +39,14 @@ Goal: a keyboard you can use every day in English and Burmese.
 - [ ] Respect the field's `inputType`: number pad, phone pad, email, URL.
 - [x] Settings screen for height, vibration, sound, and light/dark/system theme. New features add their setting in `KeyboardSettings` and a row in `SettingsFragment`.
 - [x] App icon and splash screen.
-- [x] Key sounds: tap a key on the Key sounds page to give it a built-in sound or an audio file (cut to 2 seconds). It plays while the key is held. Password fields always use one plain click, because different sounds would give the password away.
+- [x] Key sounds: tap a key in the theme editor to give it a built-in sound or an audio file (cut to 2 seconds). It plays while the key is held. Password fields always use one plain click, because different sounds would give the password away.
 - [x] Sound packs: Typewriter and Techno keyboard (playable notes and drums) built in, others imported as a `.zip`. Format: [SOUND_PACKS.md](SOUND_PACKS.md).
 - [x] Emoji, stickers and memes behind the ☺ key. Stickers come from the user's pictures or from packs (`.wastickers` or a `.zip` of images); memes have their own tab. They go through Android's `commitContent`, with sharing as the way around for apps that don't take images. `node tools/make_emoji.mjs` rebuilds the emoji list for a new Unicode version.
 - [x] Toolbar above the keys, which collapses to a thin handle. It also shows short messages. A new tool only needs an entry in `tools` in `IkkenseiImeService`.
 - [x] Launch pad: one big and three small round buttons beside the keys, each sending an emoji, sticker, meme, phrase or recorded key presses (Enter and Delete included). Hold an emoji or image, type a phrase and tap +, or record with ●, then tap the button it should go on. Their meme sounds come from `tools/make_meme_sounds.py`. Side, colours and sounds are in settings.
 - [x] Ultra privacy, in password fields only or everywhere: shuffle mode puts the character keys in random places when the keyboard opens and again after every 2 to 5 characters, and password mode shows `*` on them. Holding the eye on the toolbar shows the names. All keys then make the same click.
+- [x] Language packs: a `.zip` with a keyboard, typing rules and a word list, added under Your languages. Data only, never code. Format and examples: [LANGUAGE_PACKS.md](LANGUAGE_PACKS.md). `PackEngine` types with them, on the same `ComposingEngine` as the Burmese-letter languages. `tools/make_language_packs.py` makes the examples.
+- [x] Themes: look and sound of every key in one layered format, with an editor, five built-in themes (two of them made for the sound packs), import and export. Replaced the key sounds page; old choices turn into a theme. Format: [THEMES.md](THEMES.md). Everything is drawn by `KeyDrawable`; textures are made by the app, so there are no image files.
 - [ ] Emoji search.
 - [ ] Unit tests for every engine. Engines are plain Kotlin, so test them with a fake `InputConnection`.
 
@@ -176,7 +178,16 @@ app/src/main/java/com/ikkensei/keyboard/
   engine/InputEngine.kt       engine interface + EngineRegistry (add new engines here)
   engine/DirectEngine.kt      commits keys as typed (English, symbols)
   engine/BurmeseEngine.kt     Burmese in spelling order → Unicode order
-  engine/SpelledBySoundEngine.kt  base of the engines that spell another language in Burmese letters
+  engine/ComposingEngine.kt   base of the engines that underline a word while it is typed, and suggest what it can mean
+  theme/Theme.kt              styles for groups of keys and single keys, and how they add up
+  theme/Themes.kt             built-in and own themes, import and export
+  theme/KeyShape.kt, Textures.kt  outlines and patterns
+  ime/KeyDrawable.kt          draws a key, its glow, side, texture and border
+  settings/ThemeEditorPage.kt changes a theme
+  language/LanguagePack.kt    reads the pack.json of a language the user added
+  language/LanguagePacks.kt   adds, finds and removes them
+  language/PackEngine.kt      types with the rules and words of a pack
+  pack/PackArchive.kt         reads sound and language packs safely from a zip
   engine/BurmeseEnglishEngine.kt  English words spelled by sound
   engine/BurmeseJapaneseEngine.kt  Japanese sentences spelled by sound
   engine/BurmeseSpelling.kt   splits Burmese spelling into syllables
@@ -210,7 +221,6 @@ app/src/main/java/com/ikkensei/keyboard/
   settings/CollectionPage.kt  add and remove stickers and memes
   settings/LaunchPadPage.kt   the launch pad's side, phrases, colours and sounds
   settings/SoundPickingPage.kt  choosing, adding and removing sounds, shared by the next page and the one above
-  settings/KeySoundsPage.kt   the tap-a-key sound mapping page
   settings/PickerSheet.kt     slide-up panel with tiles for picking sounds and packs
   settings/KeyboardSettings.kt  every setting, stored on the device
   settings/SettingsFragment.kt  settings pages, including first-run setup

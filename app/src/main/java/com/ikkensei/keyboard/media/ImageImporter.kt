@@ -41,14 +41,19 @@ object ImageImporter {
             return source.copyTo(File("${target.path}.$animation"), overwrite = true)
         }
 
-        val limit = if (kind == MediaKind.STICKER) STICKER_SIZE else MEME_SIZE
+        if (kind == MediaKind.MEME) return still(source, target, MEME_SIZE)
+        return File("${target.path}.webp").apply { writeBytes(stickerWebp(square(decode(source, bounds, STICKER_SIZE)))) }
+    }
+
+    /** Saves a still picture, at most [limit] pixels in each direction. Of an animation, only the start is kept. */
+    @Throws(IOException::class)
+    fun still(source: File, target: File, limit: Int): File {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeFile(source.path, bounds)
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) throw IOException("Not an image")
         val picture = decode(source, bounds, limit)
-        return if (kind == MediaKind.STICKER) {
-            File("${target.path}.webp").apply { writeBytes(stickerWebp(square(picture))) }
-        } else {
-            val (extension, format) = if (picture.hasAlpha()) "png" to Bitmap.CompressFormat.PNG else "jpg" to Bitmap.CompressFormat.JPEG
-            File("${target.path}.$extension").apply { outputStream().use { picture.compress(format, 88, it) } }
-        }
+        val (extension, format) = if (picture.hasAlpha()) "png" to Bitmap.CompressFormat.PNG else "jpg" to Bitmap.CompressFormat.JPEG
+        return File("${target.path}.$extension").apply { outputStream().use { picture.compress(format, 88, it) } }
     }
 
     /** See the "VP8X" chunk in Google's WebP container specification. */

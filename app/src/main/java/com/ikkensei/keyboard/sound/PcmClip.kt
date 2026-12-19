@@ -18,11 +18,19 @@ class PcmClip(val samples: ShortArray, val sampleRate: Int) {
     fun toKeySound(): PcmClip? {
         val start = samples.indexOfFirst { it > AUDIBLE || it < -AUDIBLE }
         if (start < 0) return null
+        if (isReady(start)) return this
         val end = minOf(samples.size, start + frames(MAX_MILLIS))
         val cut = samples.copyOfRange(start, end)
         fadeEdges(cut)
         return PcmClip(cut.copyOf(maxOf(cut.size, frames(MIN_MILLIS))), sampleRate)
     }
+
+    /**
+     * Whether this already starts at once, ends quietly and has a good length, as after [toKeySound].
+     * Without this, a sound would lose a little more of its start each time a theme with it is passed on.
+     */
+    private fun isReady(start: Int) = start < frames(SOON_MILLIS) && samples.first().toInt() == 0 && samples.last().toInt() == 0 &&
+        samples.size in frames(MIN_MILLIS)..frames(MAX_MILLIS)
 
     /** For sounds made to repeat without a seam: only the length is limited. */
     fun toLoop(): PcmClip? {
@@ -76,6 +84,7 @@ class PcmClip(val samples: ShortArray, val sampleRate: Int) {
     companion object {
         const val MAX_MILLIS = 2000
         const val MIN_MILLIS = 300
+        private const val SOON_MILLIS = 25 // nobody notices a start this late
         private const val FADE_MILLIS = 5
         private const val WAV_HEADER = 44
         private const val AUDIBLE = 330 // about 1% of full volume

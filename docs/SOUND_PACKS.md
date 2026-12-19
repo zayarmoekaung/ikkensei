@@ -1,6 +1,6 @@
 # Making a sound pack
 
-A sound pack is a `.zip` file with a `pack.json` and some audio files. Import it in Ikkensei under **Key sounds → Sound pack → Import…**
+A sound pack is a `.zip` file with a `pack.json` and some audio files. Import it in Ikkensei under **Themes → Customize → Sound → Sound pack → Import**. A [theme](THEMES.md) can also bring its sound pack along.
 
 The two built-in packs use the same format. To start from one, zip a folder from [`app/src/main/assets/sound_packs`](../app/src/main/assets/sound_packs).
 

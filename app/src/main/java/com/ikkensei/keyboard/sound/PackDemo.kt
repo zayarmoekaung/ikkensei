@@ -10,7 +10,7 @@ import com.ikkensei.keyboard.layout.KeyboardLayout
 /** Lets people hear a pack before using it: four keys going up the keyboard, then Enter. */
 class PackDemo(context: Context, pack: InstalledPack, private val layout: KeyboardLayout) {
     private val handler = Handler(Looper.getMainLooper())
-    private val sounds = KeySounds(context, emptyMap(), null, pack, hideKeys = { false }, onLoaded = ::play)
+    private val sounds = KeySounds(context, pack = pack, hideKeys = { false }, onLoaded = ::play)
 
     private fun play() {
         var at = 0L

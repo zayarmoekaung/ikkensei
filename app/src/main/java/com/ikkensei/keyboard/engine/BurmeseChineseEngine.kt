@@ -9,8 +9,8 @@ class BurmeseChineseEngine : SpelledBySoundEngine() {
     override val id = ID
     override val writesSpaces = false
 
-    override fun suggest(burmese: String, startsSentence: Boolean): List<String> {
-        val found = ChineseWords.words.convert(BurmesePinyin.read(burmese), COUNT)
+    override fun suggest(shown: String, startsSentence: Boolean): List<String> {
+        val found = ChineseWords.words.convert(BurmesePinyin.read(shown), COUNT)
         return found.map { it.text } + found.take(1).map { it.pinyin }
     }
 

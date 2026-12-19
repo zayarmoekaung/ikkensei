@@ -91,7 +91,7 @@ class KeyboardToolbar(
                 setTextColor(if (i == 0) colors.onAccent else colors.text)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
                 setPadding(dp(14), 0, dp(14), 0)
-                background = keyBackground(if (i == 0) colors.accent else colors.background, colors.pressed)
+                background = keyBackground(if (i == 0) colors.accent else 0, colors.pressed)
                 setOnClickListener { tapFeedback(this); onPick(word) }
             }
             row.addView(view, LayoutParams(LayoutParams.WRAP_CONTENT, dp(HEIGHT - 4)).apply { setMargins(dp(2), dp(2), dp(2), dp(2)) })
@@ -220,7 +220,7 @@ class KeyboardToolbar(
         scaleType = ImageView.ScaleType.CENTER
         imageTintList = ColorStateList.valueOf(colors.mutedText)
         contentDescription = context.getString(description)
-        background = keyBackground(colors.background, colors.pressed)
+        background = keyBackground(0, colors.pressed)
         setOnClickListener { tapFeedback(this); onClick() }
     }
 

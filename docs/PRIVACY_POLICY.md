@@ -5,7 +5,7 @@ permalink: /privacy/
 
 # Ikkensei Keyboard: privacy policy
 
-**Last updated:** 18 December 2026
+**Last updated:** 19 December 2026
 
 Ikkensei Keyboard ("the app") is built to keep what you type private.
 
@@ -21,6 +21,10 @@ You can turn on settings that shuffle the keys or hide their names, in password 
 
 ## Data kept on your device
 If you add your own key sounds or sound packs, the app keeps a copy of the sounds in the files you pick in its private storage. It can only read the files you pick, and you can remove the copies in the app's settings.
+
+If you make or import a theme, the app keeps it in its private storage with a copy of its pictures and sounds. Pictures are saved again without hidden details such as where a photo was taken. A theme leaves the app only when you tap Export, and then only as a file in the place you choose.
+
+If you add a language pack, the app keeps a copy of its keys, rules and words in its private storage until you remove it. A pack only holds data: it can't run code, or read, keep or send what you type.
 
 If you add stickers or memes, the app keeps a copy of the images you pick in its private storage. Still images are saved again without hidden details such as where a photo was taken. An image leaves the app only when you tap it, and then only to the app you are typing in or the one you share it to. The app also remembers the last emoji you used, except in password fields and in apps that ask keyboards not to learn. You can remove the images and clear the emoji in the app's settings.
 

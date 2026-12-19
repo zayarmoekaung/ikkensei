@@ -10,10 +10,10 @@ class BurmeseJapaneseEngine : SpelledBySoundEngine() {
     override val id = ID
     override val writesSpaces = false
 
-    override fun suggest(burmese: String, startsSentence: Boolean): List<String> {
-        val kana = BurmeseKana.read(burmese)
+    override fun suggest(shown: String, startsSentence: Boolean): List<String> {
+        val kana = BurmeseKana.read(shown)
         if (kana.isEmpty()) return emptyList()
-        val found = JapaneseWords.words.convert(JapaneseSounds.read(burmese), COUNT)
+        val found = JapaneseWords.words.convert(JapaneseSounds.read(shown), COUNT)
         val heard = found.take(1).map { it.reading }
         return found.take(1).map { it.text } + kana + found.drop(1).map { it.text } + heard + (heard + kana).map(JapaneseWords::katakana)
     }

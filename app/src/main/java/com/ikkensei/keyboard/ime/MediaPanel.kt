@@ -80,7 +80,7 @@ class MediaPanel(
         for ((value, name) in listOf(
             MediaTab.EMOJI to R.string.tab_emoji, MediaTab.STICKERS to R.string.tab_stickers, MediaTab.MEMES to R.string.tab_memes,
         )) {
-            val view = button(context.getString(name), colors.background) { open(value) }
+            val view = button(context.getString(name), 0) { open(value) }
             tabs[value] = view
             bar.addView(view, barSpace(1.8f))
         }
@@ -100,7 +100,7 @@ class MediaPanel(
         actions.onTabChanged(newTab)
         tabs.forEach { (value, view) ->
             view.isSelected = value == newTab
-            view.background = keyBackground(if (value == newTab) colors.accent else colors.background)
+            view.background = keyBackground(if (value == newTab) colors.accent else 0)
             view.setTextColor(if (value == newTab) colors.onAccent else colors.mutedText)
         }
         clearBody()
@@ -139,7 +139,7 @@ class MediaPanel(
             groups.forEachIndexed { index, group -> if (group.isNotEmpty()) add(Triple(group[0].base, names[index], group)) }
         }
         sections.forEachIndexed { index, (symbol, name, _) ->
-            val view = button(symbol, colors.background) { grid.scrollToSection(index); mark(index) }
+            val view = button(symbol, 0) { grid.scrollToSection(index); mark(index) }
             view.setTextColor(colors.text)
             view.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 19f)
             view.contentDescription = name
@@ -208,7 +208,7 @@ class MediaPanel(
         val description = context.getString(R.string.sticker)
         packs.forEachIndexed { index, pack ->
             val name = pack.name ?: context.getString(R.string.stickers_own)
-            val view = icon(null, null, colors.background) { grid.scrollToSection(index); mark(index) }
+            val view = icon(null, null, 0) { grid.scrollToSection(index); mark(index) }
             view.contentDescription = name
             view.scaleType = ImageView.ScaleType.FIT_CENTER
             view.setPadding(dp(4), dp(4), dp(4), dp(4))
@@ -292,7 +292,7 @@ class MediaPanel(
     private fun mark(index: Int) = categoryMarks.forEachIndexed { i, view ->
         if (view.isSelected == (i == index)) return@forEachIndexed
         view.isSelected = i == index
-        view.background = keyBackground(if (i == index) colors.key else colors.background)
+        view.background = keyBackground(if (i == index) colors.key else 0)
         if (i == index && (view.left < categoryScroll.scrollX || view.right > categoryScroll.scrollX + categoryScroll.width)) {
             categoryScroll.smoothScrollTo(view.left, 0)
         }

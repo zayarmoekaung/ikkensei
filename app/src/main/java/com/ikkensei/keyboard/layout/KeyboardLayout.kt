@@ -34,6 +34,16 @@ data class KeyboardLayout(
     val guessesWords: Boolean = false,
 ) {
     /**
+     * Every key with its place for themes and sound packs, as in "row2.1": rows count from the top, and
+     * columns count only the keys that type a character. Other keys have no place of their own.
+     */
+    val spots: List<List<Pair<Key, String>>>
+        get() = rows.mapIndexed { i, row ->
+            var column = 0
+            row.map { key -> key to if (key.action == KeyAction.TEXT) "row${i + 1}.${++column}" else "" }
+        }
+
+    /**
      * Moves every key that types a character to a random place. Digits and signs mix with the letters,
      * so that not even the row gives a hint. Space, enter, shift and the like stay where they are.
      */
@@ -108,8 +118,26 @@ object Layouts {
     /** Chinese by sound in Burmese letters. */
     val burmeseChinese = spelledBySound("my_zh", "ဘားယင်း 拼音", "burmese_chinese", Key("，", shift = "！"), Key("。", shift = "？"))
 
+    /**
+     * A layout from four rows that type text. Shift, delete and the bottom row are added.
+     * @param letters label of the key that leads back here from the symbols pages
+     */
+    fun custom(
+        id: String, name: String, engineId: String, letters: String, rows: List<List<Key>>, comma: Key, stop: Key, guessesWords: Boolean,
+    ): KeyboardLayout {
+        // Long rows need their width for the letters
+        val edge = if (rows.last().size > 8) 1.1f else 1.5f
+        return KeyboardLayout(
+            id, name, engineId, letters,
+            rows.dropLast(1) +
+                listOf(listOf(shiftKey.copy(weight = edge)) + rows.last() + backspaceKey.copy(weight = edge)) +
+                listOf(bottomRow(symbolsKey, comma, stop)),
+            guessesWords,
+        )
+    }
+
     /** The Burmese keys, with 0-9 and another language's punctuation. */
-    private fun spelledBySound(id: String, name: String, engineId: String, comma: Key, stop: Key) = burmese.copy(
+    fun spelledBySound(id: String, name: String, engineId: String, comma: Key, stop: Key) = burmese.copy(
         id = id,
         name = name,
         engineId = engineId,
@@ -152,6 +180,9 @@ object Layouts {
         return language.copy(rows = rows + listOf(bottomRow(lettersKey, comma = Key(","), stop = Key("."))))
     }
 
-    /** Every language, in picker order. Add new ones here; the first is the default. */
+    /**
+     * Every built-in language, in picker order. Add new ones here; the first is the default.
+     * Those that the user added come after them, see LanguagePacks.
+     */
     val all = listOf(burmese, english, burmeseEnglish, burmeseJapanese, burmeseChinese)
 }

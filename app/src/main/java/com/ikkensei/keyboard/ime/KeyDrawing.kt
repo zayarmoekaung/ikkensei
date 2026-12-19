@@ -1,5 +1,7 @@
 package com.ikkensei.keyboard.ime
 
+import android.animation.ObjectAnimator
+import android.animation.StateListAnimator
 import android.content.res.ColorStateList
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
@@ -13,7 +15,24 @@ internal fun View.rounded(color: Int) = GradientDrawable().apply {
 }
 
 internal fun View.keyBackground(color: Int, pressed: Int) =
-    RippleDrawable(ColorStateList.valueOf(pressed), rounded(color), rounded(color))
+    RippleDrawable(ColorStateList.valueOf(pressed), rounded(color), rounded(-1))
+
+/**
+ * Gives a key its look, with a touch showing in the same shape. Keys that stand out sink in while pressed.
+ * @param rowPercent height of the key's row, see [KeyboardStyle.rowPercent]
+ */
+internal fun View.showLook(look: KeyLook, pressed: Int, rowPercent: Int = 100, seed: Int = 0) {
+    val dp = resources.displayMetrics.density
+    val inRow = KeyDrawable.inRow(look, rowPercent)
+    background = RippleDrawable(
+        ColorStateList.valueOf(pressed), KeyDrawable(inRow, dp, seed), KeyDrawable(inRow, dp, maskOnly = true),
+    )
+    stateListAnimator = if (look.depth == 0) null else StateListAnimator().apply {
+        fun slide(to: Float) = ObjectAnimator.ofFloat(this@showLook, "translationY", to).setDuration(40)
+        addState(intArrayOf(android.R.attr.state_pressed), slide(look.depth * dp * KeyDrawable.SINK))
+        addState(intArrayOf(), slide(0f))
+    }
+}
 
 /** Runs [action] now and then repeatedly until the finger lifts or slides off the key. */
 internal fun repeatWhilePressed(view: View, action: () -> Unit) {
