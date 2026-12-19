@@ -1,0 +1,594 @@
+# Klingon. What the rules make of the Burmese letters, a tab, and the word.
+# Spelled as in the open dictionary of boQwI' (github.com/De7vID/klingon-assistant-data).
+# First the words, common ones first, then what they are easily mistaken for, as ' and q and Q are hard to hear.
+Qapla'
+nuqneH
+HIja'
+HISlaH
+ghobe'
+Qo'
+luq
+lu'
+tlhIngan	tlhIngan	tlhIngan maH
+Hol
+maj
+majQa'
+qatlho'
+jIyaj	jIyaj	jIyajbe'
+jIyajbe'
+bIyaj'a'
+'ej
+'ach
+vaj
+'e'
+pagh
+qoj
+je
+jIH
+SoH
+ghaH
+'oH
+maH
+tlhIH
+chaH
+bIH
+'Iv
+nuq
+nuqDaq	nuqDaq	nuqDaq 'oH puchpa''e'
+ghorgh
+qatlh
+chay'
+'ar
+naDev
+pa'
+DaH
+wa'Hu'
+DaHjaj
+wa'leS
+batlh	batlh	batlh Daqawlu'taH
+quv
+Suv
+SuvwI'	SuvwI'	reH Suvrup tlhIngan SuvwI'
+yoH
+Hegh
+Heghlu'meH	Heghlu'meH	Heghlu'meH QaQ jajvam
+QaQ
+jajvam
+jaj
+ram
+po
+pov
+bortaS	bortaS	bortaS bIr jablu'DI' reH QaQqu' nay'
+bIr
+jagh	jagh	jagh yIbuStaH
+jup
+tuq
+ghom
+HoD
+la'
+yaS
+Sogh
+ra'wI'
+joH
+ta'
+voDleH
+wo'
+Qo'noS
+yuQ
+Hov
+logh
+Duj
+veng
+juH
+qach
+lojmIt
+tlhom
+nuH
+betleH
+taj
+pu'
+pu'HIch
+'etlh
+HIv
+bach
+Qaw'
+QaD
+may'
+noH
+veS
+be'
+loD
+puq
+be'nal
+loDnal
+vav
+SoS
+be'nI'
+loDnI'
+puqloD
+puqbe'
+bang
+qorDu'
+nuv
+Human
+verengan
+romuluSngan
+vulqangan
+tera'
+tera'ngan
+Soj
+Sop
+tlhutlh
+HIq
+bIQ
+'Iw
+qagh
+ro'qegh'Iwchab
+chab
+Ha'DIbaH
+naH
+ghargh
+targh
+vIghro'
+Qel
+mang
+De'
+De'wI'
+ghogh
+HablI'
+jan
+QumwI'
+SeHlaw
+patlh
+pong
+mI'
+paq
+ghItlh
+laD
+jatlh
+Qoy
+legh
+ja'
+jang
+tlhob
+qawHaq
+qaw
+lIj
+Sov
+vIt
+parmaq
+muSHa'
+par
+parHa'
+bel
+Quch
+QuchHa'
+'IQ
+QeH
+bep
+SaQ
+Hagh
+mon
+Qong
+vem
+Qam
+ba'
+yIt
+ghoS
+jaH
+chegh
+mej
+paw
+Haw'
+mev
+taH	taH	taH pagh taHbe'
+yIn
+chu'
+ngo'
+tIn
+mach
+nI'
+ngaj
+nong
+nom
+QIt
+QIj
+Doq
+SuD
+Hurgh
+wov
+wa'
+cha'
+wej
+loS
+vagh
+jav
+Soch
+chorgh
+Hut
+wa'maH
+cha'maH
+vatlh
+SaD
+qaStaH	qaStaH	qaStaH nuq
+Qagh
+Qob
+Qu'
+Qap
+luj
+charghwI'
+SuH
+ghuH
+yIntagh
+petaQ
+baQa'
+ghuy'cha'
+ghay'cha'
+QI'yaH
+toDSaH
+yIDoghQo'
+Qu'vatlh
+jay'
+QoQ
+bom
+much
+mupwI'
+chuS
+tam
+jam
+DIr
+HochHom
+Hoch
+latlh
+neH
+vIneH
+vIneHbe'
+DaneH'a'
+vISov
+vISovbe'
+DaSov'a'
+jIghung
+jI'oj
+jIQuch
+Doy'
+ghung
+'oj
+rop
+pIv
+'IH
+QaQqu'
+Dun
+qab
+'up
+val
+Dogh
+Qup
+qan
+matlh
+yuD
+yep
+buD
+moD
+Qatlh
+ngeD
+Deb
+bIQ'a'
+HuD
+ngem
+Sor
+muD
+SIS
+peD
+jul
+maS
+qul
+chal
+puH
+bIjatlh	bIjatlh	bIjatlh 'e' yImev
+Dajatlh
+vIjatlh
+Dajatlh'a'
+tuH
+tlhuH
+ghewmey
+ghew
+be'joy'
+ta'mey
+wIv
+meq
+mIw
+ngoQ
+vu'wI'
+yuQjIjQa'
+ghojmoHwI'
+ghojwI'
+ghoj
+ghojmoH
+DuSaQ
+mu'
+mu'mey
+mu'ghom
+HIghoS
+yIQoy
+yItlhap
+yIchenmoH
+yImev
+yIjatlhQo'
+yIjatlh
+yIghoS
+SaH
+jISaHbe'
+ngoy'
+Qoch
+quvmoH
+lop
+'uQ
+lopno'
+tIv
+DoQmIv'a'
+boq
+jIj
+QIp
+qIp
+Quj
+qogh
+maQap
+maSuv
+yISuv
+Hab	Hab	Hab SoSlI' Quch
+SoSlI'
+tlhInganHol	tlhIngan Hol	tlhIngan Hol Dajatlh'a'
+yIDogh	yIDogh	yIDoghQo'
+qoSlIj	qoSlIj	qoSlIj DatIvjaj
+Dubotchugh	Dubotchugh	Dubotchugh yIpummoH
+qapla'	Qapla'
+qapla	Qapla'
+Qapla	Qapla'
+nuQneH	nuqneH
+HIja	HIja'
+ghobe	ghobe'
+qo'	Qo'
+qo	Qo'
+Qo	Qo'
+luQ	luq
+lu	lu'
+tlhIngngan	tlhIngan
+majqa'	majQa'
+majqa	majQa'
+majQa	majQa'
+qatlho	qatlho'
+Qatlho'	qatlho'
+Qatlho	qatlho'
+qattlho'	qatlho'
+qattlho	qatlho'
+jIyajbe	jIyajbe'
+bIyaj'a	bIyaj'a'
+'e	'e'
+Qoj	qoj
+nuQ	nuq
+nuqDaQ	nuqDaq
+nuQDaq	nuqDaq
+nuQDaQ	nuqDaq
+Qatlh	qatlh
+qattlh	qatlh
+chay	chay'
+pa	pa'
+wa'Hu	wa'Hu'
+waHu'	wa'Hu'
+waHu	wa'Hu'
+waleS	wa'leS
+battlh	batlh
+Quv	quv
+SuvwI	SuvwI'
+HeghlumeH	Heghlu'meH
+qaq	QaQ
+qaQ	QaQ
+Qaq	QaQ
+tuQ	tuq
+la	la'
+ra'wI	ra'wI'
+rawI'	ra'wI'
+rawI	ra'wI'
+ta	ta'
+wo	wo'
+qo'noS	Qo'noS
+qonoS	Qo'noS
+QonoS	Qo'noS
+yuq	yuQ
+Qach	qach
+pu	pu'
+puHIch	pu'HIch
+'ettlh	'etlh
+qaw'	Qaw'
+qaw	Qaw'
+Qaw	Qaw'	qaw
+qaD	QaD
+may	may'
+be	be'
+puQ	puq
+benal	be'nal
+be'nI	be'nI'
+benI'	be'nI'
+benI	be'nI'
+loDnI	loDnI'
+puQloD	puqloD
+puqbe	puqbe'
+puQbe'	puqbe'
+puQbe	puqbe'
+qorDu	qorDu'
+QorDu'	qorDu'
+QorDu	qorDu'
+vulQangan	vulqangan
+tera	tera'
+terangan	tera'ngan
+tlhuttlh	tlhutlh
+HIQ	HIq
+bIq	bIQ
+Qagh	qagh
+ro'Qegh'Iwchab	ro'qegh'Iwchab
+roqegh'Iwchab	ro'qegh'Iwchab
+roQegh'Iwchab	ro'qegh'Iwchab
+HaDIbaH	Ha'DIbaH
+vIghro	vIghro'
+qel	Qel
+De	De'
+De'wI	De'wI'
+DewI'	De'wI'
+DewI	De'wI'
+HablI	HablI'
+qumwI'	QumwI'
+qumwI	QumwI'
+QumwI	QumwI'
+pattlh	patlh
+mI	mI'
+paQ	paq
+ghIttlh	ghItlh
+jattlh	jatlh
+qoy	Qoy
+ja	ja'
+qawHaQ	qawHaq
+QawHaq	qawHaq
+QawHaQ	qawHaq
+parmaQ	parmaq
+muSHa	muSHa'
+parHa	parHa'
+quch	Quch
+quchHa'	QuchHa'
+quchHa	QuchHa'
+QuchHa	QuchHa'
+'Iq	'IQ
+qeH	QeH
+Saq	SaQ
+qong	Qong
+qam	Qam
+ba	ba'
+Haw	Haw'
+chu	chu'
+ngo	ngo'
+nI	nI'
+qIt	QIt
+qIj	QIj
+DoQ	Doq
+wa	wa'
+cha	cha'
+wamaH	wa'maH
+chamaH	cha'maH
+vattlh	vatlh
+QaStaH	qaStaH
+qagh	Qagh
+qob	Qob
+qu'	Qu'
+qu	Qu'
+Qu	Qu'
+qap	Qap
+charghwI	charghwI'
+petaq	petaQ
+baqa'	baQa'
+baqa	baQa'
+baQa	baQa'
+ghuy'cha	ghuy'cha'
+ghuycha'	ghuy'cha'
+ghuycha	ghuy'cha'
+ghay'cha	ghay'cha'
+ghaycha'	ghay'cha'
+ghaycha	ghay'cha'
+qI'yaH	QI'yaH
+qIyaH	QI'yaH
+QIyaH	QI'yaH
+yIDoghqo'	yIDoghQo'
+yIDoghqo	yIDoghQo'
+yIDoghQo	yIDoghQo'
+qu'vatlh	Qu'vatlh
+quvatlh	Qu'vatlh
+Quvatlh	Qu'vatlh
+Qu'vattlh	Qu'vatlh
+Quvattlh	Qu'vatlh
+jay	jay'
+qoq	QoQ
+qoQ	QoQ
+Qoq	QoQ
+mupwI	mupwI'
+lattlh	latlh
+vIneHbe	vIneHbe'
+DaneH'a	DaneH'a'
+vISovbe	vISovbe'
+DaSov'a	DaSov'a'
+jIquch	jIQuch
+Doy	Doy'
+qaqqu'	QaQqu'
+qaqqu	QaQqu'
+qaqQu'	QaQqu'
+qaqQu	QaQqu'
+qaQqu'	QaQqu'
+qaQqu	QaQqu'
+qaQQu'	QaQqu'
+qaQQu	QaQqu'
+Qaqqu'	QaQqu'
+Qaqqu	QaQqu'
+QaqQu'	QaQqu'
+QaqQu	QaQqu'
+QaQqu	QaQqu'
+QaQQu'	QaQqu'
+QaQQu	QaQqu'
+Qab	qab
+qup	Qup
+Qan	qan
+mattlh	matlh
+qatlh	Qatlh
+Qattlh	Qatlh
+bIq'a'	bIQ'a'
+bIq'a	bIQ'a'
+bIQ'a	bIQ'a'
+Qul	qul
+bIjattlh	bIjatlh
+Dajattlh	Dajatlh
+vIjattlh	vIjatlh
+Dajatlh'a	Dajatlh'a'
+Dajattlh'a'	Dajatlh'a'
+Dajattlh'a	Dajatlh'a'
+be'joy	be'joy'
+bejoy'	be'joy'
+bejoy	be'joy'
+tamey	ta'mey
+meQ	meq
+ngoq	ngoQ
+vu'wI	vu'wI'
+vuwI'	vu'wI'
+vuwI	vu'wI'
+yuqjIjqa'	yuQjIjQa'
+yuqjIjqa	yuQjIjQa'
+yuqjIjQa'	yuQjIjQa'
+yuqjIjQa	yuQjIjQa'
+yuQjIjqa'	yuQjIjQa'
+yuQjIjqa	yuQjIjQa'
+yuQjIjQa	yuQjIjQa'
+ghojmoHwI	ghojmoHwI'
+ghojwI	ghojwI'
+DuSaq	DuSaQ
+mu	mu'
+mumey	mu'mey
+mughom	mu'ghom
+yIqoy	yIQoy
+yIttlhap	yItlhap
+yIjatlhqo'	yIjatlhQo'
+yIjatlhqo	yIjatlhQo'
+yIjatlhQo	yIjatlhQo'
+yIjattlhQo'	yIjatlhQo'
+yIjattlhQo	yIjatlhQo'
+yIjattlh	yIjatlh
+jISaHbe	jISaHbe'
+ngoy	ngoy'
+qoch	Qoch
+QuvmoH	quvmoH
+'uq	'uQ
+lopno	lopno'
+DoqmIv'a'	DoQmIv'a'
+DoqmIv'a	DoQmIv'a'
+DoQmIv'a	DoQmIv'a'
+boQ	boq
+qIp	QIp
+QIp	qIp
+quj	Quj
+Qogh	qogh
+maqap	maQap
+SoSlI	SoSlI'

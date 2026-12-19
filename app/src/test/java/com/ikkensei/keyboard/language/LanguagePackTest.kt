@@ -139,6 +139,9 @@ class LanguagePackTest {
         field.clear()
         engine.type("Paris")
         assertEquals("Paris", engine.suggestions.first())
+        field.clear()
+        engine.type("Par")
+        assertEquals(listOf("Par", "Paris"), engine.suggestions)
     }
 
     @Test fun languagesWithoutSpacesCanTypeSentences() {
@@ -181,6 +184,25 @@ class LanguagePackTest {
         field.clear()
         engine.type("ဆာရန်ဟဲယို")
         assertEquals("사랑해요", engine.suggestions.first())
+    }
+
+    @Test fun klingonExampleTypesAnyWordAndForgivesNearMisses() {
+        val (_, engine) = example("klingon")
+        fun first(typed: String): String {
+            field.clear()
+            engine.type(typed)
+            return engine.suggestions.first().also { engine.finish(field.connection) }
+        }
+        for (typed in listOf("ခပ်လာ", "ကပ်လာ", "ခပ်လာ့")) assertEquals("Qapla'", first(typed))
+        assertEquals("tlhIngan", first("လှိငန်"))
+        assertEquals("tlhIngan", first("လှင်ငန်"))
+        assertEquals("batlh", first("ဘတ်လှ်"))
+        assertEquals("nuqneH", first("နုက်ေနဟ်"))
+        // Not in the list, so it stays as the rules spell it
+        assertEquals("ghIchwIj", first("ဂိချ်ဝိဂျ်"))
+        field.clear()
+        engine.type("ဂျိယ")
+        assertTrue("jIyajbe'" in engine.suggestions)
     }
 
     @Test fun wordsCanBeInAFolderAndMissingFilesAreReported() {

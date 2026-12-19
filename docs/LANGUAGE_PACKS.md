@@ -11,6 +11,7 @@ A pack only holds data, never code. It can't read, save or send what you type.
 | [Thai](language_packs/thai.zip) | A keyboard with its own keys |
 | [Romaji](language_packs/romaji.zip) | Typing rules and words: `nihon` gives 日本 |
 | [Korean in Burmese letters](language_packs/korean-in-burmese.zip) | The Burmese keys with another language's words: `ဆာရန်ဟဲယို` gives 사랑해요 |
+| [Klingon in Burmese letters](language_packs/klingon.zip) | Both together: rules that can spell any word, and a list that fixes near misses: `ခပ်လာ` gives Qapla' |
 
 The word lists in these are short, and are only there to show how it works. To make your own pack, unzip one of them, change it, and zip it again.
 

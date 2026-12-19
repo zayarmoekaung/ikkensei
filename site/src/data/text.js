@@ -114,6 +114,7 @@ const en = {
     languageNote: 'The word lists in these are short. They are a start to build on.',
     languageText: {
       'korean-in-burmese': 'Korean in Burmese letters. The fourth bad idea.',
+      klingon: 'Klingon in Burmese letters. We said four bad ideas. We lied.',
       romaji: 'Japanese in Latin letters, for the traditionalists.',
       thai: 'Thai with its usual Kedmanee keys.',
     },
@@ -258,6 +259,7 @@ const my = {
     languageNote: 'စာလုံးတွေကတော့ သိပ်မများသေးဘူး၊ ကိုယ့်ဘာသာ ဆက်ဖြည့်သွားလို့ရအောင် အစလုပ်ပေးထားတာ။',
     languageText: {
       'korean-in-burmese': 'ကိုရီးယားစာကို မြန်မာလိုပေါင်းတာ။ နံပါတ်လေး ပေါက်ကရပေါ့။',
+      klingon: 'Klingon စာကို မြန်မာလိုပေါင်းတာ။ ပေါက်ကရ လေးခုလို့ ပြောထားပေမယ့် မထူးဘူးဆိုပြီး နံပါတ်ငါးပါ ထည့်လိုက်တာပဲ။',
       romaji: 'ဂျပန်စာကို English alphabet နဲ့ပဲ ရိုးရိုးတန်းတန်း ရိုက်ချင်တဲ့သူတွေအတွက်။',
       thai: 'ထိုင်းစာ။ ထိုင်းတွေ သုံးနေကျ Kedmanee layout အတိုင်းပဲ။',
     },
@@ -313,7 +315,7 @@ const tlh = {
     nav: { home: 'Home', about: 'Story', packs: 'Take it', make: 'Create it', privacy: 'Secret' },
     tester: 'Test it!',
   },
-  notice: 'nuqneH! Only the important parts are in Klingon. The rest will follow when there is a Klingon language pack to type it with. It is on the list.',
+  notice: 'nuqneH! Only the important parts are in Klingon. For the rest, there is now a Klingon language pack, so someone can type it.',
 };
 
 const merge = (base, over) =>

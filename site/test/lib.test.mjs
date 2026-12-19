@@ -125,3 +125,14 @@ test('the tune is in tune, and no key is pressed while it is held', () => {
     free.set(key, at + length);
   }
 });
+
+test('every word of the Klingon pack can be found by typing it', () => {
+  const { pack: klingon } = checkPack(folder(new URL('language_packs/klingon/', DOCS)));
+  const typed = (text) => suggest(klingon.words, applyRules(klingon.rules, text))[0];
+  for (const text of ['ခပ်လာ', 'ကပ်လာ', 'ခပ်လာ့']) assert.equal(typed(text), "Qapla'");
+  assert.equal(typed('လှင်ငန်'), 'tlhIngan');
+  assert.equal(typed('ဘတ်လှ်'), 'batlh');
+  const made = new Set(Object.values(klingon.rules));
+  const spells = (word) => !word || [...made].some((m) => word.startsWith(m) && spells(word.slice(m.length)));
+  for (const spelling of klingon.words.keys()) assert.ok(spells(spelling.replaceAll(' ', '')), spelling);
+});

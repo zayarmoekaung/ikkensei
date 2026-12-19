@@ -149,7 +149,6 @@ Burmese syllables  ──►  phonetic mapping  ──►  dictionary lookup  �
 - [ ] Ideas for later (each is just a new engine, layout or settings page):
   - More scripts: Shan, Mon, Karen, Pali
   - Clipboard history (local only, off in incognito)
-  - A Klingon language pack, so the website's Klingon page has something to type with
   - People sending in their own packs for the website
   - Voice input, only if it can run on-device
 - [ ] Optional: open-source the code (e.g. GPL or Apache) so people can check the privacy claim themselves.

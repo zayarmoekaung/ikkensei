@@ -24,9 +24,9 @@ class PackEngine(
 
     override fun suggest(shown: String, startsSentence: Boolean): List<String> {
         val words = (words ?: return emptyList()).value
-        // "Hello" is in the list as "hello", but keeps its capital
+        // "Hello" is in the list as "hello", but keeps its capital. "Hau" may be the start of "Haus", though
         val lower = shown.lowercase()
-        val hasCapital = lower != shown && words.find(shown).isEmpty()
+        val hasCapital = lower != shown && words.find(shown).isEmpty() && words.complete(shown, 1).isEmpty()
         val spelling = if (hasCapital) lower else shown
         val sure = words.find(spelling).ifEmpty { listOfNotNull(if (writesSpaces) null else words.sentence(spelling)) }
         val more = words.complete(spelling, COMPLETIONS)

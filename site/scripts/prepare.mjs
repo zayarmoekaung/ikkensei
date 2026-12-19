@@ -73,7 +73,7 @@ function fartsichord() {
 }
 
 // Language packs
-for (const id of ['korean-in-burmese', 'romaji', 'thai']) {
+for (const id of ['korean-in-burmese', 'klingon', 'romaji', 'thai']) {
   const path = join(docs, `language_packs/${id}.zip`);
   mkdirSync(join(out, 'languages'), { recursive: true });
   cpSync(path, join(out, `languages/${id}.zip`));
