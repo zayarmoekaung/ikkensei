@@ -17,7 +17,7 @@ const g = t.gloss;
       <p class="lead">{t.hero.lead}</p>
       <p class="keys">
         <button type="button" class="key" id="try" aria-haspopup="dialog" title={g && 'Listen to it!'} {lang}>{t.hero.try}</button>
-        <a class="key quiet" href={TESTER_LINK} title={g?.tester} {lang}>{t.tester}</a>
+        <a class="key quiet" href="#test" title={g?.tester} {lang}>{t.tester}</a>
       </p>
       <p class="soft small">{t.hero.soon}</p>
     </div>
@@ -125,12 +125,17 @@ const g = t.gloss;
     </dl>
   </section>
 
-  <section class="end">
+  <section class="end" id="test">
     <h2 {lang}>{t.end.h2}{g && <span class="gloss" lang="en">{g.end}</span>}</h2>
     <p class="lead">{t.end.lead}</p>
-    <a class="key" href={TESTER_LINK} {lang}>{t.tester}</a>
-    <p class="soft small">{t.end.how}</p>
-    <p class="small">{t.end.listed} <a href={JOIN_LINK}>{t.end.join}</a></p>
+    <ol class="test-steps">
+      {t.end.steps.map(([name, text], i) => (
+        <li>
+          <a class:list={['key', i && 'quiet']} href={[TESTER_LINK, JOIN_LINK][i]}>{i + 1}. {name}</a>
+          <p class="soft small">{text}</p>
+        </li>
+      ))}
+    </ol>
   </section>
 </Base>
 
@@ -309,6 +314,7 @@ const g = t.gloss;
   .extras dd { margin: 0.3rem 0 0; }
   .end { text-align: center; }
   .end p { margin-inline: auto; }
+  .test-steps { list-style: none; margin: 2rem auto 0; padding: 0; max-width: 46rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr)); gap: 2rem; }
   .end .small { margin-top: 1rem; }
   @media (max-width: 60rem) {
     .hero, .split, .lesson { grid-template-columns: minmax(0, 1fr); }

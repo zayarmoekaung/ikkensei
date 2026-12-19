@@ -21,7 +21,7 @@ Then open http://localhost:4321. `npm --prefix site test` runs the tests.
 | Themes only on the site | `site/packs/themes/` |
 | Texts in English, Burmese and Klingon | `site/src/data/text.js` |
 | What agents are told | `site/src/data/agent-*.md`, followed by the guide |
-| Where "Become a tester" goes | `TESTER_LINK` in `site/src/data/site.js` |
+| The Google Group for testers, and the Play page where they join | `TESTER_LINK` and `JOIN_LINK` in `site/src/data/site.js` |
 
 `site/scripts/prepare.mjs` gathers these and makes the zips before each build.
 
@@ -37,4 +37,4 @@ Every push to `main` then updates the site.
 ## When it is live
 
 - Change the privacy policy URL in the Play Console and in [LISTING.md](store/LISTING.md) to https://ikkensei.zayarmoekaung.dev/privacy/. Keep the GitHub page until that is done.
-- When testing opens, point `TESTER_LINK` at the Google Group or the Play opt-in link.
+- When the app is public, replace the two tester steps on the home page with one Google Play button.

@@ -5,10 +5,10 @@ export { catalog };
 export const REPO = 'https://github.com/zayarmoekaung/ikkensei';
 export const PORTFOLIO = 'https://zayarmoekaung.dev';
 
-// Play only lets accounts on the tester list join, so people ask by email first.
-// With a Google Group that anyone can join, this can become the group's link.
-export const TESTER_LINK = `mailto:zayarmoekaung0@gmail.com?subject=${encodeURIComponent('I want to test Ikkensei')}&body=${encodeURIComponent('The Google account on my phone: \nMy phone: \n')}`;
-/** Where people on the tester list join the closed test and install the app. */
+/** Anyone can join this group, and Play lets its members into the closed test.
+    Its first page only says "no permission" to people who aren't members yet. */
+export const TESTER_LINK = 'https://groups.google.com/g/ikkensei/about';
+/** Where members of the group join the closed test and install the app. */
 export const JOIN_LINK = 'https://play.google.com/apps/testing/com.ikkensei.keyboard';
 
 export const DEFAULT_THEME = 'neko';

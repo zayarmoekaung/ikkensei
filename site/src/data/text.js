@@ -71,8 +71,10 @@ const en = {
   end: {
     h2: 'Help it out of the lab',
     lead: 'Google wants at least 12 people to test the keyboard for two weeks before it can be on Play. You could be one of them. All you need is an Android phone.',
-    how: 'The button opens an email. Send it from any address, and write which Google account you use on your phone. I’ll add it to the list.',
-    listed: 'Already on the list?', join: 'Get it on Google Play',
+    steps: [
+      ['Join the Google Group', 'Sign in with the Google account you use on your phone. Google only lets group members in.'],
+      ['Get it on Google Play', 'Tap “Become a tester” there, then install it. Please keep it for two weeks.'],
+    ],
   },
   about: {
     title: 'Why does this exist?',
@@ -217,8 +219,10 @@ const my = {
   end: {
     h2: 'Tester လိုနေတယ် ဟ',
     lead: 'Google က Play Store ပေါ်တင်ချင်ရင် လူ ၁၂ ယောက်လောက်နဲ့ နှစ်ပတ် test ခိုင်းထားတော့ လူလိုက်ရှာနေရတာပဲ။ Android ဖုန်းရှိရင် လာကူဦး။',
-    how: 'နှိပ်လိုက်ရင် email ပွင့်လာမယ်၊ ဖုန်းမှာသုံးတဲ့ Google account လေး ရေးပြီး ပို့လိုက်၊ ကျတော် list ထဲ ထည့်ပေးမယ်။',
-    listed: 'List ထဲ ရောက်ပြီးသားဆိုရင်တော့', join: 'Google Play မှာ ဒေါင်းလို့ရပြီ',
+    steps: [
+      ['Google Group ထဲ ဝင်', 'ဖုန်းမှာသုံးတဲ့ Google account နဲ့ ဝင်နော်၊ group ထဲမရှိရင် Google က ပေးမဒေါင်းဘူး။'],
+      ['Google Play မှာ ဒေါင်း', '“Become a tester” နှိပ်ပြီး install လုပ်လိုက်ရုံပဲ။ နှစ်ပတ်လောက်တော့ မဖြုတ်လိုက်နဲ့ဦး။'],
+    ],
   },
   about: {
     title: 'ဘာလို့ လုပ်ဖြစ်သွားတာလဲ',
