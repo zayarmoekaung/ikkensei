@@ -124,7 +124,7 @@ Burmese syllables  ──►  phonetic mapping  ──►  dictionary lookup  �
   - Content rating questionnaire (a utility should get Everyone / PEGI 3)
   - Target audience: 13+ (choosing an under-13 audience brings in the Families policy, which you don't want)
   - Government / financial / health declarations: No
-- [ ] **Store listing** (text, form answers, icon and feature graphic are ready in [store/LISTING.md](store/LISTING.md)):
+- [ ] **Store listing** (text, form answers, icon, feature graphic and eight screenshots are ready in [store/LISTING.md](store/LISTING.md)):
   - App icon 512×512 PNG
   - Feature graphic 1024×500
   - At least 2 phone screenshots (show Burmese typing, the "no internet" promise, and later the Japanese/Chinese candidates)
