@@ -39,7 +39,7 @@ Everything to paste into Play Console for the first release. Pictures are next t
 **Category:** Tools
 **Tags:** Keyboard, Privacy (pick what Play offers)
 **Contact email:** zayarmoekaung0@gmail.com
-**Privacy policy URL:** https://zayarmoekaung.github.io/ikkensei/privacy/
+**Privacy policy URL:** https://ikkensei.zayarmoekaung.dev/privacy/
 
 ## Burmese listing (add as a translation: Store listing → Manage translations → my-MM)
 
@@ -84,7 +84,7 @@ Phone screenshots: 2 to 8, each side 320–3840 px, and no more than twice as ta
 
 | Form | Answer |
 |---|---|
-| Privacy policy | https://zayarmoekaung.github.io/ikkensei/privacy/ |
+| Privacy policy | https://ikkensei.zayarmoekaung.dev/privacy/ |
 | Ads | No, the app has no ads |
 | App access | All functionality is available without special access (no login) |
 | Content rating | Category: "All other app types". **Downloaded App: Yes**, because Google counts sounds and text inside the app. Then Crude Humor: Yes (the fart sounds). Controlled Substance: Yes (emoji such as 🍺 🚬, and words like "cocaine"). No to Violence, Fear, Sexuality, Gambling and Language: rude and sexual words are kept out of the word lists (`RUDE` in `tools/make_*_words`), and only neutral and health words are left. No to everything outside Downloaded App. |
