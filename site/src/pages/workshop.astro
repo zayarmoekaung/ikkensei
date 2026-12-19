@@ -1,0 +1,332 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Pack workshop · Ikkensei" description="Check, preview and zip a theme, sound pack or language pack for Ikkensei. It runs in your browser and uploads nothing." path="workshop/">
+  <section>
+    <h1>Pack workshop</h1>
+    <p class="lead">Paste what your agent wrote, or drop in your files. Nothing is uploaded: it all happens on this page.</p>
+    <p class="keys">
+      <span class="soft">Try an example:</span>
+      <button type="button" class="key quiet" data-example="/files/themes/teashop.zip">Theme</button>
+      <button type="button" class="key quiet" data-example="/files/sound-packs/fartsichord.zip">Sound pack</button>
+      <button type="button" class="key quiet" data-example="/files/languages/korean-in-burmese.zip">Language pack</button>
+    </p>
+    <div class="bench">
+      <div>
+        <label class="drop" id="drop">
+          <input type="file" id="pick" multiple />
+          <span><strong>Choose files</strong> or drop them here. A zip, or a pack.json with its sounds, pictures and word list.</span>
+        </label>
+        <label class="name" for="json">pack.json</label>
+        <textarea id="json" spellcheck="false" rows="18" placeholder={'{\n  "type": "theme",\n  "name": "Candy",\n  "keys": { }\n}'}></textarea>
+        <details id="words-box">
+          <summary>words.txt, for language packs</summary>
+          <textarea id="words" spellcheck="false" rows="8" aria-label="words.txt"></textarea>
+          <p class="small soft">Each line has what is typed, a tab, and the word. <button type="button" id="tab" class="link">Put in a tab</button></p>
+        </details>
+        <ul id="files" class="files" aria-label="Other files"></ul>
+      </div>
+      <div class="side">
+        <div id="verdict" role="status"><h2>Waiting for a pack</h2><p>Paste a pack.json, or try an example.</p></div>
+        <div class="deck" id="preview" hidden>
+          <div class="typed"><div><p><span id="typed"></span><span class="hint" id="hint"></span></p><p id="ideas" class="keys"></p></div></div>
+          <div id="keyboard"></div>
+        </div>
+        <p class="keys make"><button type="button" class="key" id="save" hidden>Download the zip</button></p>
+        <p class="soft small" id="how"></p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  // @ts-nocheck
+  import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
+  import { Keyboard } from '../lib/keyboard.js';
+  import { layoutOfPack, layouts } from '../lib/layouts.js';
+  import { applyRules, checkPack, rootOf, suggest } from '../lib/packs.js';
+  import { fetchSoundPack } from '../lib/sounds.js';
+  import { onWear, worn } from '../lib/wear.js';
+
+  const $ = (id) => document.getElementById(id);
+  const MB = 1024 * 1024;
+  let files = new Map(); // everything but pack.json and the word list, which are in the boxes
+  let wordsName = 'words.txt';
+  let current = null;
+  let pack = null;
+
+  const HOW = {
+    theme: 'In Ikkensei: Themes → Import.',
+    sound: 'In Ikkensei: Themes → Customize → Sound → Sound pack → Import.',
+    language: 'In Ikkensei: Your languages → Add a language.',
+  };
+  const KIND = { theme: 'theme', sound: 'sound pack', language: 'language pack' };
+  const HINT = { theme: 'Tap the keys.', sound: 'Tap the keys. Sound on.', language: 'Type a word.' };
+
+  const keyboard = new Keyboard($('keyboard'), { theme: worn().theme, onText: showText, onLanguage() {} });
+
+  function el(tag, text, className) {
+    const node = document.createElement(tag);
+    if (text) node.textContent = text;
+    if (className) node.className = className;
+    return node;
+  }
+
+  function showText(text) {
+    $('ideas').replaceChildren();
+    if (current?.type !== 'language' || !pack) return ($('typed').textContent = text);
+    const at = text.lastIndexOf(' ') + 1;
+    const word = applyRules(pack.rules, text.slice(at));
+    $('typed').textContent = text.slice(0, at) + word;
+    for (const found of suggest(pack.words, word)) {
+      const button = el('button', found, 'key quiet');
+      button.type = 'button';
+      button.addEventListener('click', () => keyboard.setText(`${text.slice(0, at)}${found}${pack.spaces ? ' ' : ''}`));
+      $('ideas').append(button);
+    }
+  }
+
+  function all() {
+    const out = new Map(files);
+    if ($('json').value.trim()) out.set('pack.json', strToU8($('json').value));
+    if ($('words').value.trim()) out.set(wordsName, strToU8($('words').value));
+    return out;
+  }
+
+  async function pictures(names, from) {
+    const out = {};
+    for (const [id, name] of Object.entries(names)) {
+      if (!from.has(name)) continue;
+      try {
+        out[id] = await createImageBitmap(new Blob([from.get(name)]));
+      } catch {
+        current.problems.push(`“${name}” isn't a picture this browser can show.`);
+      }
+    }
+    return out;
+  }
+
+  let turn = 0;
+  async function check() {
+    const mine = ++turn;
+    showFiles();
+    const empty = !$('json').value.trim();
+    current = empty ? null : checkPack(all());
+    pack = null;
+    if (current?.pack && !current.problems.length) {
+      const { type, files: inside } = current;
+      const from = (name) => inside.get(name);
+      if (type === 'theme') {
+        const { theme, sounds, soundPack, builtInPack } = current.pack;
+        const images = await pictures(current.pack.pictures, inside);
+        const bundled = soundPack ? { pack: soundPack.pack, source: (f) => soundPack.files.get(f) } : builtInPack ? await fetchSoundPack(builtInPack) : null;
+        if (mine !== turn) return;
+        pack = theme;
+        keyboard.setTheme(theme, { pictures: images, soundPack: bundled, sounds: Object.fromEntries(Object.entries(sounds).map(([id, f]) => [id, from(f)])) });
+      } else if (type === 'sound') {
+        pack = current.pack;
+        // The theme's own sounds would win, so only its looks are kept
+        keyboard.setTheme(silent(worn().theme), { soundPack: { pack, source: from } });
+      } else {
+        pack = current.pack;
+        keyboard.setTheme(worn().theme);
+      }
+      const layout = type === 'language' ? layoutOfPack(pack) : layouts.burmese;
+      if (type === 'language' || keyboard.layout.id === 'pack') keyboard.setLayout(layout);
+      $('hint').textContent = HINT[type];
+      keyboard.setText('');
+    }
+    showVerdict(empty);
+  }
+
+  const silent = (theme) => ({
+    ...theme, sound_pack: undefined, keys: Object.fromEntries(Object.entries(theme.keys).map(([k, { sound, ...rest }]) => [k, rest])),
+  });
+
+  function showVerdict(empty) {
+    const box = $('verdict');
+    const good = current && !current.problems.length;
+    $('preview').hidden = !pack;
+    $('save').hidden = !good;
+    $('how').textContent = good ? HOW[current.type] : '';
+    if (pack) keyboard.draw();
+    if (empty) {
+      box.replaceChildren(el('h2', files.size ? 'There is no pack.json yet' : 'Waiting for a pack'), el('p', 'Paste a pack.json, or try an example.'));
+      return;
+    }
+    const count = current.problems.length;
+    const list = (items) => {
+      const ul = el('ul');
+      items.slice(0, 30).forEach((text) => ul.append(el('li', text)));
+      if (items.length > 30) ul.append(el('li', `And ${items.length - 30} more.`));
+      return ul;
+    };
+    box.replaceChildren(el('h2', good ? `Good ${KIND[current.type]}` : count === 1 ? 'One thing to fix' : `${count} things to fix`));
+    if (count) {
+      const ask = el('button', 'Copy this for your agent', 'key quiet');
+      ask.type = 'button';
+      ask.addEventListener('click', async () => {
+        await navigator.clipboard.writeText(`Ikkensei's pack checker found these problems. Please fix them and give me the whole file again:\n\n${current.problems.map((p) => `- ${p}`).join('\n')}`);
+        ask.textContent = 'Copied';
+      });
+      box.append(list(current.problems), ask);
+    }
+    if (current.notes.length) box.append(el('p', 'Good to know:', 'soft'), list(current.notes));
+  }
+
+  function showFiles() {
+    $('files').replaceChildren(...[...files].map(([name, bytes]) => {
+      const li = el('li', `${name}, ${Math.max(1, Math.round(bytes.length / 1024))} KB `);
+      const remove = el('button', 'Remove', 'link');
+      remove.type = 'button';
+      remove.setAttribute('aria-label', `Remove ${name}`);
+      remove.addEventListener('click', () => {
+        files.delete(name);
+        check();
+      });
+      li.append(remove);
+      return li;
+    }));
+  }
+
+  function complain(text) {
+    $('verdict').replaceChildren(el('h2', 'That didn’t work'), el('p', text));
+  }
+
+  function unzip(bytes) {
+    let total = 0;
+    const found = unzipSync(bytes, {
+      filter: (f) => {
+        total += f.originalSize;
+        if (f.originalSize > 20 * MB || total > 200 * MB) throw new Error(`“${f.name}” is too big.`);
+        return !f.name.endsWith('/') && !f.name.startsWith('__MACOSX/');
+      },
+    });
+    const map = new Map(Object.entries(found));
+    return rootOf(map) ?? map;
+  }
+
+  async function add(list) {
+    try {
+      const added = new Map();
+      let fresh = false;
+      for (const [name, bytes] of list) {
+        if (/\.zip$/i.test(name)) {
+          fresh = true; // a zip is a whole pack
+          unzip(bytes).forEach((data, inside) => added.set(inside, data));
+        } else added.set(name, bytes);
+      }
+      if (fresh) {
+        files = new Map();
+        $('json').value = $('words').value = '';
+        wordsName = 'words.txt';
+      }
+      const manifest = added.get('pack.json');
+      if (manifest) {
+        $('json').value = strFromU8(manifest).replace(/^\uFEFF/, '');
+        added.delete('pack.json');
+      }
+      try {
+        const name = JSON.parse($('json').value).words;
+        if (typeof name === 'string' && name.trim()) wordsName = name.trim();
+      } catch { /* the check says what is wrong */ }
+      // A long list would make the page slow to edit, so it stays a file
+      const words = added.get(wordsName);
+      if (words && words.length < MB) {
+        $('words').value = strFromU8(words).replace(/^\uFEFF/, '');
+        $('words-box').open = true;
+        added.delete(wordsName);
+      }
+      added.forEach((data, name) => files.set(name, data));
+      await check();
+    } catch (e) {
+      complain(`It can't be opened. ${e.message}`);
+    }
+  }
+  const read = async (list) => add(await Promise.all([...list].map(async (f) => [f.name, new Uint8Array(await f.arrayBuffer())])));
+
+  $('pick').addEventListener('change', (e) => {
+    read(e.target.files);
+    e.target.value = '';
+  });
+  for (const type of ['dragenter', 'dragover']) addEventListener(type, (e) => {
+    e.preventDefault();
+    $('drop').classList.add('over');
+  });
+  addEventListener('dragleave', (e) => e.relatedTarget ?? $('drop').classList.remove('over'));
+  addEventListener('drop', (e) => {
+    e.preventDefault();
+    $('drop').classList.remove('over');
+    if (e.dataTransfer.files.length) read(e.dataTransfer.files);
+  });
+
+  // Agents like to talk around the code
+  $('json').addEventListener('paste', (e) => {
+    const text = e.clipboardData.getData('text');
+    const block = /```(?:json)?\s*\n(\{[\s\S]*?\n?\})\s*```/.exec(text);
+    if (!block) return;
+    e.preventDefault();
+    e.target.setRangeText(block[1], e.target.selectionStart, e.target.selectionEnd, 'end');
+    e.target.dispatchEvent(new Event('input'));
+  });
+  let later;
+  for (const id of ['json', 'words']) $(id).addEventListener('input', () => {
+    clearTimeout(later);
+    later = setTimeout(check, 300);
+  });
+  $('tab').addEventListener('click', () => {
+    const box = $('words');
+    box.setRangeText('\t', box.selectionStart, box.selectionEnd, 'end');
+    box.focus();
+  });
+
+  document.querySelectorAll('[data-example]').forEach((b) => b.addEventListener('click', async () => {
+    const bytes = new Uint8Array(await (await fetch(b.dataset.example)).arrayBuffer());
+    add([['example.zip', bytes]]);
+  }));
+
+  $('save').addEventListener('click', () => {
+    const name = String(JSON.parse($('json').value).name).trim().replace(/[\\/:*?"<>|]+/g, '-') || 'pack';
+    const url = URL.createObjectURL(new Blob([zipSync(Object.fromEntries(all()))], { type: 'application/zip' }));
+    const a = el('a');
+    a.href = url;
+    a.download = `${name}.zip`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  });
+
+  onWear(() => current && current.type !== 'theme' && check());
+</script>
+
+<style>
+  section { padding-top: clamp(2rem, 5vw, 4rem); }
+  .bench { display: grid; grid-template-columns: 1fr minmax(0, 1.05fr); gap: clamp(2rem, 4vw, 3.5rem); align-items: start; margin-top: 2rem; }
+  .side { position: sticky; top: 1.5rem; }
+  .drop { position: relative; display: block; padding: 1.25rem 1.5rem; border: 3px dashed var(--soft); border-radius: 14px; cursor: pointer; margin-bottom: 1.5rem; }
+  .drop.over, .drop:hover { background: var(--panel); }
+  .drop:focus-within { outline: 3px solid var(--link); outline-offset: 3px; }
+  .drop input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .name { font-weight: 800; display: block; margin-bottom: 0.4rem; }
+  textarea { display: block; width: 100%; padding: 1rem 1.2rem; border: 2px solid var(--line); border-radius: 14px; background: var(--panel); color: var(--ink); font: 1rem/1.6 ui-monospace, Consolas, Menlo, "Noto Sans Myanmar Variable", monospace; resize: vertical; tab-size: 8; }
+  textarea::placeholder { color: var(--soft); }
+  summary { cursor: pointer; font-weight: 800; padding: 0.75rem 0; }
+  details p { margin: 0.5rem 0; }
+  .files { list-style: none; padding: 0; overflow-wrap: anywhere; }
+  .files:empty { display: none; }
+  #verdict { margin-bottom: 1.5rem; }
+  #verdict h2 { font-size: 2rem; margin-bottom: 0.6rem; }
+  .make { margin-top: 1.75rem; }
+  .typed p { margin: 0; }
+  .typed > div { max-height: none; }
+  #ideas { min-height: 3.2rem; gap: 0.5rem; }
+  @media (max-width: 60rem) {
+    .bench { grid-template-columns: minmax(0, 1fr); }
+    .side { position: static; }
+  }
+</style>
+<style is:global>
+  .link { border: 0; background: none; padding: 0.4rem 0; color: var(--link); text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
+  #verdict ul { margin: 0 0 1rem; padding-left: 1.2rem; }
+  #verdict li { margin-bottom: 0.4rem; overflow-wrap: anywhere; }
+</style>

@@ -34,6 +34,9 @@ Typing English, Japanese or Chinese in Burmese letters suggests words from lists
 
 If the app later gets features that learn from you, such as personal word suggestions, it may store words you use in its private storage **on your device only**. That data is never backed up by the app, never leaves your device, and you can erase it in the app's settings or by uninstalling the app. The app stores nothing by itself while you type in password fields, or in apps that ask keyboards not to learn.
 
+## This website
+Our website, ikkensei.zayarmoekaung.dev, has no analytics, ads, accounts or cookies. If you pick a theme there, your browser remembers it and sends it nowhere. Files you put into the pack workshop stay in your browser and are not uploaded. The site is hosted by Vercel, which handles ordinary visitor data such as IP addresses to deliver and protect it, under Vercel's own privacy policy. If you email us, we see your address and what you write, and use them only to answer you or to add you as a tester.
+
 ## Google Play
 Google may collect data when you download the app from Google Play, under Google's own privacy policy. Crash and performance data that Android sends to Google ("Android vitals") is controlled by your device settings, not by this app.
 

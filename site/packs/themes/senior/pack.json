@@ -1,0 +1,11 @@
+{
+  "type": "theme",
+  "name": "Senior Approved",
+  "description": "Beige. Professional. No further questions.",
+  "background": { "color": "#CFC8B6", "color2": "#B9B19C" },
+  "keys": {
+    "default": { "color": "#F0EBDD", "color2": "#DDD6C3", "text": "#34322C", "shape": "square", "depth": 4, "border": "#A79F8A", "sound": "click" },
+    "special": { "color": "#B5AE9B", "color2": "#A29A86" },
+    "enter": { "color": "#57708A", "color2": "#425870", "text": "#FFFFFF", "sound": "fart_squeaky" }
+  }
+}

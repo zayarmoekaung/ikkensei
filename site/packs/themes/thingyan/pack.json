@@ -1,0 +1,13 @@
+{
+  "type": "theme",
+  "name": "Thingyan",
+  "description": "Padauk flowers and a lot of water",
+  "background": { "color": "#0E7FB8", "color2": "#0A4F86", "texture": "marble", "texture_strength": 55 },
+  "keys": {
+    "default": { "color": "#D9F4FF", "color2": "#8AD4F2", "text": "#08385C", "shape": "soft", "depth": 3, "texture": "glass", "texture_strength": 70, "font": "bold", "sound": "pop" },
+    "row3": { "color": "#FFD83D", "color2": "#F5A800", "text": "#5A3200", "shape": "flower", "texture": "none" },
+    "special": { "color": "#0B5E94", "color2": "#084872", "text": "#FFFFFF" },
+    "space": { "color": "#FFFFFF", "color2": "#BFEBFF", "text": "#0B5E94", "shape": "cloud", "sound": "drum" },
+    "enter": { "color": "#FFD83D", "color2": "#F5A800", "text": "#5A3200", "sound": "bell" }
+  }
+}

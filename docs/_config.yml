@@ -2,4 +2,5 @@ title: Ikkensei Keyboard
 # Only the privacy policy and the pack guides are pages; plans and store material stay in the repo.
 exclude:
   - PLAN.md
+  - WEBSITE.md
   - store/

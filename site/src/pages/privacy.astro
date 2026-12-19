@@ -1,0 +1,10 @@
+---
+import Base from '../layouts/Base.astro';
+import { renderDoc } from '../lib/docs.js';
+
+const html = await renderDoc('PRIVACY_POLICY.md');
+---
+
+<Base title="Privacy policy · Ikkensei" description="Ikkensei collects nothing. It has no internet permission, so it can't." path="privacy/">
+  <article class="prose"><Fragment set:html={html} /></article>
+</Base>

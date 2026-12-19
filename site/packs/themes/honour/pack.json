@@ -1,0 +1,13 @@
+{
+  "type": "theme",
+  "name": "Honour",
+  "description": "Today is a good day to type",
+  "background": { "color": "#240808", "color2": "#0A0303", "texture": "metal", "texture_strength": 70 },
+  "keys": {
+    "default": { "color": "#5B5450", "color2": "#2B2725", "text": "#FFE3C2", "shape": "cut", "border": "#8F1D14", "depth": 5, "texture": "metal", "texture_strength": 80, "font": "bold", "sound": "drum" },
+    "row1": { "shape": "hexagon", "color": "#7A1710", "color2": "#3F0B07", "border": "#C9A14A" },
+    "special": { "color": "#7A1710", "color2": "#3F0B07", "border": "#C9A14A" },
+    "space": { "color": "#3A3431", "color2": "#171413", "shape": "hexagon", "glow": "#FF3B1F", "sound": "drum" },
+    "enter": { "color": "#E0341C", "color2": "#8F1D14", "text": "#FFFFFF", "shape": "diamond", "border": "#FFC857", "glow": "#FF3B1F", "depth": 3, "sound": "fah" }
+  }
+}

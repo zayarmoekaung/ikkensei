@@ -1,0 +1,57 @@
+---
+import Base from '../../layouts/Base.astro';
+import { PORTFOLIO } from '../../data/site.js';
+import { TEXT, href, langPaths } from '../../data/text.js';
+
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props;
+const t = TEXT[lang].about;
+const g = TEXT[lang].gloss;
+---
+
+<Base {lang} title={`${t.title} · Ikkensei`} description={t.description} path="about/" translated>
+  <section class="first">
+    <h1 {lang}>{t.h1}{g && <span class="gloss" lang="en">{g.about}</span>}</h1>
+    <div class="story">{t.story.map((p) => <p class="lead">{p}</p>)}</div>
+  </section>
+
+  <section class="tally">
+    <h2>{t.tallyTitle}</h2>
+    <ul>
+      {t.tally.map(([name, native, text]) => (
+        <li><strong lang="en">{name}</strong><span lang="my">{native}</span><p>{text}</p></li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="story">
+    <h2>{t.seriousTitle}</h2>
+    {t.serious.map((p) => <p class="lead">{p}</p>)}
+    <p><a href="/privacy/">{TEXT[lang].quiet.link}</a></p>
+  </section>
+
+  <section class="story">
+    <h2 {lang}>{t.thanksTitle}{g && <span class="gloss" lang="en">{g.thanks}</span>}</h2>
+    <p class="lead">{t.thanks} <a href={href(lang, 'packs/#senior')} lang="en">{t.thanksLink}</a></p>
+    <p>{t.who[0]} <a href={PORTFOLIO}>Zayar Moe Kaung</a>{t.who[1] && `, ${t.who[1]}`}</p>
+  </section>
+</Base>
+
+<style>
+  .first { padding-bottom: 2rem; padding-top: clamp(2rem, 5vw, 4rem); }
+  h1 { max-width: 16ch; }
+  h1:lang(my) { max-width: 24ch; }
+  h1:lang(tlh) { max-width: 20ch; }
+  .story { max-width: 44rem; margin-left: clamp(0rem, 18vw, 22rem); padding-block: 1.5rem; }
+  .first .story { margin-top: 2.5rem; }
+  .tally ul { list-style: none; padding: 0; margin: 2rem 0 0; }
+  .tally li { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 2fr); gap: 0.25rem 2rem; align-items: baseline; padding: 1.1rem 0; border-top: 2px solid var(--line); }
+  .tally strong { font-size: clamp(1.8rem, 4vw, 2.75rem); letter-spacing: -0.025em; line-height: 1.2; }
+  .tally span { font-size: 1.4rem; color: var(--link); }
+  .tally p { margin: 0; }
+  @media (max-width: 48rem) {
+    .story { margin-left: 0; }
+    .tally li { grid-template-columns: auto 1fr; }
+    .tally p { grid-column: 1 / -1; }
+  }
+</style>

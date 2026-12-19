@@ -1,0 +1,21 @@
+---
+import Base from '../../layouts/Base.astro';
+import { renderDoc } from '../../lib/docs.js';
+
+export const getStaticPaths = () => [
+  { params: { guide: 'themes' }, props: { file: 'THEMES.md', title: 'Making a theme', kind: 'theme' } },
+  { params: { guide: 'sound-packs' }, props: { file: 'SOUND_PACKS.md', title: 'Making a sound pack', kind: 'sound' } },
+  { params: { guide: 'language-packs' }, props: { file: 'LANGUAGE_PACKS.md', title: 'Making a language pack', kind: 'language' } },
+];
+const { file, title } = Astro.props;
+const html = await renderDoc(file);
+---
+
+<Base title={`${title} · Ikkensei`} description={`${title} for the Ikkensei keyboard: the format, with examples and limits.`} path={`guides/${Astro.params.guide}/`}>
+  <article class="prose">
+    <p><a href="/guides/">All guides</a></p>
+    <Fragment set:html={html} />
+    <h2>Check your pack</h2>
+    <p>The <a href="/workshop/">workshop</a> finds mistakes, shows a preview and makes the zip. If you would rather not write it yourself, <a href="/make/">let your agent do it</a>.</p>
+  </article>
+</Base>

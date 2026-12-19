@@ -10,6 +10,9 @@ A privacy-first Android keyboard: better Burmese typing, and Japanese, Chinese a
 - Add languages and ways of typing with [language packs](docs/LANGUAGE_PACKS.md): a `.zip` with keys, typing rules and words.
 - Pluggable input engines, so new languages and features slot in.
 
+## The website
+[`site/`](site) is the website, [ikkensei.zayarmoekaung.dev](https://ikkensei.zayarmoekaung.dev): a keyboard to try, packs to download, guides, and a workshop that checks packs in the browser. It is built with Astro from this repo's docs and themes. See [docs/WEBSITE.md](docs/WEBSITE.md) to run and deploy it.
+
 ## Run it
 1. Open this folder in Android Studio and let Gradle sync.
 2. Run the `app` configuration on a phone or emulator.

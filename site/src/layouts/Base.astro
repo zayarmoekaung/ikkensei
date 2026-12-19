@@ -1,0 +1,90 @@
+---
+import '@fontsource-variable/bricolage-grotesque/wght.css';
+import '@fontsource-variable/noto-sans-myanmar/wght.css';
+import '../styles/site.css';
+import { DEFAULT_THEME, PORTFOLIO, REPO, pageStyles } from '../data/site.js';
+import { LANGS, TEXT, bodyLang, href } from '../data/text.js';
+
+interface Props {
+  lang?: string;
+  title: string;
+  description: string;
+  /** Path without the language, as in "about/" */
+  path: string;
+  /** Whether the page is there in every language */
+  translated?: boolean;
+  theme?: string;
+}
+const { lang = 'en', title, description, path, translated = false, theme = lang === 'tlh' ? 'honour' : DEFAULT_THEME } = Astro.props;
+const t = TEXT[lang];
+const url = new URL(translated ? href(lang, path) : `/${path}`, Astro.site);
+const nav = [
+  ['about', href(lang, 'about/')],
+  ['packs', href(lang, 'packs/')],
+  ['make', href(lang, 'make/')],
+  ['privacy', '/privacy/'],
+];
+const here = Astro.url.pathname;
+const first = Object.entries(pageStyles[theme]).map(([k, v]) => `${k}:${v}`).join(';');
+---
+
+<!doctype html>
+<html lang={translated ? lang : 'en'} data-theme={theme} style={first}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={url} />
+    {translated && Object.keys(LANGS).map((l) => <link rel="alternate" hreflang={l} href={new URL(href(l, path), Astro.site)} />)}
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={new URL('/files/share.png', Astro.site)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline define:vars={{ pageStyles }}>
+      try {
+        const id = localStorage.getItem('theme');
+        if (id && pageStyles[id]) {
+          const root = document.documentElement;
+          root.dataset.theme = id;
+          for (const name in pageStyles[id]) root.style.setProperty(name, pageStyles[id][name]);
+        }
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">{t.skip}</a>
+    <header class="top">
+      <a class="logo" href={href(lang)} aria-label={`Ikkensei, ${t.nav.home}`}>
+        <img src="/icon.svg" alt="" width="36" height="36" />
+        Ikkensei
+      </a>
+      <nav aria-label="Main">
+        {nav.map(([id, to]) => (
+          <a href={to} aria-current={here === to ? 'page' : undefined} title={t.gloss?.nav[id]}>{t.nav[id]}</a>
+        ))}
+      </nav>
+      <div class="langs" role="group" aria-label="Language">
+        {Object.entries(LANGS).map(([l, name]) => (
+          <a href={href(l, translated ? path : '')} lang={l} hreflang={l} aria-current={translated && l === lang ? 'true' : undefined}>{name}</a>
+        ))}
+      </div>
+    </header>
+    {translated && t.notice && <p class="notice" lang="en">{t.notice}</p>}
+    <main id="main" lang={translated ? bodyLang(lang) : 'en'}>
+      <slot />
+    </main>
+    <footer class="bottom">
+      <p>{t.footer.made} <a href={PORTFOLIO}>Zayar Moe Kaung</a></p>
+      <nav aria-label="More">
+        <a href="/guides/">{t.footer.guides}</a>
+        <a href="/privacy/">{t.nav.privacy}</a>
+        <a href="/credits/">{t.footer.credits}</a>
+        <a href={REPO}>{t.footer.source}</a>
+      </nav>
+    </footer>
+  </body>
+</html>

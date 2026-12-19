@@ -1,0 +1,31 @@
+---
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import Base from '../layouts/Base.astro';
+
+const read = (path: string) => readFileSync(join(process.cwd(), path), 'utf8');
+const app = read('../app/src/main/assets/credits.txt');
+const fonts = [
+  ['Bricolage Grotesque', read('node_modules/@fontsource-variable/bricolage-grotesque/LICENSE')],
+  ['Noto Sans Myanmar', read('node_modules/@fontsource-variable/noto-sans-myanmar/LICENSE')],
+];
+---
+
+<Base title="Credits · Ikkensei" description="The open work that Ikkensei and this website are built on." path="credits/">
+  <article class="prose">
+    <h1>Credits</h1>
+    <p class="lead">Ikkensei’s dictionaries are built from the open work of many people. Thank you.</p>
+    <h2>In the app</h2>
+    <pre>{app}</pre>
+    <h2>On this website</h2>
+    <p>The site is built with <a href="https://astro.build">Astro</a> and <a href="https://github.com/101arrowz/fflate">fflate</a>, both under the MIT licence, and uses two fonts under the SIL Open Font License.</p>
+    {fonts.map(([name, text]) => <details><summary>{name}</summary><pre>{text}</pre></details>)}
+    <p>“Try it now” plays the finale of the “Pathétique” sonata by Ludwig van Beethoven (1798), which is in the public domain, in our own arrangement.</p>
+    <p class="soft">Klingon is a trademark of CBS Studios Inc. Ikkensei has nothing to do with them, or with the Empire.</p>
+  </article>
+</Base>
+
+<style>
+  pre { white-space: pre-wrap; max-height: 32rem; overflow-y: auto; }
+  summary { cursor: pointer; font-weight: 600; padding: 0.6rem 0; }
+</style>

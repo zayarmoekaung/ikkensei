@@ -1,0 +1,83 @@
+---
+import Base from '../../layouts/Base.astro';
+import { TEXT, langPaths } from '../../data/text.js';
+
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props;
+const t = TEXT[lang].make;
+const g = TEXT[lang].gloss;
+const guides = { theme: '/guides/themes/', sound: '/guides/sound-packs/', language: '/guides/language-packs/' };
+---
+
+<Base {lang} title={`${t.title} · Ikkensei`} description={t.description} path="make/" translated>
+  <section class="first">
+    <h1 {lang}>{t.h1}{g && <span class="gloss" lang="en">{g.make}</span>}</h1>
+    <p class="lead">{t.lead}</p>
+  </section>
+
+  <section>
+    <h2>{t.agentTitle}</h2>
+    <ol class="steps">
+      {t.steps.map(([name, text]) => <li><h3>{name}</h3><p>{text}</p></li>)}
+    </ol>
+    <div class="kinds">
+      {Object.entries(t.kinds).map(([kind, [name, text, wish]]) => (
+        <article>
+          <div>
+            <h3>{name}</h3>
+            <p>{text}</p>
+            <p class="small"><a href={guides[kind]}>{t.guide}</a></p>
+          </div>
+          <div>
+            <p class="say"><span class="soft">{t.say}</span> <q lang="en">{wish}</q></p>
+            <div class="keys">
+              <button type="button" class="key" data-copy={kind} data-done={t.copied}>{t.copy}</button>
+              <a href={`/agents/${kind}.md`}>{t.read}</a>
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="bench">
+    <h2>{t.workshopTitle}</h2>
+    <p class="lead">{t.workshop}</p>
+    <a class="key" href="/workshop/">{t.workshopLink}</a>
+  </section>
+</Base>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((button) => {
+    const usual = button.textContent!;
+    button.addEventListener('click', async () => {
+      const url = `/agents/${button.dataset.copy}.md`;
+      try {
+        // Safari only allows copying from a promise that was there at the tap
+        const text = fetch(url).then((r) => (r.ok ? r.blob() : Promise.reject(new Error(String(r.status)))));
+        await navigator.clipboard.write([new ClipboardItem({ 'text/plain': text.then((b) => new Blob([b], { type: 'text/plain' })) })]);
+        button.textContent = button.dataset.done!;
+        setTimeout(() => (button.textContent = usual), 2000);
+      } catch {
+        location.href = url; // to copy it by hand
+      }
+    });
+  });
+</script>
+
+<style>
+  .first { padding-bottom: 0; padding-top: clamp(2rem, 5vw, 4rem); }
+  section { padding-block: clamp(2rem, 5vw, 4rem); }
+  .steps { list-style: none; counter-reset: step; padding: 0; margin: 2rem 0 1rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1.5rem 2.5rem; }
+  .steps li { counter-increment: step; }
+  .steps li::before { content: counter(step); display: inline-grid; place-items: center; width: 2.75rem; height: 2.75rem; margin-bottom: 1rem; border-radius: 11px; background: var(--panel); box-shadow: 0 4px 0 var(--line); font-weight: 800; font-size: 1.3rem; }
+  .steps h3 { margin-bottom: 0.3rem; }
+  .kinds { margin-top: 2rem; }
+  .kinds article { display: grid; grid-template-columns: 1fr 1.6fr; gap: 1rem 3rem; padding: 2rem 0; border-top: 2px solid var(--line); }
+  .kinds h3 { font-size: 1.8rem; margin-bottom: 0.3rem; }
+  .kinds p { margin-bottom: 0.4rem; }
+  .kinds .say { margin-bottom: 1.1rem; font-size: 1.3rem; }
+  @media (max-width: 48rem) {
+    .kinds article { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.astro/
+.vercel/
+# Made by scripts/prepare.mjs
+public/files/
+public/agents/
+public/llms.txt
+src/generated/

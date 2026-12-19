@@ -1,0 +1,313 @@
+---
+import Base from '../../layouts/Base.astro';
+import { SAMPLES } from '../../data/samples.js';
+import { TESTER_LINK, catalog } from '../../data/site.js';
+import { TEXT, href, langPaths } from '../../data/text.js';
+
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props;
+const t = TEXT[lang];
+const g = t.gloss;
+---
+
+<Base {lang} title={t.title} description={t.description} path="" translated>
+  <section class="hero">
+    <div>
+      <h1 {lang}>{t.hero.h1.map((line) => <span class="line">{line} </span>)}{g && <span class="gloss" lang="en">{g.hero}</span>}</h1>
+      <p class="lead">{t.hero.lead}</p>
+      <p class="keys">
+        <button type="button" class="key" id="try" aria-haspopup="dialog" title={g && 'Listen to it!'} {lang}>{t.hero.try}</button>
+        <a class="key quiet" href={TESTER_LINK} title={g?.tester} {lang}>{t.tester}</a>
+      </p>
+      <p class="soft small">{t.hero.soon}</p>
+    </div>
+    <div>
+      <div class="deck">
+        <div class="typed" aria-live="polite"><div><p><span id="typed"></span><span class="hint">{t.hero.empty}</span></p></div><button type="button" class="key quiet" id="sound" aria-pressed="true">{t.hero.sound}</button></div>
+        <div id="hero-keyboard"></div>
+      </div>
+      <div class="wardrobe" role="group" aria-label={t.hero.themes}>
+        {catalog.themes.map(({ id, theme }) => (
+          <button type="button" data-wear={id} title={theme.name} aria-label={theme.name}><canvas aria-hidden="true"></canvas></button>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <dialog id="show" aria-labelledby="show-line">
+    <div class="deck">
+      <div class="typed">
+        <p id="show-line" role="status" data-playing={t.hero.playing} data-done={t.hero.yourTurn}></p>
+        <div class="keys">
+          <button type="button" class="key quiet" id="show-play" data-again={t.hero.again} data-stop={t.hero.stop}>{t.hero.stop}</button>
+          <button type="button" class="key quiet" id="show-close">{t.hero.close}</button>
+        </div>
+      </div>
+      <div id="show-keyboard"></div>
+    </div>
+  </dialog>
+
+  <section class="ideas" id="ideas">
+    <h2 {lang}>{t.ideas.h2}{g && <span class="gloss" lang="en">{g.ideas}</span>}</h2>
+    <p class="lead">{t.ideas.lead}</p>
+    <div class="split">
+      <ol>
+        {SAMPLES.map((s) => (
+          <li data-idea={s.id}>
+            <h3><span lang="en">{s.name}</span> <span class="soft" lang="my">{s.native}</span></h3>
+            <p>{t.ideas.items[s.id][0]} <span class="soft">{t.ideas.items[s.id][1]}</span></p>
+            <div class="keys">
+              {s.words.map(([typed, result]) => (
+                <button type="button" class="key quiet" data-typed={typed} data-result={result} lang={s.lang}>{result}</button>
+              ))}
+            </div>
+          </li>
+        ))}
+      </ol>
+      <div class="stage">
+        <div class="deck">
+          <div class="typed result" aria-live="polite"><div><p id="idea-typed" lang="my"></p><p id="idea-result"></p></div></div>
+          <div id="idea-keyboard"></div>
+        </div>
+        <p class="soft small">{t.ideas.note}</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2 {lang}>{t.good.h2}{g && <span class="gloss" lang="en">{g.good}</span>}</h2>
+    <p class="lead">{t.good.lead}</p>
+    <div class="lessons">
+      {t.good.items.map(([title, text, keys, word]) => (
+        <div class="lesson">
+          <div><h3>{title}</h3><p>{text}</p></div>
+          <p class="spell" lang="my">
+            {keys.map((k) => <kbd>{/^\p{M}/u.test(k) ? `◌${k}` : k}</kbd>)}
+            <span aria-hidden="true">→</span> <strong>{word}</strong>
+          </p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="split even">
+    <div>
+      <h2 {lang}>{t.quiet.h2}{g && <span class="gloss" lang="en">{g.quiet}</span>}</h2>
+      <p class="lead">{t.quiet.lead}</p>
+      <p>{t.quiet.nearby}</p>
+      <div class="modes">
+        <button type="button" class="key quiet" data-mode="shuffle" aria-pressed="true">{t.quiet.shuffle}</button><span>{t.quiet.shuffleText}</span>
+        <button type="button" class="key quiet" data-mode="password" aria-pressed="false">{t.quiet.password}</button><span>{t.quiet.passwordText}</span>
+      </div>
+      <p><a href="/privacy/">{t.quiet.link}</a></p>
+    </div>
+    <div class="deck"><div id="quiet-keyboard"></div></div>
+  </section>
+
+  <section>
+    <h2 {lang}>{t.yours.h2}{g && <span class="gloss" lang="en">{g.yours}</span>}</h2>
+    <p class="lead">{t.yours.lead}</p>
+    <div class="wall">
+      {catalog.themes.filter((x) => x.id !== 'ikkensei').map(({ id, theme }) => (
+        <a href={href(lang, `packs/#${id}`)} data-preview={id}><canvas role="img" aria-label={theme.name}></canvas><span>{theme.name}</span></a>
+      ))}
+    </div>
+    <div class="keys">
+      <a class="key" href={href(lang, 'make/')}>{t.yours.make}</a>
+      <a class="key quiet" href={href(lang, 'packs/')}>{t.yours.all}</a>
+    </div>
+  </section>
+
+  <section>
+    <h2 {lang}>{t.extras.h2}{g && <span class="gloss" lang="en">{g.extras}</span>}</h2>
+    <dl class="extras">
+      {t.extras.items.map(([name, text]) => <div><dt>{name}</dt><dd>{text}</dd></div>)}
+    </dl>
+  </section>
+
+  <section class="end">
+    <h2 {lang}>{t.end.h2}{g && <span class="gloss" lang="en">{g.end}</span>}</h2>
+    <p class="lead">{t.end.lead}</p>
+    <a class="key" href={TESTER_LINK} {lang}>{t.tester}</a>
+    <p class="soft small">{t.end.how}</p>
+  </section>
+</Base>
+
+<script>
+  import { SAMPLES } from '../../data/samples.js';
+  import { catalog } from '../../data/site.js';
+  import { TUNE } from '../../data/tune.js';
+  import { drawKeyboard } from '../../lib/draw.js';
+  import { Keyboard } from '../../lib/keyboard.js';
+  import { layouts } from '../../lib/layouts.js';
+  import { fetchSoundPack, isMuted, preload, setMuted } from '../../lib/sounds.js';
+  import { keysFor } from '../../lib/typing.js';
+  import { onWear, wear, worn } from '../../lib/wear.js';
+
+  const $ = (q) => document.querySelector(q);
+  const all = (q) => [...document.querySelectorAll(q)];
+  const theme = worn().theme;
+
+  const hero = new Keyboard($('#hero-keyboard'), { theme, onText: (text) => ($('#typed').textContent = text) });
+
+  // The ideas: words that type themselves
+  const idea = new Keyboard($('#idea-keyboard'), { theme, layout: layouts.burkana, onText: (text) => ($('#idea-typed').textContent = text), onLanguage() {
+    const now = SAMPLES.findIndex((s) => s.layout === idea.layout.id);
+    show(SAMPLES[(now + 1) % SAMPLES.length].id);
+  } });
+  let running;
+  const result = $('#idea-result');
+  function show(id) {
+    const sample = SAMPLES.find((s) => s.id === id);
+    if (idea.layout.id !== sample.layout) idea.setLayout(layouts[sample.layout]);
+    idea.setText('');
+    result.textContent = '';
+    result.lang = sample.lang;
+    return sample;
+  }
+  async function type(button) {
+    running?.abort();
+    const { signal } = (running = new AbortController());
+    const id = button.closest('[data-idea]').dataset.idea;
+    show(id);
+    all('[data-typed]').forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+    const done = await idea.demo(keysFor(button.dataset.typed), { signal });
+    if (done) result.textContent = button.dataset.result;
+  }
+  all('[data-typed]').forEach((b) => b.addEventListener('click', () => type(b)));
+  idea.keys.addEventListener('pointerdown', () => running?.abort(), true);
+  // Typing one of the words by hand works too
+  const known = new Map(SAMPLES.flatMap((s) => s.words.map(([typed, word]) => [`${s.layout} ${typed}`, word])));
+  const heard = idea.onText;
+  idea.onText = (text) => {
+    heard(text);
+    result.textContent = known.get(`${idea.layout.id} ${text}`) ?? '';
+  };
+  show('burkana');
+  idea.setText(SAMPLES[0].words[0][0]);
+
+  const quiet = new Keyboard($('#quiet-keyboard'), { theme });
+  quiet.setMode('shuffle', true);
+  all('[data-mode]').forEach((b) => b.addEventListener('click', () => {
+    const on = b.getAttribute('aria-pressed') !== 'true';
+    b.setAttribute('aria-pressed', String(on));
+    quiet.setMode(b.dataset.mode, on);
+  }));
+
+  function mute(on) {
+    setMuted(on);
+    $('#sound').setAttribute('aria-pressed', String(!on));
+  }
+  $('#sound').addEventListener('click', () => mute(!isMuted()));
+
+  // "Try it now": the techno keyboard pops up and plays itself
+  const dialog = $('#show');
+  const line = $('#show-line');
+  const playButton = $('#show-play');
+  let performer;
+  let playing;
+  function stopTune() {
+    playing?.abort();
+    playing = null;
+    playButton.textContent = playButton.dataset.again;
+    line.textContent = line.dataset.done;
+  }
+  async function playTune() {
+    playing?.abort();
+    const mine = (playing = new AbortController());
+    mute(false);
+    playButton.textContent = playButton.dataset.stop;
+    line.textContent = line.dataset.playing;
+    performer ??= new Keyboard($('#show-keyboard'), { theme: catalog.themes.find((t) => t.id === 'techno').theme });
+    try {
+      const pack = await fetchSoundPack('techno');
+      await preload(pack, ['fah']);
+      if (mine.signal.aborted) return;
+      if (performer.sounds?.pack.name !== pack.pack.name) performer.setTheme(performer.theme, { soundPack: pack });
+      performer.setLayout(layouts.burmese);
+      await performer.perform(TUNE, { signal: mine.signal });
+    } catch { /* offline: the keyboard can still be tapped */ }
+    if (playing === mine) stopTune();
+  }
+  $('#try').addEventListener('click', () => {
+    dialog.showModal();
+    playTune();
+  });
+  playButton.addEventListener('click', () => (playing ? stopTune() : playTune()));
+  $('#show-close').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', (e) => e.target === dialog && dialog.close());
+  dialog.addEventListener('close', stopTune);
+  document.addEventListener('visibilitychange', () => document.hidden && playing && stopTune());
+
+  all('[data-wear]').forEach((b) => b.addEventListener('click', () => wear(b.dataset.wear)));
+  onWear(({ id, theme }) => {
+    [hero, idea, quiet].forEach((k) => k.setTheme(theme));
+    all('[data-wear]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.wear === id)));
+  });
+
+  const previews = all('[data-preview], [data-wear]').map((el) => [el.querySelector('canvas'), catalog.themes.find((t) => t.id === (el.dataset.preview ?? el.dataset.wear)).theme]);
+  const draw = () => previews.forEach(([canvas, theme]) => drawKeyboard(canvas, layouts.burmese, theme, canvas.clientWidth));
+  document.fonts.load('700 20px "Noto Sans Myanmar Variable"', 'ကခဂ').finally(draw);
+  let later;
+  addEventListener('resize', () => {
+    clearTimeout(later);
+    later = setTimeout(draw, 150);
+  });
+</script>
+
+<style>
+  .hero { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 4rem); align-items: center; padding-top: clamp(1.5rem, 4vw, 3.5rem); }
+  .hero h1 { font-size: clamp(2.1rem, 4.4vw, 3.3rem); }
+  .hero h1:lang(my) { font-size: clamp(1.8rem, 3.7vw, 2.7rem); }
+  .hero .line { display: block; }
+  .hero .small { margin-top: 1rem; max-width: 38ch; }
+  .hero .keys { margin: 0.5rem 0 0; }
+  #show { width: min(46rem, 100vw - 1.5rem); max-width: none; max-height: none; margin: auto; padding: 0 0 12px; border: 0; background: none; color: var(--ink); overflow: visible; }
+  #show::backdrop { background: rgb(0 0 0 / 0.75); }
+  #show .typed { flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 1rem; font-size: 1.4rem; }
+  #show .typed > div { max-height: none; flex-direction: row; justify-content: flex-start; overflow: visible; }
+  @media (prefers-reduced-motion: no-preference) {
+    #show[open] { animation: pop 0.45s cubic-bezier(0.2, 1.5, 0.4, 1); }
+    @keyframes pop { from { transform: translateY(40vh) scale(0.6); } }
+  }
+  .typed p { margin: 0; max-width: none; }
+  .wardrobe { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 1.75rem; }
+  .wardrobe [data-wear] { flex: 1 1 2.4rem; min-width: 0; max-width: 4.5rem; padding: 0; border: 3px solid transparent; border-radius: 10px; overflow: hidden; background: none; cursor: pointer; box-shadow: 0 0 0 1px var(--line); }
+  .wardrobe [data-wear][aria-pressed="true"] { border-color: var(--link); }
+  .wardrobe canvas { width: 100%; aspect-ratio: 411 / 288; }
+  #sound { margin: 0 0 0 auto; }
+  .split { display: grid; grid-template-columns: 1fr minmax(0, 1.05fr); gap: clamp(2rem, 5vw, 4rem); align-items: start; }
+  .split.even { align-items: center; }
+  .ideas ol { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: 2.25rem; }
+  .ideas h3 { font-size: 2rem; margin-bottom: 0.4rem; letter-spacing: -0.02em; }
+  .ideas h3 [lang="my"] { font-size: 1.2rem; font-weight: 500; letter-spacing: 0; }
+  .ideas li p { margin-bottom: 0.75rem; }
+  .stage { position: sticky; top: 1.5rem; margin-top: 1rem; }
+  .stage .small { margin-top: 1.5rem; }
+  .result { min-height: 9.5rem; }
+  .result > div { max-height: none; }
+  #idea-typed { font-size: 1.3rem; color: var(--soft); min-height: 2.2rem; }
+  #idea-result { font-size: 2.6rem; font-weight: 700; min-height: 4.4rem; }
+  .lessons { display: grid; gap: 2.5rem; margin-top: 2rem; }
+  .lesson { display: grid; grid-template-columns: 1fr minmax(0, 1.05fr); gap: 1rem clamp(2rem, 5vw, 4rem); align-items: center; }
+  .lesson p { margin-bottom: 0; }
+  .spell { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; font-size: 1.3rem; }
+  .spell kbd { font: 600 1.3rem/2.6rem "Noto Sans Myanmar Variable", sans-serif; min-width: 2.7rem; padding: 0 0.6rem; text-align: center; border-radius: 10px; background: var(--panel); box-shadow: 0 4px 0 var(--line); }
+  .spell strong { font-size: 2.4rem; line-height: 1.8; color: var(--link); }
+  .modes { display: grid; grid-template-columns: auto 1fr; gap: 0.75rem 1.1rem; align-items: center; margin: 1.25rem 0 1.5rem; }
+  .wall { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1.5rem; margin: 2rem 0 2.5rem; }
+  .wall a { color: var(--ink); text-decoration: none; font-weight: 600; }
+  .wall canvas { width: 100%; aspect-ratio: 411 / 288; border-radius: 14px; margin-bottom: 0.5rem; }
+  .wall a:hover span { text-decoration: underline; }
+  .extras { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1.75rem clamp(2rem, 5vw, 4rem); margin: 1.5rem 0 0; }
+  .extras dt { font-weight: 800; font-size: 1.35rem; }
+  .extras dd { margin: 0.3rem 0 0; }
+  .end { text-align: center; }
+  .end p { margin-inline: auto; }
+  .end .small { margin-top: 1rem; }
+  @media (max-width: 60rem) {
+    .hero, .split, .lesson { grid-template-columns: minmax(0, 1fr); }
+    .stage { position: static; order: -1; }
+    .hero { padding-top: 1rem; }
+  }
+</style>

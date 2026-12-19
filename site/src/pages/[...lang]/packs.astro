@@ -1,0 +1,139 @@
+---
+import Base from '../../layouts/Base.astro';
+import { catalog } from '../../data/site.js';
+import { TEXT, href, langPaths } from '../../data/text.js';
+
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props;
+const t = TEXT[lang].packs;
+const g = TEXT[lang].gloss;
+---
+
+<Base {lang} title={`${t.title} · Ikkensei`} description={t.description} path="packs/" translated>
+  <section class="first">
+    <h1 {lang}>{t.h1}{g && <span class="gloss" lang="en">{g.packs}</span>}</h1>
+    <p class="lead">{t.lead}</p>
+    <p class="keys">
+      <a class="key quiet" href="#themes">{t.themes}</a><a class="key quiet" href="#sounds">{t.sounds}</a><a class="key quiet" href="#languages">{t.languages}</a>
+    </p>
+  </section>
+
+  <section id="themes">
+    <h2>{t.themes}</h2>
+    <p class="soft">{t.themesHow}</p>
+    <div class="themes">
+      {catalog.themes.map(({ id, theme, inApp, kb }) => (
+        <article id={id}>
+          <canvas role="img" aria-label={theme.name} data-theme-id={id}></canvas>
+          <h3 lang="en">{theme.name}</h3>
+          <p>{t.themeText[id] ?? theme.description}{inApp && <span class="soft"> {t.inApp}.</span>}</p>
+          <div class="keys">
+            <button type="button" class="key quiet" data-wear={id} data-off={t.tryIt} data-on={t.wearing}>{t.tryIt}</button>
+            <a href={`/files/themes/${id}.zip`} download aria-label={`${t.download}: ${theme.name}`}>{t.download}</a><span class="soft small">{kb} KB</span>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section id="sounds">
+    <h2>{t.sounds}</h2>
+    <p class="soft">{t.soundsHow}</p>
+    <div class="rows">
+      {catalog.soundPacks.map(({ id, name, description, inApp, kb }) => (
+        <article id={`sound-${id}`}>
+          <div>
+            <h3 lang="en">{name}</h3>
+            <p>{t.soundText[id] ?? description}{inApp && <span class="soft"> {t.inApp}.</span>}</p>
+          </div>
+          <div class="keys">
+            <button type="button" class="key quiet" data-listen={id}>{t.listen}</button>
+            <a href={`/files/sound-packs/${id}.zip`} download aria-label={`${t.download}: ${name}`}>{t.download}</a><span class="soft small">{kb} KB</span>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section id="languages">
+    <h2>{t.languages}</h2>
+    <p class="soft">{t.languagesHow}</p>
+    <div class="rows">
+      {catalog.languages.map(({ id, name, kb }) => (
+        <article id={`language-${id}`}>
+          <div>
+            <h3>{name}</h3>
+            <p>{t.languageText[id]}</p>
+          </div>
+          <div class="keys">
+            <a href={`/files/languages/${id}.zip`} download aria-label={`${t.download}: ${name}`}>{t.download}</a><span class="soft small">{kb} KB</span>
+          </div>
+        </article>
+      ))}
+    </div>
+    <p class="soft small">{t.languageNote}</p>
+  </section>
+
+  <section>
+    <h2>{t.yours}</h2>
+    <a class="key" href={href(lang, 'make/')}>{t.yoursLink}</a>
+  </section>
+</Base>
+
+<script>
+  import { catalog } from '../../data/site.js';
+  import { drawKeyboard } from '../../lib/draw.js';
+  import { layouts, spots } from '../../lib/layouts.js';
+  import { assignment, fetchSoundPack, play } from '../../lib/sounds.js';
+  import { onWear, wear } from '../../lib/wear.js';
+
+  const all = (q) => [...document.querySelectorAll(q)];
+  const draw = () => all('[data-theme-id]').forEach((canvas) => {
+    drawKeyboard(canvas, layouts.burmese, catalog.themes.find((t) => t.id === canvas.dataset.themeId).theme, canvas.clientWidth);
+  });
+  document.fonts.load('700 20px "Noto Sans Myanmar Variable"', 'ကခဂ').finally(draw);
+  let later;
+  addEventListener('resize', () => {
+    clearTimeout(later);
+    later = setTimeout(draw, 150);
+  });
+
+  all('[data-wear]').forEach((b) => b.addEventListener('click', () => wear(b.dataset.wear)));
+  onWear(({ id }) => all('[data-wear]').forEach((b) => {
+    const on = b.dataset.wear === id;
+    b.setAttribute('aria-pressed', String(on));
+    b.textContent = on ? b.dataset.on : b.dataset.off;
+  }));
+
+  // Runs over the keys like a hand: up the second row, then enter
+  const places = spots(layouts.burmese).flat();
+  const tune = ['row2.1', 'row2.2', 'row2.3', 'row2.4', 'row2.5', 'row2.6', 'row2.7', 'row2.8', 'row3.1', 'row3.4'];
+  let turn = 0;
+  all('[data-listen]').forEach((b) => b.addEventListener('click', async () => {
+    const mine = ++turn;
+    const { pack, source } = await fetchSoundPack(b.dataset.listen);
+    const cells = [...tune.map((spot) => places.find((p) => p.spot === spot)), places.find((p) => p.key.action === 'enter')];
+    for (const { key, spot } of cells) {
+      if (mine !== turn) return;
+      const found = assignment(pack, key, spot);
+      const stop = play(source(found.file), { semitones: found.semitones, hold: found.play === 'hold' });
+      await new Promise((done) => setTimeout(done, 190));
+      stop();
+    }
+  }));
+</script>
+
+<style>
+  .first { padding-bottom: 0; padding-top: clamp(2rem, 5vw, 4rem); }
+  section { padding-block: clamp(2rem, 5vw, 4rem); scroll-margin-top: 0; }
+  .themes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: 2.75rem 2rem; margin-top: 2rem; }
+  .themes article { display: flex; flex-direction: column; scroll-margin-top: 1.5rem; border-radius: 14px; }
+  .themes article:target canvas { outline: 4px solid var(--link); outline-offset: 4px; }
+  .themes canvas { width: 100%; aspect-ratio: 411 / 288; border-radius: 14px; margin-bottom: 1rem; }
+  .themes h3, .rows h3 { margin-bottom: 0.25rem; }
+  .themes p { margin-bottom: 0.9rem; flex: 1; }
+  .rows { margin: 1.5rem 0; }
+  .rows article { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem 2rem; padding: 1.25rem 0; border-top: 2px solid var(--line); }
+  .rows p { margin: 0; }
+  .keys .small { margin-left: -0.25rem; }
+</style>

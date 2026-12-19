@@ -1,0 +1,13 @@
+{
+  "type": "theme",
+  "name": "Tea Shop",
+  "description": "Sweet, strong, and open before sunrise",
+  "background": { "color": "#1F6E5A", "color2": "#154A3D", "texture": "checks", "texture_strength": 25 },
+  "keys": {
+    "default": { "color": "#E9B27A", "color2": "#C98548", "text": "#3A1D08", "shape": "circle", "border": "#FFF6E6", "border_width": 3, "depth": 3, "sound": "wood" },
+    "row1": { "color": "#FFF6E6", "color2": "#F1DDBB", "border": "#C98548", "border_width": 1 },
+    "special": { "color": "#C23B2E", "color2": "#97281E", "text": "#FFF6E6", "shape": "rounded", "border": "none" },
+    "space": { "color": "#FFF6E6", "color2": "#F1DDBB", "text": "#97281E", "shape": "ticket", "border": "none", "sound": "drum" },
+    "enter": { "color": "#FFC93C", "color2": "#E89F0C", "text": "#3A1D08", "shape": "rounded", "border": "none", "sound": "bell" }
+  }
+}
