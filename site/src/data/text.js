@@ -12,7 +12,7 @@ const en = {
   hero: {
     h1: ['One good keyboard.', 'Four bad ideas.', 'One techno jam.'],
     lead: 'Ikkensei is a proper Burmese keyboard for Android that can’t go online. It also types Japanese, Chinese, English and Korean in Burmese letters, because someone asked for the opposite. And the keys are a synth and a drum kit, so you can drop Beethoven instead of replying.',
-    soon: 'Android 7 or newer. Not on Google Play yet, so testers get it first.',
+    soon: 'Android 7 or newer. Only testers can get it on Google Play for now.',
     empty: 'Tap the keys. Sound on.',
     try: 'Try it now',
     playing: 'Look, no hands.',
@@ -71,7 +71,8 @@ const en = {
   end: {
     h2: 'Help it out of the lab',
     lead: 'Google wants at least 12 people to test the keyboard for two weeks before it can be on Play. You could be one of them. All you need is an Android phone.',
-    how: 'The button opens an email. Send it from any address, and write which Google account you use on your phone.',
+    how: 'The button opens an email. Send it from any address, and write which Google account you use on your phone. I’ll add it to the list.',
+    listed: 'Already on the list?', join: 'Get it on Google Play',
   },
   about: {
     title: 'Why does this exist?',
@@ -157,7 +158,7 @@ const my = {
   hero: {
     h1: ['မြန်မာစာက အတည်။', 'ကျန်တာ ပေါက်ကရ။', 'ပျင်းရင် ကောက်တီး။'],
     lead: 'အင်တာနက် လုံးဝမသုံးတဲ့ မြန်မာကီးဘုတ်ပေါ့။ မထူးဘူးဆိုပြီး ဂျပန်၊ တရုတ်၊ English၊ ကိုရီးယားစာတွေပါ မြန်မာလိုပေါင်းပြီး ရိုက်လို့ရအောင် လုပ်ထားတာ။ ကီးတွေကလဲ synth နဲ့ drum kit ဖြစ်နေတော့ စာမပြန်ချင်တဲ့အချိန် techno ဝင်တီးနေလို့ရတယ်။',
-    soon: 'Android 7 ကစပြီး ရတယ်။ Play Store ပေါ် မတင်ရသေးတော့ tester တွေပဲ အရင်သုံးရမှာပေါ့။',
+    soon: 'Android 7 ကစပြီး ရတယ်။ Play Store မှာ tester တွေပဲ အရင်ဒေါင်းလို့ရသေးတယ်။',
     empty: 'ကီးတွေ နှိပ်ကြည့်လေ၊ အသံတော့ ဖွင့်ထားဦး။',
     try: 'တီးပြစမ်း',
     playing: 'Look, no hands!',
@@ -216,7 +217,8 @@ const my = {
   end: {
     h2: 'Tester လိုနေတယ် ဟ',
     lead: 'Google က Play Store ပေါ်တင်ချင်ရင် လူ ၁၂ ယောက်လောက်နဲ့ နှစ်ပတ် test ခိုင်းထားတော့ လူလိုက်ရှာနေရတာပဲ။ Android ဖုန်းရှိရင် လာကူဦး။',
-    how: 'နှိပ်လိုက်ရင် email ပွင့်လာမယ်၊ ဖုန်းမှာသုံးတဲ့ Google account လေး ရေးပြီး ပို့လိုက်ရုံပဲ။',
+    how: 'နှိပ်လိုက်ရင် email ပွင့်လာမယ်၊ ဖုန်းမှာသုံးတဲ့ Google account လေး ရေးပြီး ပို့လိုက်၊ ကျတော် list ထဲ ထည့်ပေးမယ်။',
+    listed: 'List ထဲ ရောက်ပြီးသားဆိုရင်တော့', join: 'Google Play မှာ ဒေါင်းလို့ရပြီ',
   },
   about: {
     title: 'ဘာလို့ လုပ်ဖြစ်သွားတာလဲ',

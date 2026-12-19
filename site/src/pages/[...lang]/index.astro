@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { SAMPLES } from '../../data/samples.js';
-import { TESTER_LINK, catalog } from '../../data/site.js';
+import { JOIN_LINK, TESTER_LINK, catalog } from '../../data/site.js';
 import { TEXT, href, langPaths } from '../../data/text.js';
 
 export const getStaticPaths = langPaths;
@@ -130,6 +130,7 @@ const g = t.gloss;
     <p class="lead">{t.end.lead}</p>
     <a class="key" href={TESTER_LINK} {lang}>{t.tester}</a>
     <p class="soft small">{t.end.how}</p>
+    <p class="small">{t.end.listed} <a href={JOIN_LINK}>{t.end.join}</a></p>
   </section>
 </Base>
 

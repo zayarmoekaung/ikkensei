@@ -131,7 +131,8 @@ Burmese syllables  ──►  phonetic mapping  ──►  dictionary lookup  �
   - Short description (80 chars), e.g. *"Private Burmese keyboard. No internet permission. Type JP/CN in Burmese letters."*
   - Full description in **English and Burmese** (add a Burmese listing translation)
   - Category: Tools (or Productivity)
-- [ ] Upload the `.aab` to **Closed testing**, add the 12+ testers by email or Google Group, and send them the opt-in link.
+- [x] Upload the `.aab` to **Closed testing**. Join link: https://play.google.com/apps/testing/com.ikkensei.keyboard
+- [ ] Add the 12+ testers by email or Google Group and send them the join link. It only works for accounts on the list.
 - [ ] Keep testers active: ship 2–3 updates during the 14 days and ask for feedback. Google asks about this on the production application form.
 
 ## Phase 7: production launch (1–2 weeks of review)
