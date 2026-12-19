@@ -97,7 +97,7 @@ Burmese syllables  ──►  phonetic mapping  ──►  dictionary lookup  �
 
 **Signing**
 - [x] Signing set up: put `keystore.properties` (storeFile, storePassword, keyAlias, keyPassword) next to `settings.gradle.kts` and release builds are signed with that key. Without it they are unsigned.
-- [ ] Generate an **upload key** (`keytool -genkeypair -keystore <outside the repo>\ikkensei-upload.jks -alias upload -keyalg RSA -keysize 2048 -validity 10000`). Back up the `.jks` and its passwords in 2 places (a password manager, plus an offline copy). `.gitignore` already blocks keystores.
+- [x] Generate an **upload key**: `powershell -ExecutionPolicy Bypass -File tools\make-upload-key.ps1` asks for a password, makes `keys\ikkensei-upload.jks` in your user folder and writes `keystore.properties`. Back up the `.jks` and its passwords in 2 places (a password manager, plus an offline copy). `.gitignore` already blocks keystores.
 - [ ] Turn on **Play App Signing** (the default for new apps). Google holds the app signing key, so losing the upload key is recoverable.
 
 **Build**
