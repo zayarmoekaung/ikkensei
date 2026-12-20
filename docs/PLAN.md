@@ -44,6 +44,7 @@ Goal: a keyboard you can use every day in English and Burmese.
 - [x] Emoji, stickers and memes behind the ☺ key. Stickers come from the user's pictures or from packs (`.wastickers` or a `.zip` of images); memes have their own tab. They go through Android's `commitContent`, with sharing as the way around for apps that don't take images. `node tools/make_emoji.mjs` rebuilds the emoji list for a new Unicode version.
 - [x] Toolbar above the keys, which collapses to a thin handle. It also shows short messages. A new tool only needs an entry in `tools` in `IkkenseiImeService`.
 - [x] Launch pad: one big and three small round buttons beside the keys, each sending an emoji, sticker, meme, phrase or recorded key presses (Enter and Delete included). Hold an emoji or image, type a phrase and tap +, or record with ●, then tap the button it should go on. Their meme sounds come from `tools/make_meme_sounds.py`. Side, colours and sounds are in settings.
+- [x] Videos (0.2): the camera on the toolbar records what is played and typed, for a minute at most, and makes an MP4 of it with the keys lighting up, the text growing above them and the key sounds. Nothing is filmed or recorded with the microphone: `PerformanceRecorder` notes what happens, and `Soundtrack` and `PerformanceDrawing` play it again into a file. Never in password fields or while ultra privacy hides the keys.
 - [x] Ultra privacy, in password fields only or everywhere: shuffle mode puts the character keys in random places when the keyboard opens and again after every 2 to 5 characters, and password mode shows `*` on them. Holding the eye on the toolbar shows the names. All keys then make the same click.
 - [x] Language packs: a `.zip` with a keyboard, typing rules and a word list, added under Your languages. Data only, never code. Format and examples: [LANGUAGE_PACKS.md](LANGUAGE_PACKS.md). `PackEngine` types with them, on the same `ComposingEngine` as the Burmese-letter languages. `tools/make_language_packs.py` makes the examples.
 - [x] Themes: look and sound of every key in one layered format, with an editor, five built-in themes (two of them made for the sound packs), import and export. Replaced the key sounds page; old choices turn into a theme. Format: [THEMES.md](THEMES.md). Everything is drawn by `KeyDrawable`; textures are made by the app, so there are no image files.
@@ -203,6 +204,7 @@ app/src/main/java/com/ikkensei/keyboard/
   engine/TextBuffer.kt        lets one engine type into another
   ime/KeyboardStyle.kt        light/dark colours, key height and vibration
   sound/KeySounds.kt          plays a key's sound while it is held
+  sound/KeyVoices.kt          finds which sound a key has, for playing and for videos
   sound/SoundLibrary.kt       built-in sounds and the ones the user added
   sound/SoundPack.kt          reads a pack's pack.json and finds the sound for a key
   sound/SoundPacks.kt         built-in and imported packs
@@ -211,6 +213,12 @@ app/src/main/java/com/ikkensei/keyboard/
   ime/LaunchPadView.kt        draws the launch pad, in the keyboard and in settings
   ime/MechButton.kt           one launch pad button, drawn as a push button that sinks in
   launchpad/KeyRecording.kt   records key presses and plays them back through the engines
+  performance/Performance.kt  notes key presses, text and sounds while a video is recorded
+  performance/Playback.kt     what can be seen at each moment of it
+  performance/Soundtrack.kt   mixes its sounds again, without a microphone
+  performance/PerformanceDrawing.kt  draws the pictures, with ime/KeyboardPicture.kt for the keys
+  performance/VideoWriter.kt  turns pictures and sound into an MP4
+  performance/PerformanceActivity.kt  shows the video, to send or delete
   launchpad/LaunchPad.kt      what each launch pad button sends, looks and sounds like
   ime/MediaPanel.kt           the emoji, sticker and meme tabs that replace the keys
   engine/EmojiClusters.kt     lets backspace delete a whole emoji

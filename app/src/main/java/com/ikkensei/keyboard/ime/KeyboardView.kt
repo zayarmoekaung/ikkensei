@@ -45,6 +45,19 @@ class KeyboardView(
     private val soundPack: SoundPack? = null,
 ) : LinearLayout(context) {
 
+    /** Follows along while the user records a performance. */
+    interface Watcher {
+        fun onPage(layout: KeyboardLayout, shift: ShiftMode)
+        fun onPress(key: Key, spot: String, at: Long)
+        fun onRelease(key: Key, spot: String, at: Long)
+    }
+
+    var watcher: Watcher? = null
+        set(value) {
+            field = value
+            shownLayout?.let { value?.onPage(it, shownShift) }
+        }
+
     private val colors = style.colors
     private var shownLayout: KeyboardLayout? = null
     private var shownShift = ShiftMode.OFF
@@ -101,6 +114,7 @@ class KeyboardView(
         if (layout != shownLayout) build(layout)
         shownShift = shift
         labelAll()
+        watcher?.onPage(layout, shift)
     }
 
     private fun labelAll() {
@@ -136,12 +150,6 @@ class KeyboardView(
         shownLayout = null
     }
 
-    /** Shows where a sign goes on its letter, as in ◌ี. Burmese fonts already do this by themselves. */
-    private fun withCircle(name: String): String {
-        val needsCircle = name.firstOrNull()?.category == CharCategory.NON_SPACING_MARK && name[0] !in '\u1000'..'\u109F'
-        return if (needsCircle) "◌$name" else name
-    }
-
     private fun label(cap: View, key: Key, look: KeyLook, layout: KeyboardLayout, shift: ShiftMode) {
         if (cap is ImageView) {
             if (key.action == KeyAction.SHIFT && isChosen == null) labelShift(cap, shift)
@@ -161,16 +169,8 @@ class KeyboardView(
 
     /** Filled blue for one character, inverted with a bar for caps lock, so the two can't be confused. */
     private fun labelShift(cap: ImageView, shift: ShiftMode) {
-        val off = shiftLook
-        val (icon, color) = when (shift) {
-            ShiftMode.OFF -> R.drawable.ic_key_shift to off.color
-            // A theme may have the accent on this key already
-            ShiftMode.ONCE -> R.drawable.ic_key_shift_on to
-                if (off.color == colors.accent) ColorUtils.blendARGB(off.color, off.text, 0.4f) else colors.accent
-            ShiftMode.LOCKED -> R.drawable.ic_key_shift_lock to (off.text or 0xFF000000.toInt())
-        }
+        val (icon, look) = style.shiftLook(shiftLook, shift)
         cap.setImageResource(icon)
-        val look = if (shift == ShiftMode.OFF) off else off.copy(color = color, color2 = null, text = readableOn(color))
         val padding = cap.paddingTop to cap.paddingBottom
         cap.showLook(look, colors.pressed)
         cap.setPadding(0, padding.first, 0, padding.second)
@@ -206,7 +206,7 @@ class KeyboardView(
             vibrate(cap)
             onKey(key)
         }
-        if (sounds != null) playWhilePressed(cap, key, spot, sounds)
+        followPresses(cap, key, spot)
         if (onLanguageKeyHeld != null) when (key.action) {
             KeyAction.BACKSPACE -> cap.setOnLongClickListener { repeatWhilePressed(cap) { onKey(key) }; true }
             KeyAction.LANGUAGE -> cap.setOnLongClickListener { onLanguageKeyHeld(); true }
@@ -267,10 +267,16 @@ class KeyboardView(
 
     /** Only listens: the touch still goes on to the key's click and long-press handling. */
     @SuppressLint("ClickableViewAccessibility")
-    private fun playWhilePressed(cap: View, key: Key, spot: String, sounds: KeySounds) = cap.setOnTouchListener { _, event ->
+    private fun followPresses(cap: View, key: Key, spot: String) = cap.setOnTouchListener { _, event ->
         when (event.actionMasked) {
-            MotionEvent.ACTION_DOWN -> sounds.press(key, spot)
-            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> sounds.release(key.soundId)
+            MotionEvent.ACTION_DOWN -> {
+                sounds?.press(key, spot)
+                watcher?.onPress(key, spot, event.eventTime)
+            }
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                sounds?.release(key.soundId)
+                watcher?.onRelease(key, spot, event.eventTime)
+            }
         }
         false
     }

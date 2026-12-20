@@ -38,7 +38,7 @@ class ImageSender(private val context: Context) {
         return InputConnectionCompat.commitContent(field, info, content, flags, null)
     }
 
-    /** The way around: opens the share screen, of [packageName] itself if it has one. */
+    /** The way around: opens the share screen, of [packageName] itself if it has one. Also takes videos. */
     fun share(image: File, packageName: String?) {
         val uri = uriFor(image)
         val send = Intent(Intent.ACTION_SEND).apply {
@@ -47,11 +47,12 @@ class ImageSender(private val context: Context) {
             clipData = ClipData.newRawUri(null, uri)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
         }
-        try {
-            context.startActivity(Intent(send).setPackage(packageName))
+        if (packageName != null) try {
+            return context.startActivity(Intent(send).setPackage(packageName))
         } catch (_: ActivityNotFoundException) {
-            context.startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            // It can't share, so let the user choose
         }
+        context.startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 
     private fun uriFor(file: File): Uri = FileProvider.getUriForFile(context, "${context.packageName}.media", file)
@@ -59,11 +60,7 @@ class ImageSender(private val context: Context) {
     /** Saves a copy in a format the app does take. Loses animation. */
     private fun convert(image: File, mime: String): File? {
         val picture = BitmapFactory.decodeFile(image.path) ?: return null
-        val folder = File(context.cacheDir, "shared") // also in res/xml/shared_files.xml
-        folder.mkdirs()
-        // Not the newest ones: an app may still be reading the one sent just before
-        val old = System.currentTimeMillis() - KEEP_MILLIS
-        folder.listFiles { file -> file.lastModified() < old }?.forEach(File::delete)
+        val folder = SharedFolder.open(context)
         if (mime == ImageFormats.PNG) {
             return File(folder, "${image.nameWithoutExtension}.png").apply {
                 outputStream().use { picture.compress(Bitmap.CompressFormat.PNG, 100, it) }
@@ -81,11 +78,22 @@ class ImageSender(private val context: Context) {
         "webp" -> "image/webp"
         "gif" -> "image/gif"
         "png" -> ImageFormats.PNG
+        "mp4" -> "video/mp4"
         else -> ImageFormats.JPEG
     }
+}
 
-    private companion object {
-        const val KEEP_MILLIS = 60 * 60 * 1000L
+/** Where files are made just to be sent. They are gone again after a while. */
+object SharedFolder {
+    private const val KEEP_MILLIS = 60 * 60 * 1000L
+
+    fun open(context: Context): File {
+        val folder = File(context.cacheDir, "shared") // also in res/xml/shared_files.xml
+        folder.mkdirs()
+        // Not the newest ones: an app may still be reading the one sent just before
+        val old = System.currentTimeMillis() - KEEP_MILLIS
+        folder.listFiles { file -> file.lastModified() < old }?.forEach(File::delete)
+        return folder
     }
 }
 

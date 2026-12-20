@@ -5,7 +5,7 @@ permalink: /privacy/
 
 # Ikkensei Keyboard: privacy policy
 
-**Last updated:** 19 December 2026
+**Last updated:** 20 December 2026
 
 Ikkensei Keyboard ("the app") is built to keep what you type private.
 
@@ -29,6 +29,8 @@ If you add a language pack, the app keeps a copy of its keys, rules and words in
 If you add stickers or memes, the app keeps a copy of the images you pick in its private storage. Still images are saved again without hidden details such as where a photo was taken. An image leaves the app only when you tap it, and then only to the app you are typing in or the one you share it to. The app also remembers the last emoji you used, except in password fields and in apps that ask keyboards not to learn. You can remove the images and clear the emoji in the app's settings.
 
 If you add something to the launch pad, the app keeps that phrase, recording, emoji or image choice in its private storage until you replace or remove it. It only saves a phrase when you ask it to. It only records keys between your taps on record and stop, shows that it is recording, and stops by itself when the keyboard closes. It never does either in a password field.
+
+If you record a video, the app makes it on your phone from the keys you press between your taps on the video button and done, for one minute at most. The video shows those keys and the text they type, and plays their sounds. It doesn't use the microphone or the camera, and shows nothing else that is on your screen. It leaves the app only when you tap Send, and then only to the app you choose. A video you don't send is deleted when you close it, and the app's copy of one you did send is deleted later by itself. Recording stops, and is thrown away, when you enter a password field or a field where the settings above hide your keys.
 
 Typing English, Japanese or Chinese in Burmese letters suggests words from lists inside the app. It stores nothing about what you type or pick.
 

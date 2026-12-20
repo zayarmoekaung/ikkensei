@@ -38,6 +38,10 @@ import com.ikkensei.keyboard.launchpad.PhraseCapture
 import com.ikkensei.keyboard.media.ImageSender
 import com.ikkensei.keyboard.media.MediaKind
 import com.ikkensei.keyboard.media.RecentEmoji
+import com.ikkensei.keyboard.media.SharedFolder
+import com.ikkensei.keyboard.performance.Performance
+import com.ikkensei.keyboard.performance.PerformanceActivity
+import com.ikkensei.keyboard.performance.PerformanceRecorder
 import com.ikkensei.keyboard.settings.KeyboardSettings
 import com.ikkensei.keyboard.settings.SettingsActivity
 import com.ikkensei.keyboard.sound.InstalledPack
@@ -105,6 +109,13 @@ class IkkenseiImeService : InputMethodService() {
     /** Set only between the user tapping record and stop. */
     private var recorder: KeyRecorder? = null
 
+    /** Set only between the user tapping the video button and done. */
+    private var performer: PerformanceRecorder? = null
+
+    /** Recorded just before the keyboard closed, and offered when it opens again. */
+    private var unseenPerformance: Performance? = null
+    private val stopPerforming = Runnable { finishPerformance() }
+
     private val keysToPlay = ArrayDeque<KeyStep>()
     private var player: KeyPlayer? = null
     private val playNextKeys = Runnable { playKeys() }
@@ -118,6 +129,9 @@ class IkkenseiImeService : InputMethodService() {
     private val tools = listOf(
         Tool(R.drawable.ic_settings, R.string.open_settings) { openSettings() },
         Tool(R.drawable.ic_launch_pad, R.string.launch_pad, isOn = { launchPad.isOpen }) { toggleLaunchPad() },
+        Tool(R.drawable.ic_video, R.string.performance_record, isOn = { performer != null }) {
+            if (performer == null) startPerformance() else finishPerformance()
+        },
         Tool(
             R.drawable.ic_eye, R.string.peek,
             isShown = { keysArePrivate && settings.hideKeyNames },
@@ -144,6 +158,7 @@ class IkkenseiImeService : InputMethodService() {
     override fun onCreate() {
         super.onCreate()
         Themes(this).adoptOldSounds(settings)
+        SharedFolder.open(this) // removes what is left of old videos
         loadSettings()
         loadLaunchPadSounds()
         settings.prefs.registerOnSharedPreferenceChangeListener(onSettingChanged)
@@ -154,6 +169,7 @@ class IkkenseiImeService : InputMethodService() {
         settings.prefs.unregisterOnSharedPreferenceChangeListener(onSettingChanged)
         launchPad.prefs.unregisterOnSharedPreferenceChangeListener(onLaunchPadChanged)
         handler.removeCallbacks(reload)
+        handler.removeCallbacks(stopPerforming)
         stopPlayingKeys()
         sounds?.close()
         launchPadSounds?.close()
@@ -196,6 +212,7 @@ class IkkenseiImeService : InputMethodService() {
     private fun createEngine() = EngineRegistry.create(language.engineId, settings.engineOptions)
 
     override fun onCreateInputView(): View {
+        cancelPerformance()
         val style = KeyboardStyle.from(this, settings, theme)
         keyboardView = KeyboardView(this, style, ::onKey, ::showLanguagePicker, sounds, soundPack = soundPack?.pack)
         val toolbar = KeyboardToolbar(
@@ -241,6 +258,7 @@ class IkkenseiImeService : InputMethodService() {
             val item = itemToPlace
             when {
                 recorder != null -> showRecording()
+                unseenPerformance != null && !keysArePrivate && !inPasswordField -> offerPerformance()
                 item?.kind == LaunchKind.KEYS -> placeOnLaunchPad(item) // recorded just before the keyboard closed
                 else -> {
                     stopPlacing()
@@ -256,7 +274,10 @@ class IkkenseiImeService : InputMethodService() {
         inPasswordField = isPasswordField(attribute.inputType)
         incognito = inPasswordField ||
             (attribute.imeOptions and EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING) != 0
-        if (inPasswordField) cancelRecording()
+        if (inPasswordField) {
+            cancelRecording()
+            cancelPerformance()
+        }
         if (engine.id != language.engineId) {
             engine = createEngine()
             showSuggestions()
@@ -279,6 +300,7 @@ class IkkenseiImeService : InputMethodService() {
     /** Applies the ultra privacy settings to this field. Keys take new places with the next [showPage]. */
     private fun protectKeys() {
         keysArePrivate = shouldProtectKeys()
+        if (keysArePrivate) cancelPerformance()
         if (keysArePrivate && settings.shuffleKeys) newShuffle() else shuffleSeed = null
         keyboardView.hideNames = keysArePrivate && settings.hideKeyNames
         keyboardView.showSoundLabels = !keysArePrivate
@@ -313,6 +335,10 @@ class IkkenseiImeService : InputMethodService() {
         super.onWindowHidden()
         stopPlayingKeys()
         if (recorder != null) finishRecording()
+        performer?.let {
+            unseenPerformance = it.finish()
+            cancelPerformance()
+        }
     }
 
     override fun onFinishInputView(finishingInput: Boolean) {
@@ -330,21 +356,21 @@ class IkkenseiImeService : InputMethodService() {
         when (key.action) {
             KeyAction.TEXT -> {
                 val text = key.output(shift.mode != ShiftMode.OFF)
-                record(KeyStep.Text(text))
+                record(KeyStep.Text(text), key)
                 engine.onText(text, ic)
                 showSuggestions()
                 val shiftUsedUp = shift.consume()
                 if (!shuffleIfDue() && shiftUsedUp) keyboardView.show(page)
             }
             KeyAction.SPACE -> {
-                record(KeyStep.Text(" "))
+                record(KeyStep.Text(" "), key)
                 engine.onText(" ", ic)
                 showSuggestions()
                 shuffleIfDue()
             }
-            KeyAction.BACKSPACE -> backspace()
+            KeyAction.BACKSPACE -> backspace(key)
             KeyAction.ENTER -> {
-                record(KeyStep.Enter)
+                record(KeyStep.Enter, key)
                 finishWord()
                 pressEnter(ic)
             }
@@ -360,9 +386,9 @@ class IkkenseiImeService : InputMethodService() {
         }
     }
 
-    private fun backspace() {
+    private fun backspace(key: Key? = null) {
         val ic = currentInputConnection ?: return
-        record(KeyStep.Backspace)
+        record(KeyStep.Backspace, key)
         engine.onBackspace(ic)
         showSuggestions()
     }
@@ -511,6 +537,7 @@ class IkkenseiImeService : InputMethodService() {
 
         override fun onPress(slot: Int, view: View) {
             val hasSound = launchPadSounds?.press(LaunchPad.soundKey(slot)) == true
+            if (hasSound) loadedLaunchPadSounds[LaunchPad.soundKey(slot)]?.let { performer?.onSound(it) }
             if (hasSound) keyboardView.vibrate(view) else keyboardView.tapFeedback(view)
         }
     }
@@ -536,9 +563,64 @@ class IkkenseiImeService : InputMethodService() {
         }
     }
 
+    /** Until done is tapped, everything pressed and typed goes into a video. */
+    private fun startPerformance() {
+        if (inPasswordField || keysArePrivate) return frame.toolbar.message(getString(R.string.performance_private))
+        stopPlacing()
+        cancelRecording()
+        finishWord()
+        unseenPerformance = null
+        val typing = KeyRecorder(BaseInputConnection(View(this), true), settings.engineOptions, SystemClock::uptimeMillis)
+        performer = PerformanceRecorder(typing, SystemClock::uptimeMillis).also {
+            it.onPage(page, shift.mode)
+            keyboardView.watcher = it
+        }
+        handler.postDelayed(stopPerforming, PerformanceRecorder.MAX_MILLIS)
+        frame.toolbar.message(
+            getString(R.string.performance_recording),
+            listOf(KeyboardToolbar.Action(R.string.done) { finishPerformance() }),
+            onClose = ::cancelPerformance,
+        )
+    }
+
+    private fun finishPerformance() {
+        val performance = performer?.finish()
+        cancelPerformance()
+        if (performance == null) return frame.toolbar.message(getString(R.string.launch_pad_nothing_recorded))
+        showPerformance(performance)
+    }
+
+    private fun cancelPerformance() {
+        if (performer == null) return
+        performer = null
+        keyboardView.watcher = null
+        handler.removeCallbacks(stopPerforming)
+        frame.toolbar.clearMessage()
+        frame.toolbar.refresh()
+    }
+
+    private fun offerPerformance() {
+        val performance = unseenPerformance ?: return
+        frame.toolbar.message(
+            getString(R.string.performance_ready),
+            listOf(KeyboardToolbar.Action(R.string.performance_watch) { showPerformance(performance) }),
+            onClose = { unseenPerformance = null },
+        )
+    }
+
+    private fun showPerformance(performance: Performance) {
+        unseenPerformance = null
+        Performance.ready = performance
+        requestHideSelf(0)
+        startActivity(
+            Intent(this, PerformanceActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK),
+        )
+    }
+
     private fun startRecording() {
         if (inPasswordField) return frame.toolbar.message(getString(R.string.launch_pad_password))
         stopPlacing()
+        cancelPerformance()
         finishWord()
         // A text field of its own, not connected to any app, to show what the keys amount to
         val preview = BaseInputConnection(View(this), true)
@@ -557,8 +639,12 @@ class IkkenseiImeService : InputMethodService() {
         )
     }
 
-    /** Notes a key press if the user is recording, and does nothing otherwise. */
-    private fun record(step: KeyStep) {
+    /** Notes a key press if the user is recording, and does nothing otherwise. @param key the one that was pressed, if it was one */
+    private fun record(step: KeyStep, key: Key? = null) {
+        performer?.let {
+            it.onStep(step, language.engineId, key)
+            if (it.isFull) finishPerformance()
+        }
         val recorder = recorder ?: return
         recorder.add(step, language.engineId)
         if (recorder.isFull) finishRecording() else showRecording()
@@ -581,6 +667,10 @@ class IkkenseiImeService : InputMethodService() {
     }
 
     private fun play(recording: KeyRecording) {
+        performer?.let {
+            it.onRecording(recording)
+            if (it.isFull) finishPerformance()
+        }
         recorder?.let {
             it.add(recording)
             if (it.isFull) finishRecording() else showRecording()

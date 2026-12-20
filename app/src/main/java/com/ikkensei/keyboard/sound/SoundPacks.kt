@@ -40,6 +40,14 @@ class SoundPacks(private val context: Context) {
         else context.assets.openFd("$ASSETS/${installed.id}/${sound.file}").use { pool.load(it, 1) }
     }
 
+    /** The sound named [id] in the pack, as samples. */
+    fun read(installed: InstalledPack, id: String): PcmClip {
+        val name = installed.pack.sounds.getValue(id).file
+        val input = if (installed.folder != null) File(installed.folder, name).inputStream()
+        else context.assets.open("$ASSETS/${installed.id}/$name")
+        return PcmClip.fromWav(input.use { it.readBytes() })
+    }
+
     /**
      * Checks a zip and converts its sounds. Slow: call it off the main thread.
      * Nothing is left behind if any part of the pack is unusable.

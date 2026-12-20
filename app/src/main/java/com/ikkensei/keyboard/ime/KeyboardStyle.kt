@@ -3,9 +3,11 @@ package com.ikkensei.keyboard.ime
 import android.content.Context
 import android.content.res.Configuration
 import androidx.core.graphics.ColorUtils
+import com.ikkensei.keyboard.R
 import com.ikkensei.keyboard.layout.Key
 import com.ikkensei.keyboard.layout.KeyAction
 import com.ikkensei.keyboard.layout.KeyboardLayout
+import com.ikkensei.keyboard.layout.ShiftMode
 import com.ikkensei.keyboard.settings.KeyboardSettings
 import com.ikkensei.keyboard.theme.KeyFont
 import com.ikkensei.keyboard.theme.KeyShape
@@ -113,6 +115,18 @@ class KeyboardStyle(
             width = style[Part.WIDTH] ?: 100,
             height = style[Part.HEIGHT] ?: 100,
         )
+    }
+
+    /** Icon and look of the shift key, which is [off] while shift is off. */
+    fun shiftLook(off: KeyLook, shift: ShiftMode): Pair<Int, KeyLook> {
+        val (icon, color) = when (shift) {
+            ShiftMode.OFF -> return R.drawable.ic_key_shift to off
+            // A theme may have the accent on this key already
+            ShiftMode.ONCE -> R.drawable.ic_key_shift_on to
+                if (off.color == colors.accent) ColorUtils.blendARGB(off.color, off.text, 0.4f) else colors.accent
+            ShiftMode.LOCKED -> R.drawable.ic_key_shift_lock to (off.text or 0xFF000000.toInt())
+        }
+        return icon to off.copy(color = color, color2 = null, text = readableOn(color))
     }
 
     private fun textured(style: KeyStyle): KeyLook {

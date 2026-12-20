@@ -163,7 +163,7 @@ class KeyRecorder(
         private const val LABEL_LENGTH = 1000
         private const val DOUBLE_SPACE_MILLIS = 500L // as in BurmeseEngine
         private val SPACE = KeyStep.Text(" ")
-        private const val ENTER = "⏎"
-        private const val BACKSPACE = "⌫"
+        const val ENTER = "⏎"
+        const val BACKSPACE = "⌫"
     }
 }

@@ -65,6 +65,19 @@
     <string name="launch_pad_recording_keys">Recording: %s</string>
     <string name="launch_pad_nothing_recorded">Nothing was recorded</string>
 
+    <!-- Videos of what is typed -->
+    <string name="performance_record">Record a video</string>
+    <string name="performance_recording">Recording a video</string>
+    <string name="performance_private">Private typing can\'t be recorded</string>
+    <string name="performance_ready">Your video is ready</string>
+    <string name="performance_watch">Watch</string>
+    <string name="performance_title">Your video</string>
+    <string name="performance_making">Making the video…</string>
+    <string name="performance_note">It shows everything you typed while recording. Only this phone has it until you send it.</string>
+    <string name="performance_failed">This phone couldn\'t make the video</string>
+    <string name="performance_send">Send</string>
+    <string name="performance_delete">Delete</string>
+
     <!-- Settings -->
     <string name="back">Back</string>
     <string name="try_hint">Try typing here</string>

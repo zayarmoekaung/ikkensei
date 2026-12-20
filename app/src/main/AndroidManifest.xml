@@ -37,7 +37,15 @@
             </intent-filter>
         </activity>
 
-        <!-- Lets the app being typed in read the one sticker or meme that was just sent to it -->
+        <!-- Opened by the keyboard, so it has a task of its own: closing it leads back to the app being typed in -->
+        <activity
+            android:name=".performance.PerformanceActivity"
+            android:autoRemoveFromRecents="true"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:taskAffinity="" />
+
+        <!-- Lets another app read the one sticker, meme or video that was just sent to it -->
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.media"

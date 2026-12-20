@@ -11,7 +11,6 @@ import com.ikkensei.keyboard.layout.Key
 import com.ikkensei.keyboard.layout.KeyAction
 import com.ikkensei.keyboard.theme.Part
 import com.ikkensei.keyboard.theme.Theme
-import kotlin.math.pow
 
 /**
  * Plays a key's sound from the moment it is pressed until it is released, repeating while it is held.
@@ -34,14 +33,6 @@ class KeySounds(
     private class Voice(val sample: Int, val rate: Float = 1f, val once: Boolean = false, val ending: Ending)
     private class Playing(val stream: Int, val startedAt: Long, val ending: Ending)
 
-    /** @param minMillis how long the sound is heard at least, however short the tap */
-    private enum class Ending(val minMillis: Long, val fadeStepMillis: Long) {
-        SOFT(minMillis = 150, fadeStepMillis = 15),
-
-        /** For packs: a note has to be gone before the next one in a fast tune. */
-        CRISP(minMillis = 0, fadeStepMillis = 5),
-    }
-
     private val handler = Handler(Looper.getMainLooper())
     private val audio = context.getSystemService(AudioManager::class.java)
     private val playing = mutableMapOf<String, Playing>()
@@ -52,8 +43,8 @@ class KeySounds(
         .build()
 
     private val samples: Map<String, Int>
-    private val onceSamples = mutableSetOf<Int>()
     private val packSamples: Map<String, Int>
+    private val voices: KeyVoices
 
     init {
         var finished = 0
@@ -62,27 +53,17 @@ class KeySounds(
             if (++finished == samples.size + packSamples.size) onLoaded?.invoke()
         }
         val library = SoundLibrary(context)
-        samples = (assigned.values + theme?.all(Part.SOUND).orEmpty()).distinct().mapNotNull { id ->
-            library.find(id)?.let { sound ->
-                val sample = if (sound.file != null) pool.load(sound.file.path, 1) else pool.load(context, sound.raw, 1)
-                if (sound.once) onceSamples += sample
-                id to sample
-            }
-        }.toMap()
+        val known = (assigned.values + theme?.all(Part.SOUND).orEmpty()).distinct().mapNotNull(library::find)
+        samples = known.associate { sound ->
+            sound.id to if (sound.file != null) pool.load(sound.file.path, 1) else pool.load(context, sound.raw, 1)
+        }
+        voices = KeyVoices(theme, pack?.pack, known)
         packSamples = pack?.let { SoundPacks(context).load(it, pool) }.orEmpty()
     }
 
-    private fun voiceFor(key: Key, spot: String): Voice? {
-        samples[theme?.style(key, spot)?.get(Part.SOUND)]?.let { return Voice(it, once = it in onceSamples, ending = Ending.SOFT) }
-        pack?.pack?.assignmentFor(key, spot)?.let { assignment ->
-            return Voice(
-                sample = packSamples.getValue(assignment.sound),
-                rate = 2f.pow(assignment.semitones / 12f),
-                once = pack.pack.sounds.getValue(assignment.sound).once,
-                ending = Ending.CRISP,
-            )
-        }
-        return null
+    private fun voiceFor(key: Key, spot: String): Voice? = voices.find(key, spot)?.let {
+        val sample = if (it.fromPack) packSamples.getValue(it.sound) else samples.getValue(it.sound)
+        Voice(sample, it.rate, it.once, it.ending)
     }
 
     /** @param spot see [SoundPack.assignmentFor] */
@@ -112,11 +93,11 @@ class KeySounds(
     fun release(id: String) {
         val sound = playing.remove(id) ?: return
         val wait = maxOf(0, sound.ending.minMillis - (SystemClock.uptimeMillis() - sound.startedAt))
-        for (step in 1..FADE_STEPS) {
-            val volume = 1f - step.toFloat() / FADE_STEPS
+        for (step in 1..Ending.FADE_STEPS) {
+            val volume = 1f - step.toFloat() / Ending.FADE_STEPS
             handler.postDelayed({ pool.setVolume(sound.stream, volume, volume) }, wait + step * sound.ending.fadeStepMillis)
         }
-        handler.postDelayed({ pool.stop(sound.stream) }, wait + (FADE_STEPS + 1) * sound.ending.fadeStepMillis)
+        handler.postDelayed({ pool.stop(sound.stream) }, wait + (Ending.FADE_STEPS + 1) * sound.ending.fadeStepMillis)
     }
 
     fun standardClick(action: KeyAction? = null) {
@@ -144,7 +125,6 @@ class KeySounds(
     companion object {
         private const val MAX_STREAMS = 12
         private const val REPEAT = -1
-        private const val FADE_STEPS = 6
         private const val STANDARD_VOLUME = 0.5f
 
         /** Treated as interface sounds, so silent mode mutes them */

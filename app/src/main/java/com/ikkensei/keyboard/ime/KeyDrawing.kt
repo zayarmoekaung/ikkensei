@@ -39,3 +39,9 @@ internal fun repeatWhilePressed(view: View, action: () -> Unit) {
     action()
     view.postDelayed({ if (view.isPressed && view.isAttachedToWindow) repeatWhilePressed(view, action) }, REPEAT_MILLIS)
 }
+
+/** Shows where a sign goes on its letter, as in ◌ี. Burmese fonts already do this by themselves. */
+internal fun withCircle(name: String): String {
+    val needsCircle = name.firstOrNull()?.category == CharCategory.NON_SPACING_MARK && name[0] !in '\u1000'..'\u109F'
+    return if (needsCircle) "◌$name" else name
+}
