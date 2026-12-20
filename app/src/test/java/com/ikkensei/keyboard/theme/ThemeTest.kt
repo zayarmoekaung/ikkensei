@@ -118,7 +118,7 @@ class ThemeTest {
     }
 
     @Test fun builtInThemesUseThingsThatExist() {
-        val sounds = setOf("click", "pop", "wood", "drum", "bell", "organ", "fah", "fart", "fart_squeaky", "fart_wet")
+        val sounds = setOf("click", "pop", "wood", "drum", "bell", "organ", "fah", "fart", "fart_squeaky", "fart_wet", "womp")
         val folder = File("src/main/assets/themes")
         val names = listOf("ikkensei", "typewriter", "techno", "neko", "galaxy")
         assertEquals(names.map { "$it.json" }.toSet(), folder.list()!!.toSet())

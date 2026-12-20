@@ -1,0 +1,259 @@
+{
+  "name": "Sad Violin",
+  "description": "A tiny violin, a sad trombone and crickets, for those who deserve it",
+  "sounds": {
+    "crickets": {
+      "file": "crickets.wav",
+      "play": "once"
+    },
+    "pluck": {
+      "file": "pluck.wav",
+      "play": "once"
+    },
+    "rimshot": {
+      "file": "rimshot.wav",
+      "play": "once"
+    },
+    "sad_trombone": {
+      "file": "sad_trombone.wav",
+      "play": "once"
+    },
+    "scratch": {
+      "file": "scratch.wav",
+      "play": "once"
+    },
+    "slow_clap": {
+      "file": "slow_clap.wav",
+      "play": "once"
+    },
+    "timpani": {
+      "file": "timpani.wav",
+      "play": "once"
+    },
+    "violin_high": {
+      "file": "violin_high.wav",
+      "play": "hold"
+    },
+    "violin_low": {
+      "file": "violin_low.wav",
+      "play": "hold"
+    },
+    "womp": {
+      "file": "womp.wav",
+      "play": "once"
+    },
+    "wrong": {
+      "file": "wrong.wav",
+      "play": "once"
+    }
+  },
+  "keys": {
+    "row4.1": {
+      "sound": "violin_low",
+      "semitones": -6,
+      "label": "C"
+    },
+    "row4.2": {
+      "sound": "violin_low",
+      "semitones": -4,
+      "label": "D"
+    },
+    "row3.2": {
+      "sound": "violin_low",
+      "semitones": -5,
+      "label": "C♯"
+    },
+    "row4.3": {
+      "sound": "violin_low",
+      "semitones": -2,
+      "label": "E"
+    },
+    "row3.3": {
+      "sound": "violin_low",
+      "semitones": -3,
+      "label": "D♯"
+    },
+    "row4.4": {
+      "sound": "violin_low",
+      "semitones": -1,
+      "label": "F"
+    },
+    "row4.5": {
+      "sound": "violin_low",
+      "semitones": 1,
+      "label": "G"
+    },
+    "row3.5": {
+      "sound": "violin_low",
+      "semitones": 0,
+      "label": "F♯"
+    },
+    "row4.6": {
+      "sound": "violin_low",
+      "semitones": 3,
+      "label": "A"
+    },
+    "row3.6": {
+      "sound": "violin_low",
+      "semitones": 2,
+      "label": "G♯"
+    },
+    "row4.7": {
+      "sound": "violin_low",
+      "semitones": 5,
+      "label": "B"
+    },
+    "row3.7": {
+      "sound": "violin_low",
+      "semitones": 4,
+      "label": "A♯"
+    },
+    "row2.1": {
+      "sound": "violin_high",
+      "semitones": -6,
+      "label": "C"
+    },
+    "row2.2": {
+      "sound": "violin_high",
+      "semitones": -4,
+      "label": "D"
+    },
+    "row1.2": {
+      "sound": "violin_high",
+      "semitones": -5,
+      "label": "C♯"
+    },
+    "row2.3": {
+      "sound": "violin_high",
+      "semitones": -2,
+      "label": "E"
+    },
+    "row1.3": {
+      "sound": "violin_high",
+      "semitones": -3,
+      "label": "D♯"
+    },
+    "row2.4": {
+      "sound": "violin_high",
+      "semitones": -1,
+      "label": "F"
+    },
+    "row2.5": {
+      "sound": "violin_high",
+      "semitones": 1,
+      "label": "G"
+    },
+    "row1.5": {
+      "sound": "violin_high",
+      "semitones": 0,
+      "label": "F♯"
+    },
+    "row2.6": {
+      "sound": "violin_high",
+      "semitones": 3,
+      "label": "A"
+    },
+    "row1.6": {
+      "sound": "violin_high",
+      "semitones": 2,
+      "label": "G♯"
+    },
+    "row2.7": {
+      "sound": "violin_high",
+      "semitones": 5,
+      "label": "B"
+    },
+    "row1.7": {
+      "sound": "violin_high",
+      "semitones": 4,
+      "label": "A♯"
+    },
+    "row2.8": {
+      "sound": "violin_high",
+      "semitones": 6,
+      "label": "C"
+    },
+    "row2.9": {
+      "sound": "violin_high",
+      "semitones": 8,
+      "label": "D"
+    },
+    "row1.9": {
+      "sound": "violin_high",
+      "semitones": 7,
+      "label": "C♯"
+    },
+    "row2.10": {
+      "sound": "violin_high",
+      "semitones": 10,
+      "label": "E"
+    },
+    "row1.10": {
+      "sound": "violin_high",
+      "semitones": 9,
+      "label": "D♯"
+    },
+    "row2.11": {
+      "sound": "violin_high",
+      "semitones": 11,
+      "label": "F"
+    },
+    "row1.1": {
+      "sound": "timpani",
+      "label": "dun"
+    },
+    "row3.1": {
+      "sound": "timpani",
+      "label": "dun"
+    },
+    "row1.4": {
+      "sound": "rimshot",
+      "label": "tss"
+    },
+    "row3.4": {
+      "sound": "rimshot",
+      "label": "tss"
+    },
+    "row1.8": {
+      "sound": "slow_clap",
+      "label": "clap"
+    },
+    "row3.8": {
+      "sound": "slow_clap",
+      "label": "clap"
+    },
+    "row3.9": {
+      "sound": "crickets",
+      "label": "crk"
+    },
+    "row3.10": {
+      "sound": "wrong",
+      "label": "eh"
+    },
+    "row5.1": {
+      "sound": "womp",
+      "label": "womp"
+    },
+    "row5.2": {
+      "sound": "crickets",
+      "label": "crk"
+    },
+    "space": {
+      "sound": "timpani",
+      "label": "dun"
+    },
+    "enter": {
+      "sound": "sad_trombone",
+      "label": "wah"
+    },
+    "backspace": {
+      "sound": "scratch",
+      "label": "scr"
+    },
+    "shift": {
+      "sound": "womp",
+      "label": "womp"
+    },
+    "default": "pluck"
+  }
+}

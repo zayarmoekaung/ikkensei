@@ -55,6 +55,22 @@ class SoundPackTest {
         builtIn(id).sounds.values.forEach { assertTrue(it.file, File(assets, "$id/${it.file}").exists()) }
     }
 
+    @Test fun sadViolinPlaysTheSameTunesAsTheTechnoPack() {
+        val folder = File("../docs/sound_packs/sad-violin")
+        val violin = SoundPack.parse(File(folder, "pack.json").readText())
+        val techno = builtIn("techno")
+        violin.sounds.values.forEach { assertTrue(it.file, File(folder, it.file).exists()) }
+        for (row in 1..5) for (column in 1..11) {
+            val note = techno.assignmentFor(Key("x"), "row$row.$column")!!
+            if (note.sound.startsWith("lead")) {
+                val same = violin.assignmentFor(Key("x"), "row$row.$column")!!
+                assertEquals(listOf(note.sound.replace("lead", "violin"), note.semitones, note.label), listOf(same.sound, same.semitones, same.label))
+                assertTrue(!violin.sounds.getValue(same.sound).once)
+            }
+        }
+        assertEquals("sad_trombone", violin.assignmentFor(enter, null)!!.sound)
+    }
+
     @Test fun typewriterChimesOnEnterAndStrikesEverywhereElse() {
         val pack = builtIn("typewriter")
         assertEquals("chime", pack.assignmentFor(enter, null)!!.sound)

@@ -3,7 +3,7 @@
 import { ACTIONS, FONTS, SHAPES, parseColor } from './theme.js';
 import { TEXTURES } from './textures.js';
 
-export const APP_SOUNDS = ['click', 'pop', 'wood', 'drum', 'bell', 'organ', 'fah', 'fart', 'fart_squeaky', 'fart_wet'];
+export const APP_SOUNDS = ['click', 'pop', 'wood', 'drum', 'bell', 'organ', 'fah', 'fart', 'fart_squeaky', 'fart_wet', 'womp'];
 export const APP_SOUND_PACKS = ['typewriter', 'techno'];
 const MANIFEST = 'pack.json';
 const MB = 1024 * 1024;

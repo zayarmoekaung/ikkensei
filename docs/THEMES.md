@@ -53,7 +53,7 @@ While ultra privacy is at work, styles for single characters are left out, becau
 | `font` | `normal`, `bold`, `serif`, `mono`, `handwriting` |
 | `text_size` | Percent, 50 to 150 |
 | `width`, `height` | Percent of the usual size, 50 to 200 and 60 to 150 |
-| `sound` | `click`, `pop`, `wood`, `drum`, `bell`, `organ`, `fah`, `fart`, `fart_squeaky`, `fart_wet`, or a sound of your own |
+| `sound` | `click`, `pop`, `wood`, `drum`, `bell`, `organ`, `fah`, `fart`, `fart_squeaky`, `fart_wet`, `womp` (needs Ikkensei 0.2 or newer), or a sound of your own |
 
 Any color can be `"none"`, and so can `texture`. That takes away what a wider style added.
 

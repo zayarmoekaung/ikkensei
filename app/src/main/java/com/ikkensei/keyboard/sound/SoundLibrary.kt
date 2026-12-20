@@ -32,6 +32,7 @@ class SoundLibrary(private val context: Context) {
         KeySound("fart", context.getString(R.string.sound_fart), R.raw.sound_fart, once = true),
         KeySound("fart_squeaky", context.getString(R.string.sound_fart_squeaky), R.raw.sound_fart_squeaky, once = true),
         KeySound("fart_wet", context.getString(R.string.sound_fart_wet), R.raw.sound_fart_wet, once = true),
+        KeySound("womp", context.getString(R.string.sound_womp), R.raw.sound_womp, once = true),
     )
 
     val added: List<KeySound>

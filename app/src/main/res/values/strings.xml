@@ -246,6 +246,7 @@
     <string name="sound_fart">Fart</string>
     <string name="sound_fart_squeaky">Squeaky fart</string>
     <string name="sound_fart_wet">Wet fart</string>
+    <string name="sound_womp">Womp womp</string>
     <string name="emoji_key_name">the emoji key</string>
     <string name="launch_pad_buttons">Buttons, colours and sounds</string>
     <string name="launch_pad_summary">%1$d of %2$d buttons in use</string>

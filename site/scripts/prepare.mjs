@@ -52,6 +52,7 @@ const addSoundPack = (id, files, extra) => {
 };
 for (const id of ['typewriter', 'techno']) addSoundPack(id, folder(join(assets, `sound_packs/${id}`)), { inApp: true });
 addSoundPack('fartsichord', fartsichord(), { inApp: false });
+addSoundPack('sad-violin', folder(join(docs, 'sound_packs/sad-violin')), { inApp: false });
 
 /** Three fart sounds over two octaves, on the same keys as the techno pack's notes. */
 function fartsichord() {
