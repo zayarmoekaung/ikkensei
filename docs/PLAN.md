@@ -103,6 +103,7 @@ Burmese syllables  ──►  phonetic mapping  ──►  dictionary lookup  �
 
 **Build**
 - [ ] Release builds: R8 minify + shrink is already on. Test the **release** build on a real phone, because R8 can break things that work in debug.
+- [x] To try changes on a phone that has the app from Play, build **Ikkensei Dev**: `gradle :app:assembleDev` makes `app/build/outputs/apk/dev/app-dev.apk`. It is the release build with its own ID (`com.ikkensei.keyboard.dev`), name and an orange icon, signed with this computer's debug key, so it installs beside the Play version. Never upload it.
 - [ ] Bump `versionCode` on every upload and use `versionName` for people (0.1.0, 0.2.0 …).
 - [x] Build an **Android App Bundle** (`.aab`) with `gradle :app:bundleRelease`; it lands in `app/build/outputs/bundle/release/`. Play no longer accepts APKs for new apps.
 - [ ] `targetSdk` must meet Play's current requirement (API 36 in this scaffold; check the Play Console's "target API level" notice before each release).

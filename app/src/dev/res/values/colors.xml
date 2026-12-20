@@ -1,0 +1,4 @@
+<resources>
+    <!-- Another icon background, so the two apps can't be confused -->
+    <color name="brand">#C2410C</color>
+</resources>
